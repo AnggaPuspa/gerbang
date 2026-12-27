@@ -1,7 +1,6 @@
-﻿"""Example tests for the LMS agent tools (task 5.2)."""
+"""Example tests for the LMS agent tools (task 5.2)."""
 import asyncio
 from datetime import datetime
-from types import SimpleNamespace as NS
 
 from app.agent.tools import Risk, ToolContext, validate_args
 from app.agent.tools_lms import DISABLED, NO_DATA, NO_TASKS, build_lms_tools

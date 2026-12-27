@@ -1,6 +1,5 @@
 import re
 
-import pytest
 
 from app.agent.tools import Risk
 from app.agent.tools_upload import build_upload_tools, choose_folder, clean_folder

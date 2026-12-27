@@ -1,10 +1,8 @@
 """_confirm_yes sends a friendly sentence, attaches Buka for write/move, and records context."""
 from __future__ import annotations
 
-import asyncio
 import json
 from datetime import timedelta
-from types import SimpleNamespace
 
 from app.agent import copy, pending as pending_mod
 from app.agent.handlers import agent_callback
@@ -13,7 +11,7 @@ from app.agent.preview import PreviewService
 from app.agent.tools_mcp import McpToolProvider
 from tests.conftest import FakeMessage, FakeQuery
 from tests.test_agent_handlers_examples import Env, with_env
-from tests.test_preview_after_save import OK, URL, FakeMcp
+from tests.test_preview_after_save import URL, FakeMcp
 
 OBJ = {"type": "object", "properties": {"path": {"type": "string"}, "from": {"type": "string"},
                                         "to": {"type": "string"}, "content": {"type": "string"},
@@ -177,7 +175,8 @@ async def test_plain_tool_text_still_passes_through(env: Env):
 def test_redaction_of_urls_in_stored_line():
     from app.agent.handlers import _remember_confirmed
     from app.agent.confirm_format import format_confirmed_result
-    import tempfile, os
+    import tempfile
+    import os
     from datetime import datetime, timezone
     from app.store import Store
     from app.agent import context as chat_context

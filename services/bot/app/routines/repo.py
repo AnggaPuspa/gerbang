@@ -1,4 +1,4 @@
-﻿"""SQLite access for routines, drafts, prompts, the run log and capture retries.
+"""SQLite access for routines, drafts, prompts, the run log and capture retries.
 
 Requirements 9.1, 9.2, 9.6, 9.7, 9.8, 13.7, 17.1, 17.2, 19.3.
 

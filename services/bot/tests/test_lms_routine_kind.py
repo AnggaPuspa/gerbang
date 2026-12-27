@@ -8,7 +8,6 @@ import pytest
 
 from app import texts
 from app.lms.config import LmsConfig
-from app.lms.format import LOCAL_TZ
 from app.lms.models import Assignment, ScheduleEntry
 from app.lms.store import LmsStore
 from app.routines import ui
@@ -17,7 +16,7 @@ from app.routines.model import BankScope, ScheduleSpec, validate_routine
 from app.routines.parser import Draft, parse_router_reply, parse_routine_text
 from app.routines.repo import RoutineRepo
 from app.routines.runner import RoutineRunner
-from app.routines.seed import SEED_LMS_FLAG, seed_default_routines
+from app.routines.seed import seed_default_routines
 from app.store import Store
 from tests.conftest import FakeClock
 

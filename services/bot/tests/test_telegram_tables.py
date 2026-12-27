@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import re
-from types import SimpleNamespace
 
 from app.telegram_tables import convert_tables
 from app.telegram_format import (

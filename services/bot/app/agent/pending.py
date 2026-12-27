@@ -1,4 +1,4 @@
-﻿"""Pending confirmations for risky agent tools (single use, short lived)."""
+"""Pending confirmations for risky agent tools (single use, short lived)."""
 from __future__ import annotations
 
 import json

@@ -2,7 +2,7 @@
 
 A single Python container that gives AI clients live access to a personal Drive over MCP and keeps Hindsight memory in sync with it.
 
-## Second Brain system overview
+## Gerbang system overview
 
 ```mermaid
 flowchart LR
@@ -18,7 +18,7 @@ flowchart LR
     AI -.->|"MCP, bearer token"| DMCP
 ```
 
-Second Brain is a personal knowledge system built from three services. The `gerbang-bot` repo is the Telegram front end: it captures notes, files and voice messages, syncs LMS data, and answers questions from memory. The `gerbang-drive` repo exposes the Drive data folder as MCP tools and a file preview web app, and it ingests notes and LMS files into Hindsight. The `gerbang-gateway` repo puts OAuth 2.1 and static bearer keys in front of the Hindsight MCP endpoint so AI clients can read and write memory. Files and notes land in the Drive folder, are ingested into Hindsight, and are then read by the bot and by AI clients.
+Gerbang is a self-hosted memory stack built from three services. The `gerbang-bot` service is the Telegram front end: it captures notes, files and voice messages, syncs LMS data, and answers questions from memory. The `gerbang-drive` service exposes the Drive data folder as MCP tools and a file preview web app, and it ingests notes and LMS files into Hindsight. The `gerbang-gateway` service puts OAuth 2.1 and static bearer keys in front of the Hindsight MCP endpoint so AI clients can read and write memory. Files and notes land in the Drive folder, are ingested into Hindsight, and are then read by the bot and by AI clients.
 
 **You are here:** `gerbang-drive` - the Gerbang Drive MCP server, file preview web app, and auto-ingest bridge into Hindsight.
 
@@ -153,7 +153,7 @@ More items are in [Troubleshooting](docs/operations/troubleshooting.md).
 
 The index is [docs/README.md](docs/README.md). Main pages:
 
-- [System overview](docs/system-overview.md): how the three Second Brain services fit together.
+- [System overview](docs/system-overview.md): how the three Gerbang services fit together.
 - [Development](docs/getting-started/development.md): local run, quick test, test suite.
 - [Deploy the drive service](docs/guides/deploy.md): compose profile, the folder, volumes, verification.
 - [Enable write mode](docs/guides/enable-write-mode.md): turn on write tools and uploads.

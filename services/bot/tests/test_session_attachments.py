@@ -1,14 +1,13 @@
 """Session attachments in SQLite (restart, TTL, /baru, dedupe, cap, v3 migration) and the
 list on every turn type."""
 import sqlite3
-from types import SimpleNamespace
 
 from app.agent import handlers
 from app.store import SCHEMA_VERSION, Store
 from app.store_attachments import AttachmentRows
 from app.uploads.recent import RECENT_KEY, RecentAttachments
 from tests.conftest import FakeMessage
-from tests.test_multi_attachment import Clock, _say, _send
+from tests.test_multi_attachment import _say, _send
 from tests.test_upload_handlers import Env, photo
 from tests.upload_helpers import arun
 

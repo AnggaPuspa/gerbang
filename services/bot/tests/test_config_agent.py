@@ -1,4 +1,4 @@
-﻿"""Agent settings: defaults, ranges, invalid values, enabled flag, secrets."""
+"""Agent settings: defaults, ranges, invalid values, enabled flag, secrets."""
 from __future__ import annotations
 
 import logging

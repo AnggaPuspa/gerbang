@@ -11,7 +11,6 @@ import httpx
 
 from app.ai.openrouter import AIUnavailable
 from app.config import Settings
-from app.media.chain import ProviderCooldowns
 from app.media.config import MediaSettings
 from app.media.service import MediaWorker, build_worker
 from tests.upload_helpers import JPEG, arun

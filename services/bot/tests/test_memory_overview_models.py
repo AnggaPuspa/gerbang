@@ -6,7 +6,6 @@ import json
 from datetime import datetime
 
 import httpx
-import pytest
 
 from app.agent.tools import Risk, ToolContext
 from app.agent.tools_memory import (

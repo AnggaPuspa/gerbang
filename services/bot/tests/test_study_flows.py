@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import random
 import sqlite3
 from types import SimpleNamespace
 

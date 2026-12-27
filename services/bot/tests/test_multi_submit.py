@@ -1,7 +1,6 @@
 """LMS submit: fuzzy task matching, several files in one plan, discovery and limits."""
 from __future__ import annotations
 
-import asyncio
 import json
 import time
 from types import SimpleNamespace

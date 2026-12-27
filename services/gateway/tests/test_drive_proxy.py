@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 
 from gateway.config import DEFAULT_INSTRUCTIONS, DRIVE_INSTRUCTIONS
-from tests.conftest import STATIC_KEY
 from tests.drive_helpers import (  # noqa: F401  (fixtures)
     STATIC, body_of, build_rig, capture_logs, rig, rig_factory, rpc_call, rpc_list,
 )

@@ -1,4 +1,4 @@
-﻿"""APScheduler wiring: health monitor and the 30-second routine tick."""
+"""APScheduler wiring: health monitor and the 30-second routine tick."""
 
 from __future__ import annotations
 

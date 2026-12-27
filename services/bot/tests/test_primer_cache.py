@@ -4,7 +4,6 @@ from types import SimpleNamespace
 
 from app.agent.primer import build_primer
 from app.agent.primer_cache import PROFILE_BODY_CHARS, PrimerCache, format_profile
-from app.agent.tools import ToolRegistry
 from app.config import Settings
 
 

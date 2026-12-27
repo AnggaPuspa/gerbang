@@ -1,4 +1,3 @@
-import asyncio
 import logging
 import os
 from types import SimpleNamespace
@@ -8,7 +7,7 @@ from app.agent import context as chat_context
 from app.agent import handlers
 from app.agent.config import AgentConfig
 from app.agent.runner import AgentResult
-from app.agent.tools import Tool, ToolRegistry
+from app.agent.tools import ToolRegistry
 from app.agent.tools_upload import build_upload_tools
 from app.store import Store
 from app.uploads.recent import RECENT_KEY, RecentAttachments

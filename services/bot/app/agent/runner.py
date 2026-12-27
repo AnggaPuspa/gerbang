@@ -1,4 +1,4 @@
-﻿"""The agent loop: model call, tool calls, limits, pending confirmation.
+"""The agent loop: model call, tool calls, limits, pending confirmation.
 
 Limits, risk and confirmation are enforced here, not by the prompt. Nothing
 in this module logs user text, tool arguments or tool results; only tool names,

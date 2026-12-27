@@ -1,17 +1,15 @@
-﻿"""Example tests for the routine UI of telegram-ui-overhaul (task 8.1; Req 9, 13)."""
+"""Example tests for the routine UI of telegram-ui-overhaul (task 8.1; Req 9, 13)."""
 from __future__ import annotations
 
 import asyncio
 from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 
-import pytest
 
 from app.routines import handlers as h
 from app.routines import ui
 from app.routines.model import BankScope, Routine, ScheduleSpec
 from app.ui import copy, kit
-from app.ui import routines_screen as rs
 from app.ui.nav import SCREENS, UiContext
 from app.ui.prompts import _HANDLERS, get_prompt
 from tests.test_routine_handlers import Msg, Query, env, run, upd  # noqa: F401

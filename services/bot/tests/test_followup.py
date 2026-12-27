@@ -1,4 +1,4 @@
-﻿"""Unit tests for the follow-up flow (app/memory/followup.py).
+"""Unit tests for the follow-up flow (app/memory/followup.py).
 
 Requirements 1.5, 2.3, 3.1, 3.3, 3.4, 3.7, 3.8, 4.8, 5.1, 5.2, 6.2, 6.5.
 """

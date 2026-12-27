@@ -17,7 +17,6 @@ from app import texts
 from app.memory.hindsight import Fact
 from app.store import Store
 from app.ui import copy, home, kit, nav, prompts
-from app.ui.nav import Screen
 from tests.conftest import FakeBot, FakeClock, FakeMessage, FakeQuery
 from tests.test_ask import FakeReader, FakeRouter
 

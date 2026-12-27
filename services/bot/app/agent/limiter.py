@@ -1,4 +1,4 @@
-﻿"""Sliding-window rate limiter (60 seconds) with injectable clock and sleep."""
+"""Sliding-window rate limiter (60 seconds) with injectable clock and sleep."""
 
 from __future__ import annotations
 

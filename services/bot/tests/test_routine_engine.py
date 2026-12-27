@@ -1,4 +1,4 @@
-﻿"""Example tests for RoutineEngine (task 13.4). Properties 28-30, 40 come later."""
+"""Example tests for RoutineEngine (task 13.4). Properties 28-30, 40 come later."""
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta, timezone

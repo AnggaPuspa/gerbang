@@ -26,7 +26,7 @@ from app.uploads.recent import RecentAttachments
 from tests.conftest import FakeClock
 from tests.lms_helpers import FakeMoodle, make_config, no_sleep
 from tests.test_lms_commands import FakeSync, call, seeded
-from tests.upload_helpers import JPEG, NOW as UPLOAD_NOW, FakeDrive, arun, settings, tool_ctx
+from tests.upload_helpers import JPEG, FakeDrive, arun, settings, tool_ctx
 
 NOW = datetime(2026, 9, 1, 9, 0, tzinfo=timezone.utc)
 

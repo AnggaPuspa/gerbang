@@ -1,6 +1,5 @@
 import json
 import logging
-import zlib
 from types import SimpleNamespace
 
 import httpx
@@ -11,7 +10,7 @@ from app.media.providers_mistral import MistralOcr
 from app.media.service import MediaWorker
 from tests.conftest import FakeMessage
 from tests.media_helpers import (
-    READING, ScriptedProvider, fail, flate_entry, jpeg_entry, make_image_pdf, make_worker,
+    ScriptedProvider, fail, flate_entry, jpeg_entry, make_image_pdf, make_worker,
 )
 from tests.test_upload_handlers import Env, pdf_doc
 from tests.upload_helpers import arun

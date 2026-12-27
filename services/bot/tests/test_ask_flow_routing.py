@@ -18,7 +18,6 @@ from app import texts
 from app.memory.session_ui import AQ_PATTERN, session_callback
 from app.store import LOCAL_TZ
 from tests.test_routing_followup import (
-    ANSWER_ID,
     CHAT_ID,
     FOLLOWUP_ANSWER,
     UNRELATED_ID,

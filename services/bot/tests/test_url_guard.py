@@ -1,4 +1,4 @@
-﻿"""Property tests for the URL guard and safe fetching (links.py)."""
+"""Property tests for the URL guard and safe fetching (links.py)."""
 from __future__ import annotations
 
 import asyncio

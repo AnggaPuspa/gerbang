@@ -18,10 +18,8 @@ Scenario -> test
  8 no submit without confirmation              tests/test_multi_submit.py::test_registry_shows_card_with_both_files_and_submits_nothing
  9 'Obrolan Baru' clears the list              tests/test_multi_attachment.py::test_new_chat_clears_the_whole_list
 """
-import asyncio
 import logging
 
-from app.agent import handlers
 from app.agent.guards import _succeeded
 from app.agent.router import select_groups
 from tests.test_multi_attachment import _say, _send
