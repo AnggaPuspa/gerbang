@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Each item lists the symptom, the cause and the fix. Paths with `<service-uuid>` use the Coolify service folder name.
+Each item lists the symptom, the cause and the fix.
 
 ## Telegram replies with 409 Conflict, or the bot stops receiving updates
 
@@ -9,23 +9,23 @@ Each item lists the symptom, the cause and the fix. Paths with `<service-uuid>` 
 
 ## Captures fail with `⚠️ Gagal menyimpan catatan`
 
-- **Cause:** the container runs as uid/gid 1000 and cannot write `notes/`.
-- **Fix:** check ownership and permissions of the folder, for example `chown -R 1000:1000` on `notes`. See [Host preparation](../guides/host-preparation.md#1-make-sure-notes-exists).
+- **Cause:** the container runs as uid/gid 1000 and cannot write `notes/` in the drive volume. This happens when you replaced the `drive-data` volume with a host folder that uid 1000 does not own.
+- **Fix:** run `chown -R 1000:1000` on that folder. See [Deploy the bot](../guides/deploy.md#volumes).
 
 ## The bot cannot write its database
 
-- **Cause:** `./state` (mounted at `/state`) is not owned by uid/gid 1000.
-- **Fix:** `mkdir -p ./state && chown -R 1000:1000 ./state`. See [Host preparation](../guides/host-preparation.md#2-create-the-state-folder).
+- **Cause:** `/state` (the `bot-state` volume) was created by an older run as root.
+- **Fix:** `docker run --rm -v gerbang_bot-state:/d alpine chown -R 1000:1000 /d`, then restart the bot.
 
 ## The monitor reports `bridge.db` as unreadable
 
-- **Cause:** `DRIVE_MCP_STATE_HOST_PATH` does not point to the directory that holds gerbang-drive's `bridge.db`. Compose appends `/bridge.db` to the value.
-- **Fix:** set it to the **directory**, for example `/srv/drive-mcp/state`. Note that `.env.example` shows a value ending in `/bridge.db`, which is wrong for compose. See [Host preparation](../guides/host-preparation.md#3-locate-drive-mcp-servers-bridgedb).
+- **Cause:** `BRIDGE_DB_PATH` is empty or wrong, or the drive service never started so the file does not exist yet.
+- **Fix:** start the drive profile and set `BRIDGE_DB_PATH=/data/drive-state/bridge.db`. Compose mounts the `drive-state` volume read-only at `/data/drive-state`.
 
 ## The health check of gerbang-drive fails
 
-- **Cause:** `DRIVE_MCP_HEALTH_URL` uses a container name that differs from the real one (Coolify often adds a random suffix).
-- **Fix:** list names with `docker ps --format '{{.Names}}'` and set `DRIVE_MCP_HEALTH_URL=http://<drive-mcp-container-name>:8000/health`. Do the same for `HINDSIGHT_API_BASE_URL` if the Hindsight container name differs.
+- **Cause:** `DRIVE_MCP_HEALTH_URL` points at the wrong host, or the drive profile is not running.
+- **Fix:** set `DRIVE_MCP_HEALTH_URL=http://drive:8000/health` (the compose service name is `drive`) and run `docker compose --profile drive up -d`.
 
 ## The bot exits at startup with a log line naming a variable
 
@@ -40,7 +40,7 @@ Each item lists the symptom, the cause and the fix. Paths with `<service-uuid>` 
 ## LMS folders are root-owned or not writable
 
 - **Cause:** Docker creates a missing mount source as root, which the bot (uid 1000) cannot write.
-- **Fix:** create the `_lms` (and `_materi`) folders first and `chown 1000:1000` them. See [Host preparation](../guides/host-preparation.md#5-prepare-the-lms-folders-only-when-lms-is-enabled).
+- **Fix:** create the `_lms` (and `_materi`) folders first and `chown 1000:1000` them. With the root compose file the folders live in the `drive-data` volume, which is owned by uid 1000. See [Deploy the bot](../guides/deploy.md#volumes).
 
 ## `/ask` does not use the `personal` bank
 

@@ -1,6 +1,6 @@
 # Configuration reference
 
-Every environment variable of the bot, grouped by feature. Derived from `app/config.py`, `app/lms/config.py`, `app/media/config.py`, `.env.example` and `docker-compose.yml`. A row that names several variables (for example `LMS_QUIET_START` / `LMS_QUIET_END`) sets all of them.
+Every environment variable of the bot, grouped by feature. Derived from `app/config.py`, `app/lms/config.py`, `app/media/config.py`, `.env.example` and the root `docker-compose.yml`. A row that names several variables (for example `LMS_QUIET_START` / `LMS_QUIET_END`) sets all of them.
 
 Copy `.env.example` to `.env` and fill in values. Missing or invalid required variables make the bot exit at startup with a log line naming the variable (the value is never printed).
 
@@ -51,7 +51,7 @@ Required to start the bot. Missing or invalid required variables make it exit at
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `HINDSIGHT_API_BASE_URL` | yes | the Hindsight container hostname set in config/compose, port 8888 | Hindsight API. Example: `http://<hindsight-container-name>:8888` |
+| `HINDSIGHT_API_BASE_URL` | no | `http://hindsight:8888` | Hindsight API. The root compose file sets it to the `hindsight` service |
 | `HINDSIGHT_API_TENANT_API_KEY` | yes | none | Hindsight bearer token |
 | `HINDSIGHT_READ_BANKS` | no | `auto` | Unset/`auto`: discover all banks (including `personal`). Comma list: optional allowlist. `/ask` stays bankless either way |
 
@@ -142,7 +142,7 @@ The personal agent is on when at least one of NIM, Gemini or Groq has a key and 
 | `AGENT_ROUTINE_MAX_STEPS` | no | `6` | Model calls per agent routine run (1-12) |
 | `AGENT_ROUTINE_TIMEOUT_SECONDS` | no | `120` | Time per agent routine run (10-600) |
 | `AGENT_ROUTINE_MAX_DOWNLOADS` | no | `3` | Max files an agent routine may download per run (0-20) |
-| `MCP_SERVER_URL` | no | empty | MCP endpoint of gerbang-drive, for example `http://drive-mcp:8000/mcp`. Empty disables MCP tools |
+| `MCP_SERVER_URL` | no | empty | MCP endpoint of gerbang-drive, for example `http://drive:8000/mcp`. Empty disables MCP tools |
 | `MCP_AUTH_TOKEN` | no | none | Bearer token for the MCP server. **Secret**, never logged |
 | `MCP_TOOLS_TTL_SECONDS` | no | `300` | Seconds before MCP tools are re-read in the background (1-86400) |
 | `MCP_MAX_RESPONSE_BYTES` | no | `262144` | Max size of one MCP reply (1024-8388608) |
@@ -200,33 +200,12 @@ All optional. Reuses `GROQ_API_KEY` and `OPENROUTER_API_KEYS`. See [Media Percep
 | `ATTACHMENT_MAX_ITEMS` | no | 10 | Attachments remembered per chat as a list; the oldest is dropped beyond this (1-30) |
 | `SNIPPET_MAX_CHARS` / `SNIPPET_PDF_PAGES` / `SNIPPET_PDF_MAX_MB` | no | 1500 / 3 / 6 | Document snippet limits (200-6000, 1-5, 1-12) |
 
-## Coolify and compose only
+## Fixed by the compose file
 
-These are read by `docker-compose.yml` for the host side of a volume. The bot process does not read them. The host paths contain a Coolify service UUID, written here as `<service-uuid>`.
-
-| Variable | Required | Default | Purpose |
-|---|---|---|---|
-| `DRIVE_MCP_STATE_HOST_PATH` | no | `/data/drive-mcp/state` | Compose only: host **directory** that contains gerbang-drive's `bridge.db` (see below) |
-| `DRIVE_HOST_PATH` | no | `/data/coolify/services/<service-uuid>/data` | Compose only: host folder of the whole Drive, mounted read-only at `/data/drive` |
-| `LMS_MATERI_HOST_PATH` | no | `/data/coolify/services/<service-uuid>/data/courses/_materi` | Compose only: host folder of the materials mount |
-| `LMS_DOCS_HOST_PATH` | no | `/data/coolify/services/<service-uuid>/data/courses/_lms` | Compose only: host folder of the `_lms` mount |
+These are not meant to be changed. The root `docker-compose.yml` sets them to container paths inside its volumes: `NOTES_DIR=/data/drive/notes`, `LMS_DOCS_DIR=/data/drive/courses/_lms`, `LMS_MATERI_DIR=/data/drive/courses/_materi`, `DRIVE_ROOT_DIR=/data/drive`, `STATE_DB_PATH=/state/bot.db`, `LMS_DB_PATH=/state/lms.db`. Set `BRIDGE_DB_PATH=/data/drive-state/bridge.db` yourself when the drive profile runs.
 
 ## Notes
 
-The personal agent is on when at least one of NIM, Gemini or Groq has a key and a model. With none, nothing changes. A bad value in an `AGENT_*`, `MCP_*` or `GROQ_VISION` variable makes the bot exit at startup with a log line naming the variable. The `.env` file reaches the container through `env_file`, so no compose change is needed for these variables.
+The personal agent is on when at least one of NIM, Gemini or Groq has a key and a model. With none, nothing changes. A bad value in an `AGENT_*`, `MCP_*` or `GROQ_VISION` variable makes the bot exit at startup with a log line naming the variable. The root compose file passes every variable of `.env` that the bot reads.
 
 If `OPENROUTER_API_KEYS` or `OPENROUTER_MODELS` is empty, text capture, `/status`, `/last`, `/undo` and the monitor still work. AI commands reply `AI belum dikonfigurasi.` Voice and photo capture reuse `OPENROUTER_API_KEYS`, `OPENROUTER_BASE_URL` and key cooldowns, and each is disabled on its own when its model list is empty. An invalid `CAPTURE_*` value makes the bot exit at startup with a log line naming the variable (never the value).
-
-## Differences between the previous README table and the code
-
-The previous README table was compared with `app/config.py`, `app/lms/config.py`, `app/media/config.py`, `.env.example` and `docker-compose.yml`. The code wins. This page already reflects the corrections.
-
-- **Missing from the previous README table, present in code and `.env.example`:** `AGENT_TOOL_FILTER`, `AGENT_ROUTINE_MAX_DOWNLOADS`, `DRIVE_ROOT_DIR`, `DRIVE_SEND_MAX_MB`, `DRIVE_SCAN_MAX_ENTRIES`, and `LMS_ONDEMAND_MAX_MB` (only mentioned inside another row).
-- **Missing from the previous README, present in `docker-compose.yml`:** `DRIVE_HOST_PATH` (host folder of the whole Drive, mounted read-only at `/data/drive`).
-- **`AGENT_TOOL_FILTER` default.** The previous Media Perception Worker text said the Main Agent keeps `AGENT_TOOL_FILTER` at its default `false`. The code and `.env.example` default is `true`.
-- **`TZ`.** The previous row said all schedules use UTC through `TZ`. Compose sets `TZ: UTC` under `environment:`, which overrides `.env`, and the code uses a fixed `UTC` zone.
-- **`HINDSIGHT_API_BASE_URL` default.** The code default is a hostname with a random suffix. It is written here as the Hindsight container hostname set in config/compose, to avoid publishing the suffix.
-- **`DRIVE_MCP_STATE_HOST_PATH`.** `.env.example` sets `/data/drive-mcp/state/bridge.db` (a file path). Compose appends `/bridge.db` itself, so the value must be the directory, as the previous README and the compose default (`/data/drive-mcp/state`) say.
-- **`LMS_REQUEST_TIMEOUT_SECONDS`.** It exists in the code and in the previous README table, but not in `.env.example`.
-- **Ranges of `MEDIA_*` variables** are not in the previous README. From the code: `MEDIA_IMAGE_MAX_BYTES` 10000-20971520, `MEDIA_PDF_MAX_MB` 1-20, `MEDIA_SCAN_MIN_CHARS` 0-2000, `MEDIA_SCAN_MAX_PAGES` 1-5, `MEDIA_RESULT_MAX_CHARS` 200-6000, `MEDIA_TIMEOUT_SECONDS` 5-180. Unknown provider names in a `MEDIA_*_CHAIN` stop startup.
-- **Compose comments.** The comment above the `_materi` mount says to uncomment it, but the mount is already active. The comment on the Drive mount says to set `DRIVE_ROOT_DIR=/data/drive`, while `.env.example` leaves it empty, which disables `drive_send`.

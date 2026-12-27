@@ -14,8 +14,7 @@ Documents are grouped by purpose: setup, task guides, reference, explanation and
 
 ## Guides
 
-- [Host preparation](guides/host-preparation.md): folders, permissions, `bridge.db` and container names on the VPS.
-- [Deploy to Coolify](guides/deploy-coolify.md): the full deployment procedure.
+- [Deploy the bot](guides/deploy.md): compose profile, volumes, required values.
 
 ## Reference
 

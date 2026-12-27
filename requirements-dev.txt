@@ -1,0 +1,3 @@
+# Tools for the repository-level checks in tests/ and scripts/ (service tests have their own files).
+pytest>=8
+PyYAML>=6

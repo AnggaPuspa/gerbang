@@ -180,7 +180,7 @@ All defaults come from `gateway/config.py` and are listed with ranges in the [co
 ### Drive-side facts
 
 - gerbang-drive runs stateless. A bare `tools/list` POST with `Accept: application/json, text/event-stream` is answered as SSE, so the drive client parses both JSON and SSE and picks the answer with its own request id. If Drive reports a missing session or initialization, the client runs `initialize` and `notifications/initialized` and retries.
-- Drive checks the `Host` header (DNS rebinding protection). An internal host such as `drive-mcp:8000` gets HTTP 421 unless Drive's `MCP_ALLOWED_HOSTS` contains the internal name. Drive adds the `name:*` form itself. See the [deploy guide](guides/deploy-coolify.md#optional-lms-tools-through-the-drive-upstream).
+- Drive checks the `Host` header (DNS rebinding protection). An internal host such as `drive:8000` gets HTTP 421 unless Drive's `MCP_ALLOWED_HOSTS` contains the internal name. Drive adds the `name:*` form itself. See the [deploy guide](guides/deploy.md#optional-lms-tools-through-the-drive-service).
 
 ### What was not researched
 

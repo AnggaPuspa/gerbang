@@ -1,0 +1,403 @@
+# Gerbang: one `docker compose up` for the whole stack.
+#
+#   cp .env.example .env      # fill in the required values (see .env.example)
+#   docker compose up -d                                  # hindsight + gateway
+#   docker compose --profile drive up -d                  # + drive (plain folder, MCP, ingest)
+#   docker compose --profile drive --profile bot up -d    # + Telegram bot
+#
+# No domains and no reverse proxy labels live here. Publish the gateway through your own proxy
+# (examples are in the deploy/ folder). Container paths of volumes are literal on purpose:
+# Coolify does not accept variables there.
+# hindsight and gateway use the ${NAME:?message} form for required secrets, so Compose stops with a
+# message. drive and bot sit behind profiles, and Compose interpolates every service even when its
+# profile is off, so their required secrets (DRIVE_MCP_TOKEN, TELEGRAM_BOT_TOKEN,
+# TELEGRAM_ALLOWED_USER_ID) are checked by the application at start instead.
+
+name: gerbang
+
+services:
+  hindsight:
+    image: images.hindsight.ai/hindsight:${HINDSIGHT_VERSION:-1.4.1}
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: ${HINDSIGHT_MEM_LIMIT:-4g}
+    stop_grace_period: 75s
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - HINDSIGHT_API_LLM_PROVIDER=${HINDSIGHT_API_LLM_PROVIDER:-openai}
+      - HINDSIGHT_API_LLM_API_KEY=${HINDSIGHT_API_LLM_API_KEY:?Set HINDSIGHT_API_LLM_API_KEY in .env (API key of your LLM provider)}
+      - HINDSIGHT_API_TENANT_EXTENSION=hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
+      - HINDSIGHT_API_TENANT_API_KEY=${HINDSIGHT_API_TENANT_API_KEY:?Set HINDSIGHT_API_TENANT_API_KEY in .env (openssl rand -hex 32)}
+      # Optional: passed through only when set, so an empty value never overrides a default.
+      - HINDSIGHT_API_LLM_MODEL
+      - HINDSIGHT_API_LLM_BASE_URL
+    volumes:
+      - hindsight-data:/home/hindsight/.pg0
+    ports:
+      - "127.0.0.1:${HINDSIGHT_UI_HOST_PORT:-9999}:9999"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client, sys; c = http.client.HTTPConnection('127.0.0.1', 8888, timeout=4); c.request('GET', '/health'); sys.exit(0 if c.getresponse().status < 500 else 1)"]
+      interval: 30s
+      timeout: 6s
+      retries: 5
+      start_period: 180s
+    networks:
+      - gerbang
+
+  gateway:
+    image: ghcr.io/anggapuspa/gerbang-gateway:${GERBANG_VERSION:-latest}
+    build: ./services/gateway
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: 128m
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      hindsight:
+        condition: service_healthy
+    environment:
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL in .env (https URL, or http://localhost:8000 for a local test)}"
+      OWNER_PASSWORD_HASH: "${OWNER_PASSWORD_HASH:?Set OWNER_PASSWORD_HASH in .env (python -m gateway.hashpw)}"
+      SESSION_SECRET: "${SESSION_SECRET:?Set SESSION_SECRET in .env (openssl rand -hex 32)}"
+      GERBANG_LANG: "${GERBANG_LANG:-en}"
+      GERBANG_BANK_PROFILE: "${GERBANG_BANK_PROFILE:-}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      LMS_ENABLED: "${LMS_ENABLED:-}"
+      LMS_GRADES_ENABLED: "${LMS_GRADES_ENABLED:-}"
+      STATIC_API_KEYS: "${STATIC_API_KEYS:-}"
+      STATIC_KEY_TOOL_POLICY: "${STATIC_KEY_TOOL_POLICY:-}"
+      UPSTREAM_MCP_URL: "${UPSTREAM_MCP_URL:-}"
+      UPSTREAM_CONNECT_TIMEOUT: "${UPSTREAM_CONNECT_TIMEOUT:-}"
+      UPSTREAM_READ_TIMEOUT: "${UPSTREAM_READ_TIMEOUT:-}"
+      UPSTREAM_SSE_READ_TIMEOUT: "${UPSTREAM_SSE_READ_TIMEOUT:-}"
+      TOOL_ALLOWLIST: "${TOOL_ALLOWLIST:-}"
+      TOOL_DENYLIST: "${TOOL_DENYLIST:-}"
+      WRITE_TOOLS: "${WRITE_TOOLS:-}"
+      WRITE_BANK_DENYLIST: "${WRITE_BANK_DENYLIST:-}"
+      WRITE_BANK_ALLOWLIST: "${WRITE_BANK_ALLOWLIST:-}"
+      BANK_ID_REGEX: "${BANK_ID_REGEX:-}"
+      MCP_INSTRUCTIONS: "${MCP_INSTRUCTIONS:-}"
+      MCP_INSTRUCTIONS_MODE: "${MCP_INSTRUCTIONS_MODE:-}"
+      DRIVE_UPSTREAM_ENABLED: "${DRIVE_UPSTREAM_ENABLED:-}"
+      DRIVE_UPSTREAM_MCP_URL: "${DRIVE_UPSTREAM_MCP_URL:-http://drive:8000/mcp}"
+      LMS_TOOL_ALLOWLIST: "${LMS_TOOL_ALLOWLIST:-}"
+      LMS_TOOL_LIVE: "${LMS_TOOL_LIVE:-}"
+      LMS_RATE_LIMIT_PER_MINUTE: "${LMS_RATE_LIMIT_PER_MINUTE:-}"
+      LMS_LIVE_RATE_LIMIT_PER_MINUTE: "${LMS_LIVE_RATE_LIMIT_PER_MINUTE:-}"
+      DRIVE_UPSTREAM_TIMEOUT: "${DRIVE_UPSTREAM_TIMEOUT:-}"
+      DRIVE_UPSTREAM_MAX_CONCURRENCY: "${DRIVE_UPSTREAM_MAX_CONCURRENCY:-}"
+      DRIVE_UPSTREAM_MAX_RESPONSE_BYTES: "${DRIVE_UPSTREAM_MAX_RESPONSE_BYTES:-}"
+      DRIVE_LIST_TIMEOUT: "${DRIVE_LIST_TIMEOUT:-}"
+      DRIVE_LIST_CACHE_TTL: "${DRIVE_LIST_CACHE_TTL:-}"
+      DRIVE_UPSTREAM_BREAKER_FAILURES: "${DRIVE_UPSTREAM_BREAKER_FAILURES:-}"
+      DRIVE_UPSTREAM_BREAKER_SECONDS: "${DRIVE_UPSTREAM_BREAKER_SECONDS:-}"
+      SCOPES: "${SCOPES:-}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-}"
+      ALLOWED_REDIRECT_PREFIXES: "${ALLOWED_REDIRECT_PREFIXES:-}"
+      ALLOW_ANY_HTTPS_REDIRECT: "${ALLOW_ANY_HTTPS_REDIRECT:-}"
+      ACCESS_TOKEN_TTL_SECONDS: "${ACCESS_TOKEN_TTL_SECONDS:-}"
+      REFRESH_TOKEN_TTL_SECONDS: "${REFRESH_TOKEN_TTL_SECONDS:-}"
+      AUTH_CODE_TTL_SECONDS: "${AUTH_CODE_TTL_SECONDS:-}"
+      SESSION_TTL_SECONDS: "${SESSION_TTL_SECONDS:-}"
+      MAX_DCR_CLIENTS: "${MAX_DCR_CLIENTS:-}"
+      DCR_CLIENT_EXPIRY_DAYS: "${DCR_CLIENT_EXPIRY_DAYS:-1}"
+      CIMD_CACHE_TTL_SECONDS: "${CIMD_CACHE_TTL_SECONDS:-}"
+      CIMD_MAX_BYTES: "${CIMD_MAX_BYTES:-}"
+      JWKS_CACHE_TTL_SECONDS: "${JWKS_CACHE_TTL_SECONDS:-}"
+      JWKS_MAX_BYTES: "${JWKS_MAX_BYTES:-}"
+      CLIENT_ASSERTION_MAX_LIFETIME_SECONDS: "${CLIENT_ASSERTION_MAX_LIFETIME_SECONDS:-}"
+      CLOCK_SKEW_SECONDS: "${CLOCK_SKEW_SECONDS:-}"
+      MAX_REQUEST_BODY_BYTES: "${MAX_REQUEST_BODY_BYTES:-}"
+      TRUST_PROXY: "${TRUST_PROXY:-}"
+      GERBANG_BRAND_NAME: "${GERBANG_BRAND_NAME:-}"
+      DRIVE_UPSTREAM_TOKEN: "${DRIVE_MCP_TOKEN:-}"
+      UPSTREAM_API_KEY: "${HINDSIGHT_API_TENANT_API_KEY:?Set HINDSIGHT_API_TENANT_API_KEY in .env (openssl rand -hex 32)}"
+    volumes:
+      - gateway-state:/state
+    expose:
+      - "8000"
+    ports:
+      - "127.0.0.1:${GATEWAY_HOST_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - gerbang
+
+  drive:
+    profiles: ["drive"]
+    image: ghcr.io/anggapuspa/gerbang-drive:${GERBANG_VERSION:-latest}
+    build: ./services/drive
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: 200m
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      hindsight:
+        condition: service_healthy
+    environment:
+      HINDSIGHT_API_TENANT_API_KEY: "${HINDSIGHT_API_TENANT_API_KEY:-}"
+      PUBLIC_BASE_URL: "${DRIVE_PUBLIC_BASE_URL:-http://localhost:8001}"
+      GERBANG_TIMEZONE: "${GERBANG_TIMEZONE:-UTC}"
+      GERBANG_LANG: "${GERBANG_LANG:-en}"
+      GERBANG_BANK_PROFILE: "${GERBANG_BANK_PROFILE:-}"
+      GERBANG_BANK_NOTES: "${GERBANG_BANK_NOTES:-}"
+      GERBANG_BANK_COURSES: "${GERBANG_BANK_COURSES:-}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      LMS_ENABLED: "${LMS_ENABLED:-}"
+      LMS_BASE_URL: "${LMS_BASE_URL:-}"
+      LMS_WS_TOKEN: "${LMS_WS_TOKEN:-}"
+      LMS_GRADES_ENABLED: "${LMS_GRADES_ENABLED:-}"
+      DRIVE_UPLOAD_MAX_MB: "${DRIVE_UPLOAD_MAX_MB:-}"
+      DRIVE_MCP_TOKEN: "${DRIVE_MCP_TOKEN:-}"
+      MCP_ALLOWED_HOSTS: "${MCP_ALLOWED_HOSTS:-drive,localhost,127.0.0.1}"
+      MCP_ALLOWED_ORIGINS: "${MCP_ALLOWED_ORIGINS:-}"
+      INGEST_ENABLED: "${INGEST_ENABLED:-}"
+      INGEST_PROJECT_BANKS: "${INGEST_PROJECT_BANKS:-}"
+      INGEST_EXCLUDE_PATHS: "${INGEST_EXCLUDE_PATHS:-}"
+      INGEST_DEBOUNCE_SECONDS: "${INGEST_DEBOUNCE_SECONDS:-}"
+      INGEST_SCAN_INTERVAL_SECONDS: "${INGEST_SCAN_INTERVAL_SECONDS:-}"
+      INGEST_REQUEST_INTERVAL_SECONDS: "${INGEST_REQUEST_INTERVAL_SECONDS:-}"
+      INGEST_ERROR_RETRY_SECONDS: "${INGEST_ERROR_RETRY_SECONDS:-}"
+      MAX_EXTRACT_MB: "${MAX_EXTRACT_MB:-}"
+      HINDSIGHT_TIMEOUT_SECONDS: "${HINDSIGHT_TIMEOUT_SECONDS:-}"
+      HINDSIGHT_MAX_RETRIES: "${HINDSIGHT_MAX_RETRIES:-}"
+      HINDSIGHT_BACKOFF_BASE_SECONDS: "${HINDSIGHT_BACKOFF_BASE_SECONDS:-}"
+      HINDSIGHT_BACKOFF_MAX_SECONDS: "${HINDSIGHT_BACKOFF_MAX_SECONDS:-}"
+      HINDSIGHT_API_URL: "${HINDSIGHT_API_URL:-http://hindsight:8888}"
+      DRIVE_WRITE_ENABLED: "${DRIVE_WRITE_ENABLED:-}"
+      DRIVE_WRITE_MAX_MB: "${DRIVE_WRITE_MAX_MB:-}"
+      DRIVE_WRITE_MAX_FILE_MB: "${DRIVE_WRITE_MAX_FILE_MB:-}"
+      DRIVE_WRITE_EXTENSIONS: "${DRIVE_WRITE_EXTENSIONS:-.md,.txt}"
+      DRIVE_PROTECTED_PATHS: "${DRIVE_PROTECTED_PATHS:-}"
+      DRIVE_UPLOAD_EXTENSIONS: "${DRIVE_UPLOAD_EXTENSIONS:-.jpg,.jpeg,.png,.webp,.heic,.gif,.pdf,.docx,.xlsx,.pptx,.doc,.xls,.ppt,.txt,.md,.csv}"
+      PREVIEW_ENABLED: "${PREVIEW_ENABLED:-}"
+      PREVIEW_TTL_MINUTES: "${PREVIEW_TTL_MINUTES:-}"
+      PREVIEW_MAX_MB: "${PREVIEW_MAX_MB:-}"
+      PREVIEW_SIGNING_KEY: "${PREVIEW_SIGNING_KEY:-}"
+      LMS_LIVE_MAX_ATTACH: "${LMS_LIVE_MAX_ATTACH:-}"
+      LMS_LIVE_MAX_MB: "${LMS_LIVE_MAX_MB:-}"
+      LMS_LIVE_TEXT_MAX_CHARS: "${LMS_LIVE_TEXT_MAX_CHARS:-}"
+      LMS_LIVE_TIMEOUT_SECONDS: "${LMS_LIVE_TIMEOUT_SECONDS:-}"
+      LMS_LIVE_CONCURRENCY: "${LMS_LIVE_CONCURRENCY:-}"
+    volumes:
+      # The folder with your notes and files. Write protection when DRIVE_WRITE_ENABLED=false is in the app
+      # (the write tools are not registered), so this mount is read-write.
+      - drive-data:/drive
+      - drive-state:/state
+    expose:
+      - "8000"
+    ports:
+      - "127.0.0.1:${DRIVE_HOST_PORT:-8001}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    networks:
+      - gerbang
+
+  bot:
+    profiles: ["bot"]
+    image: ghcr.io/anggapuspa/gerbang-bot:${GERBANG_VERSION:-latest}
+    build: ./services/bot
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: 150m
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      hindsight:
+        condition: service_healthy
+    environment:
+      HINDSIGHT_API_TENANT_API_KEY: "${HINDSIGHT_API_TENANT_API_KEY:-}"
+      HINDSIGHT_API_BASE_URL: "${HINDSIGHT_API_BASE_URL:-http://hindsight:8888}"
+      GERBANG_TIMEZONE: "${GERBANG_TIMEZONE:-UTC}"
+      GERBANG_LANG: "${GERBANG_LANG:-en}"
+      GERBANG_BANK_PROFILE: "${GERBANG_BANK_PROFILE:-}"
+      GERBANG_BANK_NOTES: "${GERBANG_BANK_NOTES:-}"
+      GERBANG_BANK_COURSES: "${GERBANG_BANK_COURSES:-}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      LMS_ENABLED: "${LMS_ENABLED:-}"
+      LMS_BASE_URL: "${LMS_BASE_URL:-}"
+      LMS_WS_TOKEN: "${LMS_WS_TOKEN:-}"
+      LMS_GRADES_ENABLED: "${LMS_GRADES_ENABLED:-}"
+      DRIVE_UPLOAD_MAX_MB: "${DRIVE_UPLOAD_MAX_MB:-}"
+      DRIVE_MCP_TOKEN: "${DRIVE_MCP_TOKEN:-}"
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
+      TELEGRAM_ALLOWED_USER_ID: "${TELEGRAM_ALLOWED_USER_ID:-}"
+      GERBANG_COURSE_LABEL_PRESET: "${GERBANG_COURSE_LABEL_PRESET:-}"
+      BRIDGE_DB_PATH: "${BRIDGE_DB_PATH:-}"
+      AI_ENABLED: "${AI_ENABLED:-}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
+      LLM_VISION: "${LLM_VISION:-}"
+      OPENROUTER_API_KEYS: "${OPENROUTER_API_KEYS:-}"
+      OPENROUTER_MODELS: "${OPENROUTER_MODELS:-}"
+      OPENROUTER_BASE_URL: "${OPENROUTER_BASE_URL:-}"
+      OPENROUTER_TIMEOUT_SECONDS: "${OPENROUTER_TIMEOUT_SECONDS:-}"
+      OPENROUTER_COOLDOWN_RATE_LIMIT_SECONDS: "${OPENROUTER_COOLDOWN_RATE_LIMIT_SECONDS:-}"
+      OPENROUTER_COOLDOWN_AUTH_SECONDS: "${OPENROUTER_COOLDOWN_AUTH_SECONDS:-}"
+      HINDSIGHT_READ_BANKS: "${HINDSIGHT_READ_BANKS:-}"
+      DRIVE_MCP_HEALTH_URL: "${DRIVE_MCP_HEALTH_URL:-}"
+      HEALTHCHECK_ENABLED: "${HEALTHCHECK_ENABLED:-}"
+      HEALTHCHECK_CRON: "${HEALTHCHECK_CRON:-}"
+      INGEST_STUCK_MINUTES: "${INGEST_STUCK_MINUTES:-}"
+      ALERT_COOLDOWN_MINUTES: "${ALERT_COOLDOWN_MINUTES:-}"
+      FOLLOWUP_MAX_TURNS: "${FOLLOWUP_MAX_TURNS:-}"
+      FOLLOWUP_IDLE_MINUTES: "${FOLLOWUP_IDLE_MINUTES:-}"
+      STUDY_REFRESHER_ENABLED: "${STUDY_REFRESHER_ENABLED:-}"
+      STUDY_REFRESHER_TIME: "${STUDY_REFRESHER_TIME:-}"
+      MORNING_BRIEF_ENABLED: "${MORNING_BRIEF_ENABLED:-}"
+      MORNING_BRIEF_TIME: "${MORNING_BRIEF_TIME:-}"
+      GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
+      GITHUB_REPOS: "${GITHUB_REPOS:-}"
+      CAPTURE_AUDIO_MODELS: "${CAPTURE_AUDIO_MODELS:-}"
+      CAPTURE_VISION_MODELS: "${CAPTURE_VISION_MODELS:-}"
+      CAPTURE_AUDIO_MAX_SECONDS: "${CAPTURE_AUDIO_MAX_SECONDS:-}"
+      CAPTURE_AUDIO_MAX_BYTES: "${CAPTURE_AUDIO_MAX_BYTES:-}"
+      CAPTURE_IMAGE_MAX_BYTES: "${CAPTURE_IMAGE_MAX_BYTES:-}"
+      CAPTURE_LINK_MAX_BYTES: "${CAPTURE_LINK_MAX_BYTES:-}"
+      CAPTURE_LINK_MAX_CHARS: "${CAPTURE_LINK_MAX_CHARS:-}"
+      CAPTURE_CONCURRENCY: "${CAPTURE_CONCURRENCY:-}"
+      ASK_STREAMING_ENABLED: "${ASK_STREAMING_ENABLED:-}"
+      LMS_SUBMIT_ENABLED: "${LMS_SUBMIT_ENABLED:-}"
+      LMS_SYNC_INTERVAL_MINUTES: "${LMS_SYNC_INTERVAL_MINUTES:-}"
+      LMS_KEEPALIVE_ENABLED: "${LMS_KEEPALIVE_ENABLED:-}"
+      LMS_KEEPALIVE_INTERVAL_HOURS: "${LMS_KEEPALIVE_INTERVAL_HOURS:-}"
+      LMS_REMINDER_STAGES_HOURS: "${LMS_REMINDER_STAGES_HOURS:-}"
+      LMS_QUIET_START: "${LMS_QUIET_START:-}"
+      LMS_QUIET_END: "${LMS_QUIET_END:-}"
+      LMS_SCHEDULE_FILE: "${LMS_SCHEDULE_FILE:-}"
+      LMS_REQUEST_TIMEOUT_SECONDS: "${LMS_REQUEST_TIMEOUT_SECONDS:-}"
+      LMS_MATERI_DOWNLOAD_ENABLED: "${LMS_MATERI_DOWNLOAD_ENABLED:-}"
+      LMS_MATERI_MAX_MB: "${LMS_MATERI_MAX_MB:-}"
+      LMS_MATERI_MAX_PER_RUN: "${LMS_MATERI_MAX_PER_RUN:-}"
+      NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
+      NVIDIA_BASE_URL: "${NVIDIA_BASE_URL:-}"
+      NVIDIA_MODEL: "${NVIDIA_MODEL:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-}"
+      GEMINI_BASE_URL: "${GEMINI_BASE_URL:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GROQ_MODEL: "${GROQ_MODEL:-}"
+      GROQ_BASE_URL: "${GROQ_BASE_URL:-}"
+      GROQ_VISION: "${GROQ_VISION:-}"
+      AGENT_PROVIDER_ORDER: "${AGENT_PROVIDER_ORDER:-}"
+      AGENT_NIM_TIMEOUT_SECONDS: "${AGENT_NIM_TIMEOUT_SECONDS:-}"
+      AGENT_FALLBACK_TIMEOUT_SECONDS: "${AGENT_FALLBACK_TIMEOUT_SECONDS:-}"
+      AGENT_OPENROUTER_MODEL: "${AGENT_OPENROUTER_MODEL:-}"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      DEEPSEEK_MODEL: "${DEEPSEEK_MODEL:-}"
+      DEEPSEEK_BASE_URL: "${DEEPSEEK_BASE_URL:-}"
+      AGENT_MAX_STEPS: "${AGENT_MAX_STEPS:-}"
+      AGENT_MAX_TOOL_CALLS: "${AGENT_MAX_TOOL_CALLS:-}"
+      AGENT_TIMEOUT_SECONDS: "${AGENT_TIMEOUT_SECONDS:-}"
+      AGENT_TOOL_TIMEOUT_SECONDS: "${AGENT_TOOL_TIMEOUT_SECONDS:-}"
+      AGENT_TOOL_OUTPUT_CHARS: "${AGENT_TOOL_OUTPUT_CHARS:-}"
+      AGENT_RPM_LIMIT: "${AGENT_RPM_LIMIT:-}"
+      AGENT_AUTH_COOLDOWN_SECONDS: "${AGENT_AUTH_COOLDOWN_SECONDS:-}"
+      AGENT_THINKING: "${AGENT_THINKING:-}"
+      AGENT_TOOL_FILTER: "${AGENT_TOOL_FILTER:-}"
+      AGENT_CONTEXT_TURNS: "${AGENT_CONTEXT_TURNS:-}"
+      AGENT_CONTEXT_IDLE_HOURS: "${AGENT_CONTEXT_IDLE_HOURS:-}"
+      SESSION_SUMMARY_TTL_HOURS: "${SESSION_SUMMARY_TTL_HOURS:-}"
+      AGENT_ROUTINE_MAX_STEPS: "${AGENT_ROUTINE_MAX_STEPS:-}"
+      AGENT_ROUTINE_TIMEOUT_SECONDS: "${AGENT_ROUTINE_TIMEOUT_SECONDS:-}"
+      MCP_SERVER_URL: "${MCP_SERVER_URL:-}"
+      MCP_AUTH_TOKEN: "${MCP_AUTH_TOKEN:-}"
+      MCP_TOOLS_TTL_SECONDS: "${MCP_TOOLS_TTL_SECONDS:-}"
+      MCP_MAX_RESPONSE_BYTES: "${MCP_MAX_RESPONSE_BYTES:-}"
+      DRIVE_SEND_MAX_MB: "${DRIVE_SEND_MAX_MB:-}"
+      DRIVE_SCAN_MAX_ENTRIES: "${DRIVE_SCAN_MAX_ENTRIES:-}"
+      DRIVE_MCP_BASE_URL: "${DRIVE_MCP_BASE_URL:-}"
+      PREVIEW_BUTTON_ENABLED: "${PREVIEW_BUTTON_ENABLED:-}"
+      DRIVE_UPLOAD_TIMEOUT_SECONDS: "${DRIVE_UPLOAD_TIMEOUT_SECONDS:-}"
+      COURSE_FOLDERS_ENSURE_ENABLED: "${COURSE_FOLDERS_ENSURE_ENABLED:-}"
+      ATTACHMENT_TTL_MINUTES: "${ATTACHMENT_TTL_MINUTES:-}"
+      ATTACHMENT_MAX_ITEMS: "${ATTACHMENT_MAX_ITEMS:-}"
+      PRIMER_TTL_SECONDS: "${PRIMER_TTL_SECONDS:-}"
+      SNIPPET_MAX_CHARS: "${SNIPPET_MAX_CHARS:-}"
+      SNIPPET_PDF_PAGES: "${SNIPPET_PDF_PAGES:-}"
+      SNIPPET_PDF_MAX_MB: "${SNIPPET_PDF_MAX_MB:-}"
+      LMS_ONDEMAND_MAX_MB: "${LMS_ONDEMAND_MAX_MB:-}"
+      LMS_TUGAS_DETAIL_MAX_ATTACH: "${LMS_TUGAS_DETAIL_MAX_ATTACH:-}"
+      LMS_TUGAS_DETAIL_TEXT_MAX_CHARS: "${LMS_TUGAS_DETAIL_TEXT_MAX_CHARS:-}"
+      LMS_TUGAS_DETAIL_MAX_MB: "${LMS_TUGAS_DETAIL_MAX_MB:-}"
+      AGENT_ROUTINE_MAX_DOWNLOADS: "${AGENT_ROUTINE_MAX_DOWNLOADS:-}"
+      MEDIA_WORKER_ENABLED: "${MEDIA_WORKER_ENABLED:-}"
+      MEDIA_VISION_CHAIN: "${MEDIA_VISION_CHAIN:-}"
+      MEDIA_DOC_CHAIN: "${MEDIA_DOC_CHAIN:-}"
+      MEDIA_AUDIO_CHAIN: "${MEDIA_AUDIO_CHAIN:-}"
+      MEDIA_GROQ_VISION_MODEL: "${MEDIA_GROQ_VISION_MODEL:-}"
+      MEDIA_GROQ_AUDIO_MODEL: "${MEDIA_GROQ_AUDIO_MODEL:-}"
+      MEDIA_OPENROUTER_VISION_MODEL: "${MEDIA_OPENROUTER_VISION_MODEL:-}"
+      MEDIA_IMAGE_MAX_BYTES: "${MEDIA_IMAGE_MAX_BYTES:-}"
+      MEDIA_PDF_MAX_MB: "${MEDIA_PDF_MAX_MB:-}"
+      MEDIA_SCAN_MIN_CHARS: "${MEDIA_SCAN_MIN_CHARS:-}"
+      MEDIA_SCAN_MAX_PAGES: "${MEDIA_SCAN_MAX_PAGES:-}"
+      MEDIA_PAID_OCR: "${MEDIA_PAID_OCR:-}"
+      MEDIA_RESULT_MAX_CHARS: "${MEDIA_RESULT_MAX_CHARS:-}"
+      MEDIA_TIMEOUT_SECONDS: "${MEDIA_TIMEOUT_SECONDS:-}"
+      MEDIA_VOICE_TO_AGENT: "${MEDIA_VOICE_TO_AGENT:-}"
+      MEDIA_LEGACY_IMAGE_TO_AGENT: "${MEDIA_LEGACY_IMAGE_TO_AGENT:-}"
+      MISTRAL_API_KEY: "${MISTRAL_API_KEY:-}"
+      MISTRAL_OCR_MODEL: "${MISTRAL_OCR_MODEL:-}"
+      MISTRAL_AUDIO_MODEL: "${MISTRAL_AUDIO_MODEL:-}"
+      MISTRAL_VISION_MODEL: "${MISTRAL_VISION_MODEL:-}"
+      MISTRAL_BASE_URL: "${MISTRAL_BASE_URL:-}"
+      DRIVE_ROOT_DIR: /data/drive
+      LMS_DB_PATH: /state/lms.db
+      LMS_DOCS_DIR: /data/drive/courses/_lms
+      LMS_MATERI_DIR: /data/drive/courses/_materi
+      NOTES_DIR: /data/drive/notes
+      STATE_DB_PATH: /state/bot.db
+    volumes:
+      # Same folder as the drive service: the bot writes notes/ and courses/_lms, courses/_materi into it.
+      - drive-data:/data/drive
+      - bot-state:/state
+      # bridge.db of the drive service, read-only (set BRIDGE_DB_PATH=/data/drive-state/bridge.db).
+      - drive-state:/data/drive-state:ro
+    healthcheck:
+      # The bot has no HTTP port. Healthy means: the process runs and its state database opens.
+      test: ["CMD", "python", "-c", "import sqlite3; sqlite3.connect('file:/state/bot.db?mode=ro', uri=True).execute('select 1')"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - gerbang
+
+networks:
+  gerbang:
+
+volumes:
+  hindsight-data:
+  gateway-state:
+  drive-data:
+  drive-state:
+  bot-state:

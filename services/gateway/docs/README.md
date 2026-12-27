@@ -13,7 +13,7 @@ Documents are grouped by purpose: tutorials and setup, task guides, reference, e
 
 ## Guides
 
-- [Deploy to Coolify](guides/deploy-coolify.md): DNS, compose resource, state folder, password hash, environment, Traefik, smoke test, and the optional drive upstream for LMS tools.
+- [Deploy the gateway](guides/deploy.md): password hash, environment, reverse proxy, smoke test, and the optional drive upstream for LMS tools.
 - [Connect clients](guides/connect-clients.md): ChatGPT, Claude, Claude Code, Gemini CLI, static keys, and the optional LMS tools with a manual end-to-end check.
 - [Revoke access](guides/revoke-access.md): revoke tokens, clients, static keys, and recover from a leaked password.
 - [Customize the OAuth pages](guides/customize-oauth-pages.md): change fonts or the logo and run the visual check.

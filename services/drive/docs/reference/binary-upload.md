@@ -63,18 +63,18 @@ Validation order: auth, write mode, parameters, path and name, protection, exten
 - The temp file `.drive-mcp-<hex>.tmp` is created in the target folder (not in `/tmp`, which is only a 16 MB tmpfs), fsynced, then linked atomically. It is removed on failure, cancellation, or client disconnect.
 - The process lock is only held briefly (creating folders and claiming the name), not during the body transfer.
 - Every successful or rejected upload writes one `bridge.audit` line: `upload status=created path=... requested=... size=... sha256=...` or `upload status=rejected code=... path=... size=...`. The path is passed through `repr` (anti log injection). File content and the token are never logged.
-- `/upload` is outside the Host allowlist of the MCP transport, so the Host `drive-mcp:8000` is accepted. The MCP allowlist is unchanged. Authentication is still required.
+- `/upload` is outside the Host allowlist of the MCP transport, so the Host `drive:8000` is accepted. The MCP allowlist is unchanged. Authentication is still required.
 
 ## Calling it from the bot
 
 ```bash
 curl -X PUT --data-binary @foto.jpg -H "Authorization: Bearer $TOKEN" \
-  "http://drive-mcp:8000/upload?path=inbox/telegram/foto.jpg"
+  "http://drive:8000/upload?path=inbox/telegram/foto.jpg"
 ```
 
-- **Internal** (recommended): `http://drive-mcp:8000`, using the compose service name `drive-mcp` on the shared docker network (`coolify` or `<hindsight-network>`). On Coolify the container name often gets a random suffix. If the service name does not resolve from the bot container, use the real container name (`docker ps`).
-- **Public**: `https://drive-mcp.example.com/upload` with the same token.
-- An upload of up to 20 MB through the Traefik/Coolify proxy may hit a body limit or a proxy timeout. This has not been tested in production. Check after deploy with a file close to 20 MB.
+- **Internal** (recommended): `http://drive:8000`, using the compose service name `drive` on the shared `gerbang` network.
+- **Public**: `https://drive.example.com/upload` with the same token.
+- An upload of up to 20 MB through a reverse proxy may hit a body limit or a proxy timeout. This has not been tested in production. Check after deploy with a file close to 20 MB.
 - The bot downloads the Telegram file (max 20 MB through `getFile`) and then forwards it to `/upload`.
 
 ## Interaction with auto-ingest
