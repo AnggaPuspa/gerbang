@@ -1,4 +1,4 @@
-﻿# Implementation Plan: Personal AI Agent and Routine Engine
+# Implementation Plan: Personal AI Agent and Routine Engine
 
 ## Overview
 

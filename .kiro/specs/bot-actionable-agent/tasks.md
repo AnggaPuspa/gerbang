@@ -1,4 +1,4 @@
-﻿# Tasks: actionable agent (v2)
+# Tasks: actionable agent (v2)
 
 - [x] 1. Settings and Drive config (DRIVE_ROOT_DIR, DRIVE_SEND_MAX_MB, DRIVE_SCAN_MAX_ENTRIES, LMS_ONDEMAND_MAX_MB, AGENT_ROUTINE_MAX_DOWNLOADS)
 - [x] 2. `memory_overview` tool and search ladder; degraded discovery returns the down error
