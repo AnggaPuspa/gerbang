@@ -1,6 +1,8 @@
 """Live LMS tools through the in-memory MCP client with a mocked Moodle (no network)."""
 from __future__ import annotations
 
+from app.i18n import t
+
 import asyncio
 import json
 import logging
@@ -17,7 +19,7 @@ from starlette.testclient import TestClient
 from app.config import Settings
 from app.ingest import IngestService
 from app.lms_live.assign import find_assignment_item, status_text
-from app.lms_live.client import MSG_TOKEN, MSG_UNAVAILABLE, LiveClient
+from app.lms_live.client import LiveClient
 from app.lms_live.doc_text import extract_bytes
 from app.lms_live.tools import make_context, make_live_client
 from app.main import create_app
@@ -468,7 +470,7 @@ async def test_invalid_token_gives_indonesian_message(settings, drive, ingest, m
     async with Client(server) as c:
         for tool in sorted(LIVE_TOOLS):
             args = {"query": "x"} if tool in ("lms_baca_materi",) else {}
-            assert MSG_TOKEN in await fail(c, tool, **args)
+            assert t("lms.token_invalid") in await fail(c, tool, **args)
 
 
 async def test_network_failure_and_timeout(settings, drive, ingest, moodle: Moodle) -> None:
@@ -476,13 +478,13 @@ async def test_network_failure_and_timeout(settings, drive, ingest, moodle: Mood
     server, _ = build(settings_for(settings), drive, ingest, moodle)
     async with Client(server) as c:
         message = await fail(c, "lms_quiz")
-        assert MSG_UNAVAILABLE in message and WSTOKEN not in message
+        assert t("lms.unavailable") in message and WSTOKEN not in message
     moodle.raise_exc = None
     moodle.delay = 0.5
     server, ctx = build(settings_for(settings), drive, ingest, moodle)
     ctx.total_timeout = 0.05
     async with Client(server) as c:
-        assert MSG_UNAVAILABLE in await fail(c, "lms_quiz")
+        assert t("lms.unavailable") in await fail(c, "lms_quiz")
 
 
 async def test_unexpected_error_hides_internals(settings, drive, ingest, moodle: Moodle) -> None:
@@ -491,7 +493,7 @@ async def test_unexpected_error_hides_internals(settings, drive, ingest, moodle:
     server, _ = build(settings_for(settings), drive, ingest, moodle)
     async with Client(server) as c:
         message = await fail(c, "lms_quiz")
-    assert MSG_UNAVAILABLE in message and "Traceback" not in message
+    assert t("lms.unavailable") in message and "Traceback" not in message
 
 
 async def test_concurrency_is_bounded(settings, drive, ingest, moodle: Moodle) -> None:

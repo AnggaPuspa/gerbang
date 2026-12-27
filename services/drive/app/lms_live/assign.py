@@ -9,6 +9,7 @@ import html
 from dataclasses import dataclass
 from typing import Any
 
+from app.i18n import t
 from app.lms_live.client import LiveClient, LmsLiveError, same_origin
 from app.lms_live.html_text import html_to_text
 from app.lms_live.tools_common import (
@@ -23,9 +24,8 @@ from app.lms_live.tools_common import (
 )
 from app.lms_live.urls import page_url
 
-STATUS_UNKNOWN = "status tidak diketahui"
 PLAIN_FORMAT = 2
-_GRADING = {"graded": "Sudah dinilai.", "notgraded": "Belum dinilai."}
+_GRADING = {"graded": "lms.graded", "notgraded": "lms.not_graded"}
 
 
 @dataclass(frozen=True)
@@ -114,26 +114,22 @@ def status_text(payload: Any) -> str:
     """One plain sentence about the submission (status only, no file names or content)."""
     last = payload.get("lastattempt") if isinstance(payload, dict) else None
     if not isinstance(last, dict):
-        return STATUS_UNKNOWN
+        return t("lms.status_unknown")
     sub = last.get("submission")
     state = as_str(sub.get("status")) if isinstance(sub, dict) else ""
-    text = {
-        "submitted": "Sudah dikumpulkan.",
-        "draft": "Ada draft tersimpan, belum dikumpulkan.",
-        "reopened": "Pengumpulan dibuka kembali.",
-    }.get(state, "Belum dikumpulkan.")
+    text = t({"submitted": "lms.submitted", "draft": "lms.draft", "reopened": "lms.reopened"}.get(state, "lms.not_submitted"))
     extra = _GRADING.get(as_str(last.get("gradingstatus")))
-    return f"{text} {extra}" if extra else text
+    return f"{text} {t(extra)}" if extra else text
 
 
 async def submission_status(client: LiveClient, assign_id: int) -> str:
-    """Status sentence; a failure other than an invalid token gives STATUS_UNKNOWN."""
+    """Status sentence; a failure other than an invalid token is reported as unknown."""
     try:
         return status_text(await client.call("mod_assign_get_submission_status", {"assignid": assign_id}))
     except LmsLiveError as exc:
         if exc.user_message.startswith("Token LMS"):
             raise
-        return STATUS_UNKNOWN
+        return t("lms.status_unknown")
 
 
 def assignment_page(base_url: str, item: Assignment) -> str:

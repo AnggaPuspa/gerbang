@@ -75,6 +75,7 @@ Notes:
 
 | Variable | Default | Description |
 |---|---|---|
+| `GERBANG_LANG` | `en` | Language of the login, consent and error pages and LMS tool errors: `en` or `id` (unknown values fall back to `en`) |
 | `ALLOWED_ORIGINS` | empty | Added to `PUBLIC_BASE_URL`, `https://chatgpt.com`, and `https://chat.openai.com`. |
 | `ALLOWED_REDIRECT_PREFIXES` | three ChatGPT/OpenAI prefixes | Allowed redirect URIs. When set, **replaces** the built-in list. Every entry must start with `https://`. Loopback `http` redirects are always allowed. |
 | `ALLOW_ANY_HTTPS_REDIRECT` | `false` | Relax the redirect allowlist for any https redirect. |

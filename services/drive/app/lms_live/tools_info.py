@@ -6,11 +6,11 @@ from typing import Any
 
 from mcp.server import MCPServer
 
+from app.i18n import t
 from app.lms_live.fence import fence
 from app.lms_live.html_text import html_to_text
 from app.lms_live.tools_common import (
     LIVE_READ,
-    UNTRUSTED,
     LiveContext,
     LiveCourse,
     arg,
@@ -33,7 +33,7 @@ PER_FORUM = 3
 BODY_CHARS = 600
 MAX_QUIZ = 12
 MAX_GRADES = 16
-NO_GRADE = ("", "-", "Tidak ada")
+NO_GRADE = ("", "-", "Tidak ada", "None")
 
 
 def _plain(raw: Any, limit: int) -> str:
@@ -68,10 +68,10 @@ async def pengumuman(ctx: LiveContext, courses: list[LiveCourse]) -> dict[str, A
     rows = sorted((r for b in batches for r in b), key=lambda r: r[0], reverse=True)
     out: dict[str, Any] = {
         "status": "ok", "count": min(len(rows), MAX_ANNOUNCEMENTS),
-        "announcements": [e for _, e in rows[:MAX_ANNOUNCEMENTS]], "catatan": UNTRUSTED,
+        "announcements": [e for _, e in rows[:MAX_ANNOUNCEMENTS]], "catatan": t("lms.untrusted"),
     }
     if not rows:
-        out["info"] = "Tidak ada pengumuman terbaru."
+        out["info"] = t("lms.no_announcements")
     return out
 
 
@@ -79,14 +79,14 @@ def _quiz_line(ctx: LiveContext, q: dict[str, Any], names: dict[int, str], now: 
     opens, closes = as_int(q.get("timeopen")), as_int(q.get("timeclose"))
     if closes and closes < now:
         return None
-    state = "belum dibuka" if opens and opens > now else "sedang dibuka"
+    state = t("lms.quiz_not_open_yet") if opens and opens > now else t("lms.quiz_open")
     limit = as_int(q.get("timelimit"))
     parts = [
         show(q.get("name")), names.get(as_int(q.get("course")), ""),
-        f"buka {stamp(opens)}", f"tutup {stamp(closes)}", state,
+        t("lms.quiz_opens", when=stamp(opens)), t("lms.quiz_closes", when=stamp(closes)), state,
     ]
     if limit:
-        parts.append(f"batas waktu {limit // 60} menit")
+        parts.append(t("lms.quiz_time_limit", minutes=limit // 60))
     link = page_url(ctx.base_url, "quiz", as_int(q.get("coursemodule")))
     if link:
         parts.append(link)
@@ -100,12 +100,12 @@ async def quiz(ctx: LiveContext, courses: list[LiveCourse]) -> dict[str, Any]:
             if (r := _quiz_line(ctx, q, names, now))]
     rows.sort(key=lambda r: r[0])
     if not rows:
-        return {"status": "ok", "count": 0, "info": "Tidak ada quiz yang sedang dibuka atau akan datang."}
+        return {"status": "ok", "count": 0, "info": t("lms.no_quiz")}
     lines = "\n".join(line for _, line in rows[:MAX_QUIZ])
     return {
         "status": "ok", "count": min(len(rows), MAX_QUIZ), "timezone": ZONE_NAME,
-        "quiz": fence("quiz", lines, 4000), "catatan": UNTRUSTED,
-        "info": "Status pengerjaan dan jawaban tidak dibaca.",
+        "quiz": fence("quiz", lines, 4000), "catatan": t("lms.untrusted"),
+        "info": t("lms.quiz_info"),
     }
 
 
@@ -119,7 +119,7 @@ async def _grade_lines(ctx: LiveContext, course: LiveCourse, uid: int) -> list[s
             grade = _plain(item.get("gradeformatted"), 40).strip()
             if grade in NO_GRADE:
                 continue
-            name = _plain(item.get("itemname"), 100).replace("\n", " ") or "Total mata kuliah"
+            name = _plain(item.get("itemname"), 100).replace("\n", " ") or t("lms.course_total")
             pct = _plain(item.get("percentageformatted"), 20).strip()
             lines.append(f"  - {name}: {grade}" + (f" ({pct})" if pct and pct != "-" else ""))
     return lines[:MAX_GRADES]
@@ -132,11 +132,11 @@ async def nilai(ctx: LiveContext, courses: list[LiveCourse], uid: int) -> dict[s
         if lines:
             blocks.append(f"{course.name}:\n" + "\n".join(lines))
     if not blocks:
-        return {"status": "ok", "count": 0, "info": "Belum ada nilai yang keluar."}
+        return {"status": "ok", "count": 0, "info": t("lms.no_grades")}
     return {
         "status": "ok", "count": len(blocks), "nilai": fence("nilai", "\n".join(blocks), 6000),
-        "sensitif": "Data nilai pribadi. Tampilkan hanya kepada pemilik akun dan jangan disimpan.",
-        "catatan": UNTRUSTED,
+        "sensitif": t("lms.grade_sensitive"),
+        "catatan": t("lms.untrusted"),
     }
 
 

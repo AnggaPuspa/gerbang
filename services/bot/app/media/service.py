@@ -9,10 +9,10 @@ import httpx
 
 from app.media.chain import ProviderCooldowns, run_chain
 from app.media.prompts import (
-    WORKER_SYSTEM_PROMPT,
     MediaReading,
     parse_reading,
     strip_think,
+    worker_system_prompt,
 )
 from app.media.providers import OpenRouterVision, groq_vision
 from app.media.pdf_scan import OCR_COOLDOWN_NAME, read_pdf_scan
@@ -73,7 +73,7 @@ class MediaWorker:
         caption: str | None = None,
         kind: str = "foto",
         chain: tuple[str, ...] | None = None,
-        system: str = WORKER_SYSTEM_PROMPT,
+        system: str | None = None,
     ) -> MediaReading | None:
         async with self._semaphore:
             return await self.read_image_unlocked(data, mime, caption, kind, chain, system)
@@ -85,13 +85,15 @@ class MediaWorker:
         caption: str | None,
         kind: str,
         chain: tuple[str, ...] | None,
-        system: str,
+        system: str | None,
     ) -> MediaReading | None:
         """One chain run. The caller holds ``lock``."""
         names = chain if chain is not None else self._media.vision_chain
 
         async def call(provider: Any) -> str:
-            raw = await provider.read(data, mime=mime, caption=caption, system=system)
+            raw = await provider.read(
+                data, mime=mime, caption=caption, system=system or worker_system_prompt()
+            )
             return strip_think(raw)
 
         raw = await run_chain(names, self._vision, call, self._cooldowns, kind)

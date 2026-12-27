@@ -12,6 +12,7 @@ from starlette.routing import Route
 from gateway.hashpw import verify_password
 from gateway.oauth import pages, pkce, store
 from gateway.oauth.logo import logo_key
+from gateway.i18n import t
 from gateway.oauth.clients import Client, resolve_client
 from gateway.oauth.redirects import redirect_allowed
 from gateway.security import BodyTooLarge, client_ip, csrf_ok, read_form
@@ -22,7 +23,6 @@ from gateway.sessions import (
 
 FIELDS = ("client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method",
           "state", "resource", "scope")
-LOGIN_ERROR = "Kata sandi salah atau terlalu banyak percobaan. Coba lagi nanti."
 
 
 @dataclass(frozen=True)
@@ -54,9 +54,9 @@ async def parse_request(request: Request, params: dict[str, str]) -> AuthRequest
     client = await resolve_client(request, fields["client_id"])
     uri = fields["redirect_uri"]
     if client is None:
-        return pages.error_page("Klien tidak dikenal.")
+        return pages.error_page(t("error.unknown_client"))
     if uri not in client.redirect_uris or not redirect_allowed(settings, uri):
-        return pages.error_page("redirect_uri tidak cocok dengan klien.")
+        return pages.error_page(t("error.redirect_mismatch"))
     resource = fields["resource"] or settings.resource
     scope = fields["scope"] or " ".join(settings.scopes)
     req = AuthRequest(client, uri, fields["state"][:512], fields["code_challenge"], resource, scope, fields)
@@ -83,7 +83,7 @@ async def _consent(request: Request, req: AuthRequest, session: Session) -> Resp
 async def authorize_get(request: Request) -> Response:
     state = request.app.state
     if not state.authorize_limiter.allow(client_ip(request, state.settings.trust_proxy)):
-        return pages.error_page("Terlalu banyak permintaan.", 429)
+        return pages.error_page(t("error.too_many"), 429)
     req = await parse_request(request, dict(request.query_params))
     if isinstance(req, Response):
         return req
@@ -91,7 +91,7 @@ async def authorize_get(request: Request) -> Response:
     if session is not None and session.authed:
         return await _consent(request, req, session)
     if session is None and sessions_full(state.db, state.clock()):
-        return pages.error_page("Server sibuk. Coba lagi nanti.", 503)
+        return pages.error_page(t("error.busy"), 503)
     fresh = session or create_session(state.db, state.clock(), state.settings.session_ttl)
     response = pages.login_page(req.fields, fresh.csrf)
     if session is None:
@@ -114,7 +114,7 @@ async def _login(request: Request, req: AuthRequest, form: dict[str, str], sessi
         if not locked:
             record_failure(state.db, ip, now)
         state.log.warning("owner login rejected")
-        return pages.login_page(req.fields, session.csrf, LOGIN_ERROR, 429 if locked else 401)
+        return pages.login_page(req.fields, session.csrf, t("login.error"), 429 if locked else 401)
     record_success(state.db, ip)
     drop_session(state.db, session.sid)
     fresh = create_session(state.db, now, state.settings.session_ttl, authed=True)
@@ -127,14 +127,14 @@ async def authorize_post(request: Request) -> Response:
     state = request.app.state
     settings = state.settings
     if not state.authorize_limiter.allow(client_ip(request, settings.trust_proxy)):
-        return pages.error_page("Terlalu banyak permintaan.", 429)
+        return pages.error_page(t("error.too_many"), 429)
     try:
         form = await read_form(request)
     except BodyTooLarge:
-        return pages.error_page("Permintaan terlalu besar.", 413)
+        return pages.error_page(t("error.too_large"), 413)
     session = load_session(request, settings, state.db, state.clock())
     if session is None or not csrf_ok(session.csrf, form.get("csrf", "")):
-        return pages.error_page("Sesi berakhir. Mulai ulang dari aplikasi.")
+        return pages.error_page(t("error.session_expired"))
     req = await parse_request(request, form)
     if isinstance(req, Response):
         return req

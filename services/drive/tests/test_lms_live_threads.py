@@ -1,6 +1,8 @@
 """Document extraction runs in worker threads: responsive loop, timeout message, bounded slots."""
 from __future__ import annotations
 
+from app.i18n import t
+
 import asyncio
 import threading
 import time
@@ -13,7 +15,6 @@ from mcp import Client
 from app.lms_live import tools_common
 from app.lms_live.client import LiveClient
 from app.lms_live.tools_common import (
-    MSG_EXTRACT_TIMEOUT,
     ExtractTimeout,
     LiveContext,
     extract_text,
@@ -137,7 +138,7 @@ async def test_tool_returns_friendly_message_on_stuck_extraction(
         assert time.monotonic() - start < 3
         blocker.release.set()
     assert out["status"] == "unreadable"
-    assert out["message"] == MSG_EXTRACT_TIMEOUT
+    assert out["message"] == t("lms.extract_timeout")
     assert "tepat waktu" in out["message"]
 
 

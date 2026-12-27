@@ -323,3 +323,12 @@ async def test_audit_limited_and_error(rig_factory: Any) -> None:
     rig.app.state.clock.now += 61
     await rig.rpc(rpc_call("lms_tugas"))
     assert [r.result for r in handler.lines] == ["ok", "limited", "error"]
+
+
+async def test_rate_limit_error_text_follows_gerbang_lang(rig_factory: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GERBANG_LANG", "en")
+    rig = rig_factory(LMS_RATE_LIMIT_PER_MINUTE="1")
+    token = rig.token("tok-a", "client-a")
+    await rig.rpc(rpc_call("lms_tugas"), token=token)
+    out = (await rig.rpc(rpc_call("lms_tugas", 2), token=token)).json()
+    assert out["result"]["content"][0]["text"].startswith("Too many LMS requests. Try again in ")

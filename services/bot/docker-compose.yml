@@ -17,6 +17,7 @@ services:
       - .env
     environment:
       GERBANG_TIMEZONE: ${GERBANG_TIMEZONE:-UTC}
+      GERBANG_LANG: ${GERBANG_LANG:-en}
       GERBANG_BANK_PROFILE: ${GERBANG_BANK_PROFILE:-profile}
       GERBANG_BANK_NOTES: ${GERBANG_BANK_NOTES:-notes}
       GERBANG_BANK_COURSES: ${GERBANG_BANK_COURSES:-courses}

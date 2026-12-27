@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from app.i18n import t
+
 import asyncio
 import logging
 import os
@@ -15,7 +17,7 @@ from starlette.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from app.preview.files import SUPPORTED_EXTENSIONS
-from app.preview.routes import MSG_EXPIRED, STATIC_ROOT, content_disposition, parse_range
+from app.preview.routes import STATIC_ROOT, content_disposition, parse_range
 from tests.conftest import TOKEN
 from tests.helpers import write
 
@@ -168,10 +170,10 @@ def test_expired_token_exact_message_no_leak(client, app, drive_root) -> None:
     for suffix in ("/raw", ""):
         r = client.get(f"/p/{token}{suffix}")
         assert r.status_code == 401
-        assert MSG_EXPIRED in r.text
+        assert t("preview.expired") in r.text
         assert "data.pdf" not in r.text and str(drive_root) not in r.text
-    assert MSG_EXPIRED == "Link pratinjau sudah kedaluwarsa. Minta ulang di chat Telegram."
-    assert client.get(f"/p/{token}/raw").text == MSG_EXPIRED
+    assert t("preview.expired") == "Link pratinjau sudah kedaluwarsa. Minta ulang di chat Telegram."
+    assert client.get(f"/p/{token}/raw").text == t("preview.expired")
 
 
 def test_tampered_and_garbage_tokens_401(client, app) -> None:
@@ -179,7 +181,7 @@ def test_tampered_and_garbage_tokens_401(client, app) -> None:
     for bad in (token[:-3] + "AAA", "garbage", "a.b", "x" * 9000):
         for suffix in ("/raw", ""):
             r = client.get(f"/p/{bad}{suffix}")
-            assert r.status_code == 401 and MSG_EXPIRED in r.text
+            assert r.status_code == 401 and t("preview.expired") in r.text
 
 
 def test_token_for_a_cannot_read_b(client, app) -> None:

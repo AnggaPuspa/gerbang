@@ -25,6 +25,7 @@ The token is never written to the log, and `/health` only replies `{"status": "o
 | `INGEST_ENABLED` | `true` | |
 | `INGEST_PROJECT_BANKS` | empty | Allowlist for `projects/<bank>/` |
 | `GERBANG_TIMEZONE` | `UTC` | IANA zone for LMS schedule and deadline text (`TIMEZONE` and `TZ` are fallbacks) |
+| `GERBANG_LANG` | `en` | Language of LMS and preview messages: `en` or `id` (unknown values fall back to `en`) |
 | `GERBANG_BANK_PROFILE` / `GERBANG_BANK_NOTES` / `GERBANG_BANK_COURSES` | `profile` / `notes` / `courses` | Bank and folder names. The profile bank is never ingested |
 | `INGEST_EXCLUDE_PATHS` | empty | Comma-separated relative path prefixes excluded from auto-ingest, for example `notes/drafts,projects/app-alpha/archive` |
 | `INGEST_DEBOUNCE_SECONDS` | `30` | |

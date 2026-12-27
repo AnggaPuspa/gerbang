@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
+from app.i18n import t
 from app.lms_live.match import pick_choice
 
 MAX_LIST = 10
@@ -31,8 +32,7 @@ def select(
         if index is None:
             return None, {
                 "status": "invalid_choice",
-                "message": f"Pilihan tidak valid. Pilih nomor 1-{min(len(items), MAX_LIST)} "
-                f"dan ulangi dengan kata kunci (query) yang sama.",
+                "message": t("lms.choice_invalid", max=min(len(items), MAX_LIST)),
             }
         return items[index], None
     if len(items) == 1:
@@ -40,8 +40,7 @@ def select(
     shown = [{"number": i, "name": label} for i, label in enumerate(labels[:MAX_LIST], 1)]
     return None, {
         "status": "ambiguous",
-        "message": f"{head} Tidak ada {noun} yang dibaca. Minta pengguna memilih nomor, lalu panggil "
-        "lagi dengan query yang sama dan choice berisi nomor itu.",
+        "message": t("lms.choice_ambiguous", head=head, noun=noun),
         "choices": shown,
         "total": len(items),
     }

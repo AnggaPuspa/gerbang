@@ -25,7 +25,11 @@ from app.lms.parse import normalize, strip_html
 logger = logging.getLogger(__name__)
 
 MAX_FILE_BYTES = 256 * 1024
-_DAY_ALIASES = {"jumat": 4, "jum'at": 4, "sabtu": 5, "ahad": 6}
+_DAY_ALIASES = {
+    "jumat": 4, "jum'at": 4, "sabtu": 5, "ahad": 6,
+    "monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3,
+    "friday": 4, "saturday": 5, "sunday": 6,
+}  # fmt: skip
 _DAY_RE = re.compile(r"\b(" + "|".join([*DAY_NAMES, *_DAY_ALIASES]) + r")\b", re.IGNORECASE)
 _TIME_RE = re.compile(r"\b([01]?\d|2[0-3])[.:]([0-5]\d)\b")
 _ROOM_RE = re.compile(

@@ -54,9 +54,9 @@ RETRY_AFTER_CAP = 60.0
 RETRY_BUDGET_SECONDS = 300.0
 
 _STUDY_REASONS = {
-    "no_material": texts.STUDY_NO_MATERIAL,
-    "hindsight_error": texts.STUDY_HINDSIGHT_DOWN,
-    "ai_unavailable": texts.STUDY_AI_UNAVAILABLE,
+    "no_material": "STUDY_NO_MATERIAL",
+    "hindsight_error": "STUDY_HINDSIGHT_DOWN",
+    "ai_unavailable": "STUDY_AI_UNAVAILABLE",
 }
 
 Sleep = Callable[[float], Awaitable[None]]
@@ -318,7 +318,7 @@ class RoutineRunner:
         if status in _STUDY_REASONS:
             await self._send(
                 texts.ROUTINE_STUDY_NOTICE.format(
-                    name=routine.name, reason=_STUDY_REASONS[status]
+                    name=routine.name, reason=getattr(texts, _STUDY_REASONS[status])
                 )
             )
             if status == "no_material":

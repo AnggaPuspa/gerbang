@@ -1,14 +1,14 @@
 """Plain-language scope text and initials for the avatar."""
 from __future__ import annotations
 
-SCOPE_TEXT = {
-    "mcp": "Membaca dan menulis memori Anda lewat alat MCP.",
-}
+from gateway.i18n import t
+
+SCOPE_KEYS = {"mcp": "scope.mcp"}
 
 
 def describe(scope: str) -> list[tuple[str, str]]:
     """(scope, explanation) pairs; unknown scopes get an empty explanation and are shown verbatim."""
-    return [(s, SCOPE_TEXT.get(s, "")) for s in scope.split()]
+    return [(s, t(SCOPE_KEYS[s]) if s in SCOPE_KEYS else "") for s in scope.split()]
 
 
 def initials(name: str) -> str:

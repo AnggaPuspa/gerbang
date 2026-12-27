@@ -16,6 +16,7 @@ from mcp.types import ToolAnnotations
 
 from app import __version__, lms
 from app.extract import ExtractionError, detect_kind, read_slice
+from app.i18n import t
 from app.ingest import IngestService
 from app.lms_live.tools import LIVE_INSTRUCTIONS, register_live_tools
 from app.lms_live.tools_common import LiveContext
@@ -311,7 +312,7 @@ def build_mcp_server(
         items = lms.schedule_for(snap.data, days)
         out.update(hari=label, timezone=ZONE_NAME, count=len(items), schedule=items)
         if not items:
-            out["info"] = f"Tidak ada jadwal kuliah untuk {label}."
+            out["info"] = t("lms.no_schedule", label=label)
         return out
 
     @mcp.tool(annotations=READ_ONLY)
@@ -325,7 +326,7 @@ def build_mcp_server(
         """
         mode = lms.fold(filter).strip()
         if mode not in ("pending", "semua", "all"):
-            return {"status": "invalid", "message": 'filter harus "pending" atau "semua".'}
+            return {"status": "invalid", "message": t("lms.filter_invalid")}
         limit = _clamp(limit, 1, LMS_LIMIT_MAX)
         now = clock()
         snap = lms.load_snapshot(drive, now)
@@ -342,7 +343,7 @@ def build_mcp_server(
             assignments=items[:limit],
         )
         if not items:
-            out["info"] = "Tidak ada tugas yang belum dikumpulkan."
+            out["info"] = t("lms.no_pending")
         return out
 
     @mcp.tool(annotations=READ_ONLY)
@@ -357,7 +358,7 @@ def build_mcp_server(
             limit: Jumlah maksimum hasil (1-200).
         """
         if not q.strip():
-            return {"status": "invalid", "message": "q tidak boleh kosong."}
+            return {"status": "invalid", "message": t("lms.q_empty")}
         limit = _clamp(limit, 1, LMS_LIMIT_MAX)
         snap = lms.load_snapshot(drive, clock())
         out = snap.envelope()
@@ -366,7 +367,7 @@ def build_mcp_server(
         hits, truncated = lms.search_materials(snap.data, q, limit)
         out.update(query=q, count=len(hits), truncated=truncated, materials=hits)
         if not hits:
-            out["info"] = "Tidak ada materi yang cocok."
+            out["info"] = t("lms.no_materials")
         return out
 
     @mcp.tool(annotations=READ_ONLY)

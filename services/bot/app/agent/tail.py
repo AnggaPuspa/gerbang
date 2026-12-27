@@ -13,8 +13,11 @@ from datetime import datetime
 from typing import Any
 
 from app.agent.prompts import format_local
+from app.i18n import t
 
-TAIL_HEADER = "[Info saat ini]"
+
+def _state(on: bool) -> str:
+    return t("prompts.STATE_ON" if on else "prompts.STATE_OFF")
 
 
 def services_line(bot_data: Any, registry: Any) -> str:
@@ -25,11 +28,12 @@ def services_line(bot_data: Any, registry: Any) -> str:
         lms = sync is not None and getattr(sync, "client", None) is not None
         names = registry.names() if registry is not None else []
         mcp = sum(1 for n in names if n.startswith("mcp_"))
-        return (
-            f"Layanan: LMS {'aktif' if lms else 'tidak aktif'}; "
-            f"Drive (MCP) {str(mcp) + ' tool' if mcp else 'belum tersedia'}; "
-            f"kirim file Drive {'aktif' if 'drive_send' in names else 'tidak aktif'}; "
-            f"unggah ke Drive {'aktif' if 'drive_upload' in names else 'tidak aktif'}."
+        return t(
+            "prompts.SERVICES_LINE",
+            lms=_state(lms),
+            mcp=t("prompts.MCP_TOOLS", count=mcp) if mcp else t("prompts.MCP_NONE"),
+            send=_state("drive_send" in names),
+            upload=_state("drive_upload" in names),
         )
     except Exception:  # noqa: BLE001 - the status line is optional
         return ""
@@ -37,7 +41,7 @@ def services_line(bot_data: Any, registry: Any) -> str:
 
 def build_tail(now: datetime, bot_data: Any, registry: Any) -> str:
     """Text appended to the first user message: current time and service status."""
-    lines = [TAIL_HEADER, f"Sekarang: {format_local(now)}."]
+    lines = [t("prompts.TAIL_HEADER"), f"{t('prompts.NOW_LABEL')}: {format_local(now)}."]
     status = services_line(bot_data, registry)
     if status:
         lines.append(status)

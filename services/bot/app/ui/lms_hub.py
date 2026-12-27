@@ -48,7 +48,6 @@ NOTICE_SNOOZE_HOURS = 3
 SNOOZE_CHOICES = (3, 8, 24)
 EXPANDABLE_AFTER_LINES = 15
 MAX_BODY_CHARS = 3500
-_MONTHS = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 _JADWAL_ARGS = {"0": "hari ini", "1": "besok", "2": "minggu"}
 
 HUB = kit.nv("lm")
@@ -79,7 +78,7 @@ def _fmt_ts(ts: int, today: datetime | None = None) -> str:
     local = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(LOCAL_TZ)
     if today is not None and local.date() == today.date():
         return f"{local:%H:%M}"
-    return f"{local.day} {_MONTHS[local.month - 1]} {local:%H:%M}"
+    return f"{local.day} {texts.STATUS_MONTHS[local.month - 1]} {local:%H:%M}"
 
 
 def _nav_rows(back: str = HUB) -> list[list[Any]]:

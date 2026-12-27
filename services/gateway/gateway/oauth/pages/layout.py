@@ -6,6 +6,7 @@ from html import escape
 
 from starlette.responses import HTMLResponse
 
+from gateway.i18n import t
 from gateway.static_routes import asset_url
 
 TAGLINE = "MCP gateway"
@@ -33,7 +34,7 @@ def hidden(fields: dict[str, str]) -> str:
 def page(title: str, card: str, status: int, form_action: str = "'self'", body_class: str = "") -> HTMLResponse:
     cls = f' class="{body_class}"' if body_class else ""
     html = (
-        '<!doctype html><html lang="id"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="{t("html.lang")}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="color-scheme" content="dark"><meta name="theme-color" content="#141414">'
         f"<title>{escape(title)} | {escape(brand_name())}</title>"

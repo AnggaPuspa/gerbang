@@ -1,4 +1,4 @@
-"""Indonesian date formatting and notification messages (pure)."""
+"""Localized date formatting and notification messages (pure)."""
 
 from __future__ import annotations
 
@@ -6,26 +6,22 @@ from datetime import datetime, timezone
 from typing import Sequence
 
 from app import texts
-from app.lms.models import DAY_NAMES, Assignment
+from app.i18n import t
+from app.lms.models import Assignment
 from app.tz import LOCAL_TZ, tz_label
-
-MONTHS = (
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-)  # fmt: skip
-
 
 def to_local(ts: int) -> datetime:
     return datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(LOCAL_TZ)
 
 
 def day_label(day: int) -> str:
-    return DAY_NAMES[day].capitalize()
+    return t("prompts.DAYS")[day]
 
 
 def format_date(local: datetime) -> str:
-    """Absolute date such as ``Senin, 12 Mei 2025``."""
-    return f"{day_label(local.weekday())}, {local.day} {MONTHS[local.month - 1]} {local.year}"
+    """Absolute date such as ``Monday, 12 May 2025`` (``Senin, 12 Mei 2025`` with GERBANG_LANG=id)."""
+    month = t("prompts.MONTHS")[local.month - 1]
+    return f"{day_label(local.weekday())}, {local.day} {month} {local.year}"
 
 
 def format_deadline(ts: int) -> str:

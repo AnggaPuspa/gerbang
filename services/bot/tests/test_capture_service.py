@@ -450,7 +450,7 @@ def test_failures_show_fixed_texts_and_leak_nothing(
     import logging
     import os
 
-    from app import texts
+    from app.i18n import messages
     from app.store import Store
 
     api_key = f"sk-or-v1-{token}"
@@ -459,7 +459,7 @@ def test_failures_show_fixed_texts_and_leak_nothing(
     secrets = [api_key, provider_url, file_url, token]
     error_text = f"boom {api_key} {provider_url} {file_url} {content}"
 
-    constants = {v for k, v in vars(texts).items() if k.isupper() and isinstance(v, str)}
+    constants = {v for k, v in messages("texts").items() if isinstance(v, str)}
     exc = make_exc(error_text)
     transcriber = FakeTranscriber(content, error=exc)
     vision = FakeVision(description=content, error=exc)

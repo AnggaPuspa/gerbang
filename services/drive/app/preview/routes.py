@@ -32,6 +32,7 @@ from starlette.responses import FileResponse, Response
 from starlette.routing import Route
 from starlette.types import Message, Receive, Scope, Send
 
+from app.i18n import t
 from app.paths import DriveNotFound, DrivePathError, iso_time
 from app.preview.files import (
     OpenedFile,
@@ -50,12 +51,6 @@ CHUNK_BYTES = 64 * 1024
 ALL_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 STATIC_ROOT = Path(os.path.realpath(Path(__file__).resolve().parent.parent / "static" / "preview"))
 VIEWER_TEMPLATE = "viewer.html"
-
-MSG_EXPIRED = "Link pratinjau sudah kedaluwarsa. Minta ulang di chat Telegram."
-MSG_FORBIDDEN = "File ini tidak dapat dipratinjau."
-MSG_NOT_FOUND = "File tidak ditemukan."
-MSG_TOO_LARGE = "File terlalu besar untuk dipratinjau."
-MSG_NOT_ALLOWED = "Metode tidak diizinkan."
 
 STATIC_TYPES = {
     ".js": "text/javascript; charset=utf-8",
@@ -251,27 +246,27 @@ def make_preview_routes(service: PreviewService) -> list[Route]:
             )
         except TokenError:
             deny(kind, "invalid_or_expired_token")
-            return None, 0, error(401, MSG_EXPIRED)
+            return None, 0, error(401, t("preview.expired"))
         try:
             return await asyncio.to_thread(open_for_preview, service.policy, rel), expiry, None
         except DriveNotFound:
             deny(kind, "not_found", rel)
-            return None, 0, error(404, MSG_NOT_FOUND)
+            return None, 0, error(404, t("preview.not_found"))
         except (DrivePathError, PreviewForbidden):
             deny(kind, "forbidden", rel)
-            return None, 0, error(403, MSG_FORBIDDEN)
+            return None, 0, error(403, t("preview.forbidden"))
         except PreviewNotFound:
             deny(kind, "not_found", rel)
-            return None, 0, error(404, MSG_NOT_FOUND)
+            return None, 0, error(404, t("preview.not_found"))
         except PreviewTooLarge:
             deny(kind, "too_large", rel)
-            return None, 0, error(413, MSG_TOO_LARGE)
+            return None, 0, error(413, t("preview.too_large"))
         except PreviewError:
             deny(kind, "error", rel)
-            return None, 0, error(403, MSG_FORBIDDEN)
+            return None, 0, error(403, t("preview.forbidden"))
         except OSError:
             deny(kind, "io_error", rel)
-            return None, 0, error(404, MSG_NOT_FOUND)
+            return None, 0, error(404, t("preview.not_found"))
 
     async def raw(request: Request) -> Response:
         if request.method not in ("GET", "HEAD"):
@@ -319,7 +314,7 @@ def make_preview_routes(service: PreviewService) -> list[Route]:
         try:
             template = (STATIC_ROOT / VIEWER_TEMPLATE).read_text(encoding="utf-8")
         except OSError:
-            return _html_error(404, MSG_NOT_FOUND)
+            return _html_error(404, t("preview.not_found"))
         nonce = secrets.token_urlsafe(18)
         data = {
             "type": opened.category,
@@ -342,7 +337,7 @@ def make_preview_routes(service: PreviewService) -> list[Route]:
             return _method_not_allowed("GET, HEAD")
         target = resolve_static(request.path_params["path"])
         if target is None:
-            return _text_error(404, MSG_NOT_FOUND)
+            return _text_error(404, t("preview.not_found"))
         return FileResponse(
             target,
             media_type=STATIC_TYPES[target.suffix.lower()],
@@ -357,7 +352,7 @@ def make_preview_routes(service: PreviewService) -> list[Route]:
         )
 
     async def not_found(_: Request) -> Response:
-        return _text_error(404, MSG_NOT_FOUND)
+        return _text_error(404, t("preview.not_found"))
 
     return [
         Route("/p/static/{path:path}", static, methods=ALL_METHODS),

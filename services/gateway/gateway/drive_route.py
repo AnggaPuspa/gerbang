@@ -13,12 +13,12 @@ from starlette.responses import JSONResponse, Response
 from gateway import audit
 from gateway.auth import Principal
 from gateway.drive_upstream import DriveUnavailable
+from gateway.i18n import t
 from gateway.jsonrpc import INVALID_PARAMS, error_response, id_key, is_request
 from gateway.lms_policy import bucket_for, is_lms_tool, shape_tools
 from gateway.sse import SSEParser, event_data
 
 log = logging.getLogger("gateway.drive")
-UNAVAILABLE = "Layanan LMS sedang tidak tersedia, coba lagi nanti."
 
 
 def is_drive_call(settings: Any, msg: Any) -> bool:
@@ -44,12 +44,12 @@ async def _answer(state: Any, principal: Principal, msg: dict[str, Any]) -> tupl
         return error_response(msg["id"], INVALID_PARAMS, "Invalid params"), "denied"
     wait = state.lms_limiter.check(principal.label, bucket_for(state.settings, name))
     if wait is not None:
-        return _tool_error(msg["id"], f"Terlalu banyak permintaan LMS. Coba lagi dalam {wait} detik."), "limited"
+        return _tool_error(msg["id"], t("lms.rate_limited", wait=wait)), "limited"
     try:
         out = await state.drive.call_tool(name, args)
     except DriveUnavailable:
         log.warning("drive upstream unavailable for an LMS call")
-        return _tool_error(msg["id"], UNAVAILABLE), "error"
+        return _tool_error(msg["id"], t("lms.unavailable")), "error"
     answer = {"jsonrpc": "2.0", "id": msg["id"], **out}
     return answer, _outcome(answer)
 

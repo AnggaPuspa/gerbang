@@ -13,6 +13,7 @@ Required to start the bot. Missing or invalid required variables make it exit at
 | `TELEGRAM_BOT_TOKEN` | yes | none | Bot token from @BotFather |
 | `TELEGRAM_ALLOWED_USER_ID` | yes | none | Your numeric Telegram user ID |
 | `GERBANG_TIMEZONE` | no | `UTC` | IANA zone for schedules, quiet hours, note dates and shown times. `TIMEZONE` and `TZ` are accepted as fallbacks. Invalid values stop the bot at start |
+| `GERBANG_LANG` | no | `en` | Language of bot messages and LLM prompts: `en` or `id`. Unknown values fall back to `en` with a warning. See docs/i18n.md for what is translated |
 | `GERBANG_BANK_PROFILE` / `GERBANG_BANK_NOTES` / `GERBANG_BANK_COURSES` | no | `profile` / `notes` / `courses` | Bank and top-level folder names. Keep them identical in gerbang-drive and gerbang-gateway |
 | `GERBANG_COURSE_LABEL_PRESET` | no | empty | Course label cleanup. Empty is generic. `id` also strips Indonesian labels (Kelas A, PAGI, SORE) |
 | `AI_ENABLED` | no | auto | Unset or `auto`: agent on when a provider has a key and a model. `true`: refuse to start with no provider. `false`: agent off |
