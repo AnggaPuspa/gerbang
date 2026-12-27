@@ -1,15 +1,15 @@
 # Configuration reference
 
-All settings are read once from environment variables (`app/config.py`). `docker-compose.yml` passes some of them through; see [Compose pass-through](#compose-pass-through) for the ones it does not.
+All settings are read once from environment variables (`app/config.py`). The root `docker-compose.yml` passes every one of them to the container; [Compose pass-through](#compose-pass-through) lists the exceptions.
 
-In this document, `<hindsight-container-name>` stands for the container name of your Hindsight server and `<hindsight-network>` for its Docker network. The compose file uses the literal values of an installation.
+The root compose file starts Hindsight as the service `hindsight`, so the defaults below use that name.
 
 ## Core
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `DRIVE_MCP_TOKEN` | required | Bearer token for `/mcp`, at least 24 characters |
-| `MCP_ALLOWED_HOSTS` | `drive-mcp.example.com,localhost,127.0.0.1` | Host header allowlist (DNS rebinding protection from the SDK). When the gateway calls this server over the Docker network, add the internal service name (for example `drive-mcp`), see [Behind the gateway](#behind-the-gateway) |
+| `MCP_ALLOWED_HOSTS` | `drive-mcp.example.com,localhost,127.0.0.1` | Host header allowlist (DNS rebinding protection from the SDK). When the gateway calls this server over the Docker network, add the internal service name (for example `drive`), see [Behind the gateway](#behind-the-gateway) |
 | `MCP_ALLOWED_ORIGINS` | empty | Only needed for browser clients |
 | `DRIVE_ROOT` / `STATE_DB` | `/drive` / `/state/bridge.db` | Already set in the image |
 | `LOG_LEVEL` | `INFO` | |
@@ -20,7 +20,7 @@ The token is never written to the log, and `/health` only replies `{"status": "o
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `HINDSIGHT_API_URL` | empty in code. In compose, the Hindsight container hostname set in compose (`http://<hindsight-container-name>:8888`) | Hindsight API base URL |
+| `HINDSIGHT_API_URL` | empty in code. In compose, `http://hindsight:8888` | Hindsight API base URL |
 | `HINDSIGHT_API_TENANT_API_KEY` | empty | When empty, auto-ingest is off and the MCP server keeps running |
 | `INGEST_ENABLED` | `true` | |
 | `INGEST_PROJECT_BANKS` | empty | Allowlist for `projects/<bank>/` |
@@ -77,29 +77,26 @@ The live tools read Moodle directly with a web service token. They are registere
 
 ## Behind the gateway
 
-When the `gerbang-gateway` forwards LMS tool calls to this server, it connects over the Docker network with an internal Host such as `drive-mcp:8000`. The SDK's DNS rebinding check then answers **HTTP 421** unless that name is allowed. Add the internal service name to `MCP_ALLOWED_HOSTS` (the `:*` port variant is added automatically):
+When the `gerbang-gateway` forwards LMS tool calls to this server, it connects over the Docker network with an internal Host such as `drive:8000`. The SDK's DNS rebinding check then answers **HTTP 421** unless that name is allowed. Add the internal service name to `MCP_ALLOWED_HOSTS` (the `:*` port variant is added automatically):
 
 ```
-MCP_ALLOWED_HOSTS=drive-mcp.example.com,drive-mcp,localhost,127.0.0.1
+MCP_ALLOWED_HOSTS=drive.example.com,drive,localhost,127.0.0.1
 ```
 
-The default value of `MCP_ALLOWED_HOSTS` is not changed, so existing deployments behave as before. The gateway sends `Authorization: Bearer <DRIVE_UPSTREAM_TOKEN>`. Set the gateway's `DRIVE_UPSTREAM_TOKEN` to the same value as this server's `DRIVE_MCP_TOKEN`.
+The default value of `MCP_ALLOWED_HOSTS` in the code is unchanged. The root compose file defaults it to `drive,localhost,127.0.0.1`, so the gateway and the bot work without further steps. The gateway sends `Authorization: Bearer <DRIVE_UPSTREAM_TOKEN>`. Set the gateway's `DRIVE_UPSTREAM_TOKEN` to the same value as this server's `DRIVE_MCP_TOKEN`.
 
 ## Compose-only
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DRIVE_MOUNT_MODE` | `ro` (local only) | Only in `docker-compose.local.yml`: the mount mode of `/drive`. It does not apply to the production `docker-compose.yml` (literal `:rw` mount) |
+| `DRIVE_MOUNT_MODE` | `ro` (local only) | Only in `docker-compose.local.yml`: the mount mode of `/drive`. It does not apply to the root `docker-compose.yml` (literal read-write mount of the `drive-data` volume) |
 | `LOCAL_DRIVE_PATH` | `./sample-drive` | Only in `docker-compose.local.yml`: the host folder mounted at `/drive` |
 
 > [!NOTE]
-> Coolify rejects variables in the container path of a volume definition, so `docker-compose.yml` uses literals there (`/drive:rw`, `/state`). The write protection while `DRIVE_WRITE_ENABLED=false` is in the application layer, not in the mount.
+> Container paths of volumes are literal in the root compose file (`/drive`, `/state`) because Coolify rejects variables there. The write protection while `DRIVE_WRITE_ENABLED=false` is in the application layer, not in the mount.
 
 ## Compose pass-through
 
-`docker-compose.yml` only passes these variables to the container: `DRIVE_MCP_TOKEN`, `HINDSIGHT_API_URL`, `HINDSIGHT_API_TENANT_API_KEY`, `MCP_ALLOWED_HOSTS`, `INGEST_ENABLED`, `INGEST_PROJECT_BANKS`, `INGEST_EXCLUDE_PATHS`, `INGEST_DEBOUNCE_SECONDS`, `INGEST_SCAN_INTERVAL_SECONDS`, `INGEST_REQUEST_INTERVAL_SECONDS`, `MAX_EXTRACT_MB`, `DRIVE_WRITE_ENABLED`, `DRIVE_WRITE_MAX_MB`, `DRIVE_WRITE_MAX_FILE_MB`, `DRIVE_WRITE_EXTENSIONS`, `DRIVE_PROTECTED_PATHS`, `PUBLIC_BASE_URL`, `PREVIEW_ENABLED`, `PREVIEW_TTL_MINUTES`, `PREVIEW_SIGNING_KEY`, `PREVIEW_MAX_MB`, `LMS_LIVE_ENABLED`, `LMS_WS_TOKEN`, `LMS_BASE_URL`, `LMS_GRADES_ENABLED`, `LMS_LIVE_MAX_ATTACH`, `LMS_LIVE_MAX_MB`, `LMS_LIVE_TEXT_MAX_CHARS`, `LMS_LIVE_TIMEOUT_SECONDS`, `LMS_LIVE_CONCURRENCY`, `LOG_LEVEL`.
-
-> [!WARNING]
-> These code settings are not listed in the `environment:` block of `docker-compose.yml`, so setting them in Coolify has no effect unless you add them to the compose file: `MCP_ALLOWED_ORIGINS`, `INGEST_ERROR_RETRY_SECONDS`, `HINDSIGHT_TIMEOUT_SECONDS`, `HINDSIGHT_MAX_RETRIES`, `HINDSIGHT_BACKOFF_BASE_SECONDS`, `HINDSIGHT_BACKOFF_MAX_SECONDS`, `DRIVE_UPLOAD_MAX_MB`, `DRIVE_UPLOAD_EXTENSIONS`. In particular the upload limit stays at the code defaults (20 MB and the default extension list) in a stock Coolify deployment.
+The root `docker-compose.yml` passes every variable of this page to the container, with these differences: `PUBLIC_BASE_URL` is set from `DRIVE_PUBLIC_BASE_URL` (the gateway has its own `PUBLIC_BASE_URL`), `HINDSIGHT_API_TENANT_API_KEY` comes from the shared Hindsight key, `MCP_ALLOWED_HOSTS` defaults to `drive,localhost,127.0.0.1`, and `DRIVE_ROOT`, `STATE_DB` and the old `LMS_LIVE_ENABLED` are not passed (the image sets the paths).
 
 Back to the [documentation index](../README.md).

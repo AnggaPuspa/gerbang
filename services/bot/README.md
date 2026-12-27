@@ -55,7 +55,7 @@ The full list is in [Features](docs/reference/features.md).
 
 ## Prerequisites
 
-- Docker / Coolify on the VPS
+- Docker with Compose (any Linux server, or Coolify)
 - Telegram bot token and your numeric Telegram user ID (see [Telegram setup](docs/getting-started/telegram-setup.md))
 - OpenRouter API key(s) and model list (for AI features)
 - Optional, for the personal agent: an API key for NVIDIA NIM, Gemini or Groq (see [Personal agent](docs/explanation/personal-agent.md))
@@ -107,41 +107,23 @@ Copy `.env.example` to `.env` and fill in values. A missing or invalid required 
 | `HINDSIGHT_API_TENANT_API_KEY` | yes | none | Hindsight bearer token |
 | `OPENROUTER_API_KEYS` | for AI | none | Comma-separated keys, rotated round-robin |
 | `OPENROUTER_MODELS` | for AI | none | Ordered model fallback chain |
-| `DRIVE_MCP_HEALTH_URL` | no | `http://drive-mcp:8000/health` | gerbang-drive health URL |
-| `DRIVE_MCP_STATE_HOST_PATH` | no | `/data/drive-mcp/state` | Compose only: host **directory** that holds `bridge.db` |
+| `DRIVE_MCP_HEALTH_URL` | no | empty | gerbang-drive health URL, `http://drive:8000/health` with the compose file |
+| `BRIDGE_DB_PATH` | no | empty | Container path of the drive `bridge.db`, `/data/drive-state/bridge.db` with the compose file |
 | `NVIDIA_API_KEY` | no | none | Enables the personal agent (NVIDIA NIM). Gemini or Groq also need a model |
 | `MCP_SERVER_URL` | no | empty | MCP endpoint of gerbang-drive. Empty disables MCP tools |
 | `LMS_WS_TOKEN` | no | none | Moodle web-service token. Empty disables LMS |
 
 All variables, with defaults and ranges, are in the [configuration reference](docs/reference/configuration.md).
 
-## Deploy to Coolify
+## Deploy
 
-The bot has no port, domain or Traefik labels, because it polls Telegram. It must run as exactly one instance. The full procedure is in [Deploy to Coolify](docs/guides/deploy-coolify.md).
+The bot is part of the root `docker-compose.yml` under the compose profile `bot`. It has no port or domain because it polls Telegram. Run exactly one instance: a second poller causes Telegram `409 Conflict`. Follow [Telegram bot](../../docs/telegram-bot.md) and [Deploy the bot](docs/guides/deploy.md).
 
-1. **DNS.** Nothing to set up for the bot. gerbang-drive and Hindsight have their own domains.
-2. **Host folders.** Create `notes/` and `./state`, and make them writable for uid/gid 1000 (see [Host preparation](docs/guides/host-preparation.md)):
+```bash
+docker compose --profile bot up -d --build
+```
 
-   ```bash
-   mkdir -p /data/coolify/services/<service-uuid>/data/notes
-   mkdir -p ./state
-   chown -R 1000:1000 ./state
-   ```
-
-   `<service-uuid>` is the folder name of your Coolify service. Also find `bridge.db` and set `DRIVE_MCP_STATE_HOST_PATH` to its **directory**.
-3. **Resource type.** Create a new Docker Compose resource from `AnggaPuspa/gerbang`.
-4. **Environment.** Set the variables from `.env.example` in Coolify. Set at least the required ones, plus `DRIVE_MCP_STATE_HOST_PATH` and `DRIVE_MCP_HEALTH_URL`. For bankless `/ask`, set `HINDSIGHT_READ_BANKS=auto` or leave it unset.
-5. **Networks.** Confirm the external networks `<hindsight-network>` (the Hindsight network) and `coolify` exist:
-
-   ```bash
-   docker network ls
-   ```
-
-6. **Domain and Traefik.** None. The compose file declares no `ports:`, labels or domain. The container runs as `1000:1000`, with a read-only root filesystem, `cap_drop: [ALL]`, `no-new-privileges` and a 150 MB memory limit.
-7. **Deploy.** Run exactly one instance, because a second poller causes Telegram `409 Conflict`.
-8. **Verify.** Send `/status` to the bot. Then run the [release checklists](docs/operations/release-checklists.md).
-
-Not verified: a live start of the bot, because it needs a real Telegram token.
+Then send `/status` to the bot and run the [release checklists](docs/operations/release-checklists.md). Not verified: a live start of the bot, because it needs a real Telegram token.
 
 ## Usage
 
@@ -169,7 +151,7 @@ Details and more items are in [Troubleshooting](docs/operations/troubleshooting.
 | Telegram `409 Conflict` | Two processes poll the same token | Run exactly one instance. Use a separate token for local runs |
 | `⚠️ Gagal menyimpan catatan` | `notes/` is not writable by uid/gid 1000 | `chown -R 1000:1000` on `notes` |
 | Bot cannot write `bot.db` | `./state` is not owned by uid/gid 1000 | `chown -R 1000:1000 ./state` |
-| Monitor reports `bridge.db` unreadable | `DRIVE_MCP_STATE_HOST_PATH` is wrong | Set it to the **directory** that holds `bridge.db` |
+| Monitor reports `bridge.db` unreadable | `BRIDGE_DB_PATH` is empty or wrong, or the drive service is not running | Start the drive profile and set `BRIDGE_DB_PATH=/data/drive-state/bridge.db` |
 | Health check of gerbang-drive fails | Container name differs (random suffix) | Set `DRIVE_MCP_HEALTH_URL` from `docker ps` names |
 | Bot exits at startup naming a variable | Missing or invalid value | Fix the variable named in the log |
 | `AI belum dikonfigurasi.` | `OPENROUTER_API_KEYS` or `OPENROUTER_MODELS` is empty | Set both |
@@ -181,7 +163,7 @@ Details and more items are in [Troubleshooting](docs/operations/troubleshooting.
 - [docs/README.md](docs/README.md): index of all documents.
 - [System overview](docs/system-overview.md): how the three services fit together.
 - [Getting started](docs/getting-started/development.md): local development and [Telegram setup](docs/getting-started/telegram-setup.md).
-- [Guides](docs/guides/deploy-coolify.md): deploy to Coolify and [host preparation](docs/guides/host-preparation.md).
+- [Guides](docs/guides/deploy.md): deploy the bot with the root compose file.
 - [Configuration](docs/reference/configuration.md), [commands](docs/reference/commands.md) and [features](docs/reference/features.md).
 - [Explanation](docs/README.md#explanation): routing, media worker, uploads, LMS, routines, personal agent.
 - [Release checklists](docs/operations/release-checklists.md): manual checks after deploy.

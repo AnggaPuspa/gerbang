@@ -1,4 +1,4 @@
-# Second Brain MCP Gateway (OAuth 2.1 di depan MCP Hindsight)
+# Gerbang Gateway: OAuth 2.1 in front of the Hindsight MCP server
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

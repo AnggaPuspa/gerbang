@@ -30,7 +30,7 @@ The gateway is both the authorization server and the resource server (MCP spec 2
 flowchart TB
     CG["ChatGPT<br/>OAuth 2.1 + PKCE"] --> T
     ST["Cursor, Claude, bot<br/>static Bearer key"] --> T
-    T["Traefik (TLS)<br/>https://mcp.example.com"] --> GW
+    T["Reverse proxy (TLS)<br/>https://mcp.example.com"] --> GW
     subgraph GW["gerbang-gateway :8000"]
         direction TB
         W["/.well-known/*  /register"]
@@ -47,7 +47,7 @@ flowchart TB
 - Client registration by Dynamic Client Registration (DCR) or Client ID Metadata Documents (CIMD, including `private_key_jwt`).
 - Static bearer keys for clients without OAuth, with an optional tool allowlist.
 - Tool policy for OAuth clients: allowlist, denylist, and an explicit `bank_id` on every write.
-- Optional LMS tools (schedule, assignments, materials) served from gerbang-drive through the same endpoint. Off by default. See [Multi-upstream and LMS tools](docs/design.md#multi-upstream-and-lms-tools) and the [deploy guide](docs/guides/deploy-coolify.md#optional-lms-tools-through-the-drive-upstream).
+- Optional LMS tools (schedule, assignments, materials) served from gerbang-drive through the same endpoint. Off by default. See [Multi-upstream and LMS tools](docs/design.md#multi-upstream-and-lms-tools) and the [deploy guide](docs/guides/deploy.md#optional-lms-tools-through-the-drive-service).
 - Styled login, consent, and error pages served from the gateway itself (no CDN, no JavaScript).
 - Hardened container: user 1000, read-only filesystem, all capabilities dropped.
 
@@ -55,7 +55,7 @@ flowchart TB
 
 - Docker with Compose, or Python 3.12 for local runs.
 - A running Hindsight MCP server reachable from the gateway container, and its tenant API key.
-- A public domain with DNS pointing to your server and Traefik for TLS (Coolify provides both).
+- A public domain with DNS pointing to your server and a reverse proxy for TLS (Coolify provides both).
 
 ## Quick start (local)
 
@@ -109,37 +109,22 @@ The gateway reads all settings from environment variables and refuses to start w
 | `SESSION_SECRET` | yes | none | At least 32 characters. Signs the session cookie. |
 | `UPSTREAM_API_KEY` | yes | none | Hindsight tenant API key. Sent only to the upstream. |
 | `STATIC_API_KEYS` | no | empty | Comma-separated static keys for non-OAuth clients, 24 characters minimum each. |
-| `STATIC_KEY_TOOL_POLICY` | no | `full` | `full` or `allowlist`. |
+| `STATIC_KEY_TOOL_POLICY` | no | `allowlist` | `allowlist` (static keys follow `TOOL_ALLOWLIST`) or `full`. |
 | `UPSTREAM_MCP_URL` | no | built-in Hindsight URL | Multi-bank MCP endpoint. Set it to your Hindsight container. |
 | `ALLOWED_REDIRECT_PREFIXES` | no | three ChatGPT/OpenAI prefixes | Replaces the built-in list when set. |
-| `TRUST_PROXY` | no | `false` (compose: `true`) | Read the client IP from the last `X-Forwarded-For` hop. |
+| `TRUST_PROXY` | no | `false` | Read the client IP from the last `X-Forwarded-For` hop. Set `true` behind a proxy that sets it. |
 
 The full table of all 51 variables is in the [configuration reference](docs/reference/configuration.md).
 
-## Deploy to Coolify
+## Deploy
 
-The production owner runs this gateway at `gerbang.example.com`. The compose file and examples use the placeholder `mcp.example.com`. Replace it with your own domain.
+The gateway is part of the root `docker-compose.yml` (service `gateway`), together with Hindsight. Follow [Getting started](../../docs/getting-started.md) for Docker Compose or [Deploy on Coolify](../../deploy/coolify.md). Service specific notes are in [Deploy the gateway](docs/guides/deploy.md).
 
-1. Create an `A` or `AAAA` DNS record for your domain that points to the server IP.
-2. Create a Docker Compose resource from this repository. Leave the Coolify domain field empty, because the Traefik labels in `docker-compose.yml` route the traffic.
-3. Prepare the state folder on the host. The container runs as uid 1000, so the host folder behind `./state` must belong to it.
+Short version: set `HINDSIGHT_API_LLM_API_KEY`, `HINDSIGHT_API_TENANT_API_KEY`, `SESSION_SECRET`, `OWNER_PASSWORD_HASH` and `PUBLIC_BASE_URL` in `.env`, then run `docker compose up -d --build`. Serve it over https through your own reverse proxy. Verify with `scripts/smoke.sh`:
 
-   ```bash
-   chown 1000:1000 <state-folder>
-   ```
-
-4. Make sure the external networks `coolify` and the Hindsight network exist, and replace `mcp.example.com` in the Traefik labels with your domain. Adjust the second network name and the default `UPSTREAM_MCP_URL` host if your Hindsight install differs. Use `<hindsight-container-name>` as the host of your Hindsight container.
-5. Set the four required variables in Coolify. Generate `SESSION_SECRET` with `openssl rand -base64 48` and each static key with `openssl rand -hex 24`.
-6. Deploy, then verify the gateway. The smoke script checks `/health`, the `401` challenge, both metadata documents, and DCR.
-
-   ```bash
-   PUBLIC_BASE_URL=https://mcp.example.com scripts/smoke.sh
-   ```
-
-> [!WARNING]
-> Coolify rejects variables in the container path of a volume definition. The compose file uses the literal `./state:/state` for this reason.
-
-Traefik must not buffer `text/event-stream` responses and needs a long enough idle timeout. The full procedure is in the [Coolify deployment guide](docs/guides/deploy-coolify.md).
+```bash
+PUBLIC_BASE_URL=https://mcp.example.com scripts/smoke.sh
+```
 
 ## Usage: connect clients
 
@@ -147,7 +132,7 @@ Use `${PUBLIC_BASE_URL}/mcp` as the MCP server URL.
 
 - **ChatGPT:** Settings, Connectors, Advanced, Developer mode. Create a connector with the MCP URL and authentication **OAuth**. Sign in on the gateway page with the owner password and approve the client. OAuth clients see only `list_banks`, `recall`, `reflect`, and `retain`.
 - **Claude (custom connector), Claude Code, Gemini CLI:** supported by the generic OAuth 2.1 or static key code paths, but not verified against the real clients. Claude needs its callback in `ALLOWED_REDIRECT_PREFIXES`.
-- **Cursor, Claude, Telegram bot:** send `Authorization: Bearer <static-key>` to the MCP URL. With `STATIC_KEY_TOOL_POLICY=full` they see every tool, including destructive ones.
+- **Cursor, Claude, Telegram bot:** send `Authorization: Bearer <static-key>` to the MCP URL. By default they follow the same read-only allowlist as OAuth clients. With `STATIC_KEY_TOOL_POLICY=full` they see every tool, including destructive ones.
 
 > [!NOTE]
 > Setting `ALLOWED_REDIRECT_PREFIXES` replaces the built-in ChatGPT and OpenAI prefixes. Include them again if ChatGPT must keep working.
@@ -176,8 +161,8 @@ To revoke one client, send its token to `/revoke`. To remove a static key, delet
 | Container exits or the database cannot open | `/state` is not writable by uid 1000. | Run `chown 1000:1000 <state-folder>` on the host, then redeploy. |
 | Container refuses to start | A required variable is missing or invalid. The error names the variable. | Fix that variable. `SESSION_SECRET` needs 32 or more characters. |
 | Login page is unstyled | A proxy added its own `Content-Security-Policy` header, or `/static/` does not reach the gateway. | Remove the extra header or fix routing. Do not add `unsafe-inline`. |
-| MCP calls hang or cut off | Traefik buffers `text/event-stream` or idles too early. | Disable buffering for the route and raise the idle timeout. |
-| LMS tools do not appear (drive upstream on) | Drive answers HTTP 421 because its `MCP_ALLOWED_HOSTS` lacks the internal host name, or the token or URL is wrong. | Add the internal name (for example `drive-mcp`) to Drive's `MCP_ALLOWED_HOSTS`. See the [deploy guide](docs/guides/deploy-coolify.md#optional-lms-tools-through-the-drive-upstream). |
+| MCP calls hang or cut off | The reverse proxy buffers `text/event-stream` or idles too early. | Disable buffering for the route and raise the idle timeout. |
+| LMS tools do not appear (drive upstream on) | Drive answers HTTP 421 because its `MCP_ALLOWED_HOSTS` lacks the internal host name, or the token or URL is wrong. | Add the internal name (for example `drive-mcp`) to Drive's `MCP_ALLOWED_HOSTS`. See the [deploy guide](docs/guides/deploy.md#optional-lms-tools-through-the-drive-service). |
 
 More cases are in [Troubleshooting](docs/operations/troubleshooting.md).
 
@@ -186,7 +171,7 @@ More cases are in [Troubleshooting](docs/operations/troubleshooting.md).
 - [Documentation index](docs/README.md): all documents by type.
 - [System overview](docs/system-overview.md): how the three Second Brain services fit together.
 - [Development](docs/getting-started/development.md): local setup, tests, code layout.
-- [Coolify deployment](docs/guides/deploy-coolify.md): the full deploy procedure.
+- [Deploy the gateway](docs/guides/deploy.md): the deploy procedure.
 - [Client connection guide](docs/guides/connect-clients.md): ChatGPT, Claude, Claude Code, Gemini CLI, static keys.
 - [Revoking access](docs/guides/revoke-access.md): tokens, clients, keys, leaked password.
 - [OAuth page customization](docs/guides/customize-oauth-pages.md): fonts, logo, visual check.

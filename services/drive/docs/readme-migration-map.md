@@ -16,7 +16,7 @@ Where each heading of the previous (Indonesian) README went. The README is now E
 | `## Konfigurasi` | [Configuration reference](reference/configuration.md), short table in [README: Configuration](../README.md#configuration) |
 | `## Menjalankan lokal` | [Development](getting-started/development.md#run-locally), summary in [README: Quick start](../README.md#quick-start-local) |
 | `## Tes` | [Development: Tests](getting-started/development.md#tests) |
-| `## Deploy ke Coolify` | [Deploy to Coolify](guides/deploy-coolify.md), summary in [README: Deploy to Coolify](../README.md#deploy-to-coolify) |
+| `## Deploy ke Coolify` | [Deploy the drive service](guides/deploy.md), summary in [README: Deploy](../README.md#deploy) |
 | `### Mengaktifkan mode tulis` | [Enable write mode](guides/enable-write-mode.md) |
 | `## Menghubungkan klien MCP` | [Connect MCP clients](guides/connect-clients.md), summary in [README: Usage](../README.md#usage-connect-clients) |
 | `## Troubleshooting` | [Troubleshooting](operations/troubleshooting.md), summary in [README: Troubleshooting](../README.md#troubleshooting) |

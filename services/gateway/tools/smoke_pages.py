@@ -8,7 +8,7 @@ Playwright untuk:
 * memastikan semua sub-resource berasal dari origin gateway (tanpa domain eksternal),
 * memastikan tidak ada pesan konsol berupa pelanggaran CSP,
 * menekan Izinkan dan Tolak lalu memeriksa redirect (tujuan dicegat, tidak keluar jaringan),
-* menyimpan screenshot ke docs/ui-screenshots/.
+* menyimpan dua screenshot (login dan consent) ke docs/images/ di root repositori.
 
 Playwright sengaja tidak masuk requirements*.txt. Pasang hanya di venv lokal:
 
@@ -48,7 +48,9 @@ PASSWORD = "correct horse battery staple"
 REDIRECT = "https://chatgpt.com/connector_platform_oauth_redirect"
 CIMD_URL = "https://chatgpt.com/oauth/client.json"
 VIEWPORTS = {"desktop": {"width": 1280, "height": 800}, "phone": {"width": 390, "height": 844}}
-OUT = ROOT / "docs" / "ui-screenshots"
+OUT = ROOT.parent.parent / "docs" / "images"
+# Only these screenshots are kept for the documentation (synthetic data, no real client).
+KEEP = {("login", "desktop"): "gateway-login.png", ("consent-dcr", "desktop"): "gateway-consent.png"}
 FAILURES: list[str] = []
 
 
@@ -103,7 +105,7 @@ def start_gateway(port: int, state_dir: str) -> tuple[uvicorn.Server, str]:
 
 
 def register_dcr(base: str) -> str:
-    r = httpx.post(base + "/register", json={"redirect_uris": [REDIRECT], "client_name": "Aplikasi Uji DCR"})
+    r = httpx.post(base + "/register", json={"redirect_uris": [REDIRECT], "client_name": "Example MCP Client"})
     r.raise_for_status()
     return r.json()["client_id"]
 
@@ -142,9 +144,10 @@ def new_page(browser, viewport: dict, base: str):
 
 
 def shot(page, name: str, device: str) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
     page.wait_for_load_state("networkidle")
-    page.screenshot(path=str(OUT / f"{name}-{device}.png"), full_page=True)
+    if (name, device) in KEEP:
+        OUT.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(OUT / KEEP[(name, device)]), full_page=True)
 
 
 def to_consent(page, base: str, client_id: str) -> None:

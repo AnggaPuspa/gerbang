@@ -24,7 +24,7 @@ These checks need real services and cannot be automated. Run them after deployin
 ## Manual checklist for LMS
 
 1. Host prep: create and `chown 1000:1000` the `_lms` folder (and `_materi` if downloads are on).
-2. Set `LMS_WS_TOKEN` in Coolify (use `scripts/lms_probe.py` first to check what your LMS returns). Deploy.
+2. Set `LMS_WS_TOKEN` in `.env` (use `scripts/lms_probe.py` first to check what your LMS returns). Deploy.
 3. Send `/lms` and check the sync status, then `/jadwal`, `/tugas` and `/materi`.
 4. Check that `courses/_lms/` has `jadwal.md`, `matkul-aktif.md`, `tugas-status.md` and `snapshot.json`. Run `/lms sync` again and confirm the files are not rewritten (same inode and content).
 5. After gerbang-drive ingests the `_lms` files, ask `/ask tugas apa yang deadline-nya terdekat`.
@@ -52,7 +52,7 @@ These checks need the real providers, the real gerbang-drive and a phone. Run th
 ## Manual checklist for vision, naming and upload
 
 1. On gerbang-drive set `DRIVE_WRITE_ENABLED=true`.
-2. In the bot's Coolify environment set `DRIVE_MCP_BASE_URL`. Internal: `http://drive-mcp:8000`, but check the real container name in Coolify (it can have a random suffix, see Host preparation step 4). Public alternative: `https://drive-mcp.example.com`. Set `DRIVE_MCP_TOKEN` as a secret. Optionally set `DRIVE_UPLOAD_*`, `ATTACHMENT_TTL_MINUTES`, `SNIPPET_*`.
+2. In `.env` set `DRIVE_MCP_BASE_URL`. Internal: `http://drive:8000` (the compose service name). Public alternative: `https://drive.example.com`. Set `DRIVE_MCP_TOKEN` as a secret. Optionally set `DRIVE_UPLOAD_*`, `ATTACHMENT_TTL_MINUTES`, `SNIPPET_*`.
 3. Redeploy both services.
 4. Smoke test: send a photo with the caption `up ke drive`. Check the reply path, the clean name, and the file in the Drive.
 5. Send a PDF without a caption, then `simpan ke drive`. Check the name and folder, and that a second save gets `-2`.

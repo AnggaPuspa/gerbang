@@ -39,7 +39,7 @@ def test_list_timeout_default_and_bounds(tmp_path: Path) -> None:
 
 
 def test_list_timeout_documented_everywhere() -> None:
-    for rel in (".env.example", "docker-compose.yml", "docs/reference/configuration.md"):
+    for rel in (".env.example", "docs/reference/configuration.md"):
         assert "DRIVE_LIST_TIMEOUT" in (REPO / rel).read_text(), rel
 
 

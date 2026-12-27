@@ -1,6 +1,6 @@
 # File preview (`create_preview_link` and `/p/`)
 
-The `create_preview_link` tool creates a temporary HTTPS link that opens one file in a web viewer. The bot `gerbang-bot` uses it as the "Open" Web App button in Telegram. The design, threat model and sources are in [file-preview-design.md](../file-preview-design.md). The existing MCP tools are unchanged. Screenshots are in [preview-screenshots](../preview-screenshots/).
+The `create_preview_link` tool creates a temporary HTTPS link that opens one file in a web viewer. The bot `gerbang-bot` uses it as the "Open" Web App button in Telegram. The design, threat model and sources are in [file-preview-design.md](../file-preview-design.md). The existing MCP tools are unchanged.
 
 ## Tool contract
 
@@ -82,16 +82,16 @@ Range: a single `bytes` range (`a-b`, `a-`, `-n`) is answered with 206. A range 
 
 ## Deploy notes
 
-- The Traefik label in `docker-compose.yml` uses a `Host(...)` rule for the whole host, so `/p/` is already routed. There is no new label.
-- Set `PUBLIC_BASE_URL` to the public domain (the default is already `https://drive-mcp.example.com`).
+- Route the whole drive host through your proxy (see the [Traefik example](../../../../deploy/compose.traefik.example.yml)), so `/p/` is already routed. There is no extra rule.
+- Set `DRIVE_PUBLIC_BASE_URL` in `.env` to the public https URL (compose passes it to the service as `PUBLIC_BASE_URL`). The compose default is `http://localhost:8001`.
 - Set `PREVIEW_SIGNING_KEY` (min 24 characters, for example `python -c "import secrets; print(secrets.token_urlsafe(32))"`) so the key is separate from the Bearer token. Without it the key is derived from `DRIVE_MCP_TOKEN`.
-- The uvicorn access log is filtered: the token part of `/p/<token>` and `/p/<token>/raw` is written as `/p/[redacted]`. If you use the Traefik access log, the token is still recorded there. Turn it off or redact the `/p/` path in Traefik if needed.
+- The uvicorn access log is filtered: the token part of `/p/<token>` and `/p/<token>/raw` is written as `/p/[redacted]`. If your reverse proxy keeps an access log, the token is still recorded there. Turn it off or redact the `/p/` path in the proxy if needed.
 - The viewer assets are inside the image (`app/static`, about 6 MB). Rebuild the image after deploy.
 
 ## Not verified
 
 - The real Telegram WebView (iOS and Android; Desktop too).
-- A real Traefik (the `/p/` route, headers, Range through the proxy).
+- A real reverse proxy (the `/p/` route, headers, Range through the proxy).
 - `docker build` (there is no Docker in the development sandbox).
 - Firefox and Safari. The smoke test only used headless Chromium.
 

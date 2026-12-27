@@ -4,8 +4,8 @@ Connect an AI client to the gateway. The MCP server URL is always `${PUBLIC_BASE
 
 The gateway supports two ways to authenticate:
 
-- **OAuth 2.1** with PKCE `S256`, using Dynamic Client Registration (DCR) or Client ID Metadata Documents (CIMD). OAuth clients see only the tools in `TOOL_ALLOWLIST` (`list_banks`, `recall`, `reflect`, `retain` by default).
-- **Static bearer keys** from `STATIC_API_KEYS`, sent as `Authorization: Bearer <static-key>`. With `STATIC_KEY_TOOL_POLICY=full` the client sees all tools, including destructive ones.
+- **OAuth 2.1** with PKCE `S256`, using Dynamic Client Registration (DCR) or Client ID Metadata Documents (CIMD). OAuth clients see only the tools in `TOOL_ALLOWLIST` (`list_banks`, `recall`, `reflect` by default, read-only).
+- **Static bearer keys** from `STATIC_API_KEYS`, sent as `Authorization: Bearer <static-key>`. By default (`STATIC_KEY_TOOL_POLICY=allowlist`) the client follows the same allowlist. With `full` it sees all tools, including destructive ones.
 
 The gateway has no client-specific code for Claude or Gemini. They work, if at all, through the generic paths above. Steps that were not tested against the real client are marked **Not verified**.
 
@@ -22,7 +22,7 @@ A redirect URI matches a prefix when it is equal, or when it continues with `/` 
 
 ## LMS tools
 
-When the operator enables the drive upstream (`DRIVE_UPSTREAM_ENABLED=true`, see [Deploy to Coolify](deploy-coolify.md#optional-lms-tools-through-the-drive-upstream)), OAuth clients see the LMS tools next to the memory tools, with no change in the client setup. The default tools are:
+When the operator enables the drive upstream (`DRIVE_UPSTREAM_ENABLED=true`, see [Deploy the gateway](deploy.md#optional-lms-tools-through-the-drive-service)), OAuth clients see the LMS tools next to the memory tools, with no change in the client setup. The default tools are:
 
 - Snapshot tools (read the synced copy, 30 calls per minute per client): `lms_jadwal`, `lms_tugas`, `lms_cari_materi`, `lms_status`.
 - Live tools (read the LMS directly, 10 calls per minute per client, enabled by adding them to `LMS_TOOL_ALLOWLIST` and by enabling the live LMS client on Drive): `lms_tugas_detail`, `lms_baca_materi`, `lms_materi_baru`, `lms_pengumuman`, `lms_quiz`, and `lms_nilai` (grades, only when the owner enables it on Drive and lists it).
@@ -52,7 +52,7 @@ If the LMS service is down, the memory tools keep working, the LMS tools disappe
    - The ChatGPT CIMD document uses `token_endpoint_auth_method: private_key_jwt` with a `jwks_uri`, and lists `none` in `token_endpoint_auth_methods_supported`. The gateway accepts both. When `/token` carries a `client_assertion` (RFC 7523), the gateway verifies it with the public key from `jwks_uri` (RS256 or ES256, `iss` and `sub` equal to `client_id`, `aud` equal to `${PUBLIC_BASE_URL}/token` or `${PUBLIC_BASE_URL}`, `exp` required, `jti` single use). Without a `client_assertion`, a client that lists `none` is still accepted with PKCE S256. A client that lists only `private_key_jwt` must send the assertion. Shared-secret methods (`client_secret_*`) are rejected for CIMD clients.
 4. The browser opens the gateway login page. Enter the owner password, check the client name, the redirect host, and the resource, then approve.
 5. The redirect URIs allowed by default are `https://chatgpt.com/connector_platform_oauth_redirect` (used because the gateway advertises `authorization_response_iss_parameter_supported: true`), `https://chatgpt.com/connector/oauth/` (prefix, callback-ID mode), and `https://platform.openai.com/apps-manage/oauth`. If the connector page shows a different redirect URI, copy it exactly and add it to `ALLOWED_REDIRECT_PREFIXES`. DCR for any other https redirect needs `ALLOW_ANY_HTTPS_REDIRECT=true`.
-6. OAuth clients see only the tools `list_banks`, `recall`, `reflect`, and `retain`, plus the LMS tools when the drive upstream is enabled.
+6. OAuth clients see only the tools in `TOOL_ALLOWLIST` (`list_banks`, `recall`, `reflect` by default), plus the LMS tools when the drive upstream is enabled.
 
 Status: the code path is covered by tests. A real ChatGPT interoperability test has **not been verified**, see [Unverified items](../explanation/unverified.md).
 
@@ -82,7 +82,7 @@ Claude Code can use OAuth or a static key.
 1. Add the server.
 
    ```bash
-   claude mcp add --transport http second-brain https://mcp.example.com/mcp
+   claude mcp add --transport http gerbang https://mcp.example.com/mcp
    ```
 
 2. Inside Claude Code run `/mcp`, select the server, and sign in in the browser. Use the owner password on the gateway page.
@@ -90,7 +90,7 @@ Claude Code can use OAuth or a static key.
 **Static key.** Pass the key as a header. Claude Code does not fall back to OAuth when an `Authorization` header is set.
 
 ```bash
-claude mcp add --transport http second-brain https://mcp.example.com/mcp --header "Authorization: Bearer <static-key>"
+claude mcp add --transport http gerbang https://mcp.example.com/mcp --header "Authorization: Bearer <static-key>"
 ```
 
 Status: **Not verified** against this gateway. The commands come from the Claude Code documentation.
@@ -100,7 +100,7 @@ Status: **Not verified** against this gateway. The commands come from the Claude
 Gemini CLI supports Streamable HTTP servers and custom headers, so the static key path should work. According to the [Gemini CLI MCP docs](https://geminicli.com/docs/tools/mcp-server/):
 
 ```bash
-gemini mcp add --transport http --header "Authorization: Bearer <static-key>" second-brain https://mcp.example.com/mcp
+gemini mcp add --transport http --header "Authorization: Bearer <static-key>" gerbang https://mcp.example.com/mcp
 ```
 
 Status: **Not verified** against this gateway. OAuth with Gemini CLI is **Not verified** and not documented here.
@@ -109,7 +109,7 @@ Status: **Not verified** against this gateway. OAuth with Gemini CLI is **Not ve
 
 Send `Authorization: Bearer <static-key>` to `${PUBLIC_BASE_URL}/mcp`. No OAuth flow is involved. Keys come from `STATIC_API_KEYS`, with at least 24 characters each. Create one with `openssl rand -hex 24`.
 
-Cursor, Claude, and the Telegram bot use static keys. With `STATIC_KEY_TOOL_POLICY=full` they see all tools, including destructive ones. Set `STATIC_KEY_TOOL_POLICY=allowlist` to apply the same policy as OAuth clients.
+Cursor, Claude, and the Telegram bot can use static keys. By default (`STATIC_KEY_TOOL_POLICY=allowlist`) they get the same tools as OAuth clients. With `full` they see all tools, including destructive ones, so use it only for a key you fully trust.
 
 ## If sign-in fails
 

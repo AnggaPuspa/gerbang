@@ -15,7 +15,7 @@ Where each heading of the previous README went. The README is now short and task
 | `` #### Media worker variables `` | [Media Perception Worker](explanation/media-perception-worker.md#media-worker-variables), also [Configuration](reference/configuration.md#media-perception-worker) |
 | `` #### Privacy `` | [Media Perception Worker](explanation/media-perception-worker.md#privacy) |
 | `` #### Quotas `` | [Media Perception Worker](explanation/media-perception-worker.md#quotas) |
-| `` #### Deploy checklist (Coolify) `` | [Media Perception Worker](explanation/media-perception-worker.md#deploy-checklist-coolify) |
+| `` #### Deploy checklist (Coolify) `` | [Media Perception Worker](explanation/media-perception-worker.md#deploy-checklist) |
 | `` ### Upload to Drive `` | [Upload to Drive](explanation/upload-to-drive.md) |
 | `` ### Semester course folders (`courses/<tahun>-<ganjil\|genap>/<matkul>/`) `` | [Semester course folders](explanation/semester-course-folders.md) |
 | `` ### Preview in Telegram (Web App button "Buka") `` | [Preview](explanation/preview.md) |
@@ -47,13 +47,13 @@ Where each heading of the previous README went. The README is now short and task
 | `` ### Create the bot with BotFather `` | [Telegram setup](getting-started/telegram-setup.md#create-the-bot-with-botfather) |
 | `` ### Find your numeric user ID `` | [Telegram setup](getting-started/telegram-setup.md#find-your-numeric-user-id) |
 | `` ## Configuration `` | [Configuration reference](reference/configuration.md), short table in [README: Configuration](../README.md#configuration) |
-| `` ## Host preparation `` | [Host preparation](guides/host-preparation.md) |
-| `` ### 1. Make sure `notes/` exists `` | [Host preparation](guides/host-preparation.md#1-make-sure-notes-exists) |
-| `` ### 2. Create the state folder `` | [Host preparation](guides/host-preparation.md#2-create-the-state-folder) |
-| `` ### 3. Locate gerbang-drive's `bridge.db` `` | [Host preparation](guides/host-preparation.md#3-locate-drive-mcp-servers-bridgedb) |
-| `` ### 4. Check container names for `DRIVE_MCP_HEALTH_URL` `` | [Host preparation](guides/host-preparation.md#4-check-container-names-for-drive_mcp_health_url) |
-| `` ### 5. Prepare the LMS folders (only when LMS is enabled) `` | [Host preparation](guides/host-preparation.md#5-prepare-the-lms-folders-only-when-lms-is-enabled) |
-| `` ## Deployment on Coolify `` | [Deploy to Coolify](guides/deploy-coolify.md), summary in [README: Deploy to Coolify](../README.md#deploy-to-coolify) |
+| `` ## Host preparation `` | Removed. The root compose file uses named volumes, see [Deploy the bot](guides/deploy.md#volumes) |
+
+
+
+
+
+| `` ## Deployment on Coolify `` | [Deploy the bot](guides/deploy.md), summary in [README: Deploy](../README.md#deploy) |
 | `` ### Manual checklist for follow-up chat and course quiz `` | [Release checklists](operations/release-checklists.md#manual-checklist-for-follow-up-chat-and-course-quiz) |
 | `` ### Manual checklist for daily capture and routines `` | [Release checklists](operations/release-checklists.md#manual-checklist-for-daily-capture-and-routines) |
 | `` ### Manual checklist for LMS `` | [Release checklists](operations/release-checklists.md#manual-checklist-for-lms) |

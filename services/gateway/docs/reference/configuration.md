@@ -4,7 +4,7 @@ The gateway has 51 variables, 4 of them required. All names are defined in `gate
 
 Validation fails fast. Error messages name the variable and never its value. Integer variables are range-checked, and a value outside the range makes startup fail.
 
-Copy `.env.example` to `.env` for local use and do not commit it. In Coolify, set the values under Environment Variables. `docker-compose.yml` passes every variable through with the defaults shown here.
+Copy the root `.env.example` to `.env`. In Coolify, set the values under Environment Variables. The root `docker-compose.yml` passes every variable to the gateway. `UPSTREAM_API_KEY` comes from `HINDSIGHT_API_TENANT_API_KEY`, `DRIVE_UPSTREAM_TOKEN` from `DRIVE_MCP_TOKEN`, and `STATE_DIR` is set by the Dockerfile.
 
 Defaults below come from the code. Where compose differs, it is noted.
 
@@ -23,7 +23,7 @@ Defaults below come from the code. Where compose differs, it is noted.
 |---|---|---|
 | `STATIC_API_KEYS` | empty | Static keys for non-OAuth clients, comma-separated, at least 24 characters each. |
 | `STATIC_KEY_TOOL_POLICY` | `allowlist` | `allowlist` (static keys follow `TOOL_ALLOWLIST`) or `full` (every upstream tool). |
-| `UPSTREAM_MCP_URL` | `http://hindsight:8888/mcp/` | Multi-bank endpoint. In your own deployment use `http://<hindsight-container-name>:8888/mcp/`. |
+| `UPSTREAM_MCP_URL` | `http://hindsight:8888/mcp/` | Multi-bank endpoint. Change it only for a Hindsight outside the compose file. |
 | `UPSTREAM_CONNECT_TIMEOUT` | `5` | Seconds (1 to 300). |
 | `UPSTREAM_READ_TIMEOUT` | `60` | Seconds (1 to 3600). |
 | `UPSTREAM_SSE_READ_TIMEOUT` | `900` | Seconds (1 to 86400). |
@@ -51,7 +51,7 @@ Optional. With `DRIVE_UPSTREAM_ENABLED=false` (the default) the gateway behaves 
 | Variable | Default | Description |
 |---|---|---|
 | `DRIVE_UPSTREAM_ENABLED` | `false` | `true` adds the LMS tools served by gerbang-drive to `tools/list` and routes their calls there. When `true`, the URL and token below are required. |
-| `DRIVE_UPSTREAM_MCP_URL` | empty | Internal MCP URL of the Drive server, for example `http://drive-mcp:8000/mcp`. Use the internal Docker network name, never a public domain. Operator-set only, never derived from client input. |
+| `DRIVE_UPSTREAM_MCP_URL` | empty | Internal MCP URL of the Drive server, for example `http://drive:8000/mcp` (the compose default). Use the internal Docker network name, never a public domain. Operator-set only, never derived from client input. |
 | `DRIVE_UPSTREAM_TOKEN` | empty | Bearer token the gateway sends to Drive. Equals Drive's `DRIVE_MCP_TOKEN`. Sent only to Drive, never to clients. |
 | `LMS_TOOL_ALLOWLIST` | `lms_jadwal,lms_tugas,lms_cari_materi,lms_status` | LMS tool names OAuth clients may call. Names match exactly and are case-sensitive. Must not be empty when the drive upstream is enabled. The `TOOL_DENYLIST` substrings still win. |
 | `LMS_TOOL_LIVE` | `lms_tugas_detail,lms_baca_materi,lms_materi_baru,lms_pengumuman,lms_quiz,lms_nilai` | Tools that read the LMS live (not the local snapshot). They use the live rate limit and get `openWorldHint: true`. A live tool is served only when it is also in `LMS_TOOL_ALLOWLIST`. |
@@ -98,12 +98,12 @@ Notes:
 | Variable | Default | Description |
 |---|---|---|
 | `MAX_REQUEST_BODY_BYTES` | `1048576` | Range 1024 to 67108864. |
-| `TRUST_PROXY` | `false` (compose: `true`) | Take the client IP from the last `X-Forwarded-For` hop. |
+| `TRUST_PROXY` | `false` | Take the client IP from the last `X-Forwarded-For` hop. Set `true` behind a proxy that sets it. `deploy/compose.traefik.example.yml` sets it. |
 | `LOG_LEVEL` | `INFO` | One of `debug`, `info`, `warning`, `error` (case-insensitive). |
 | `STATE_DIR` | `/state` | Location of `gateway.db` (set by the Dockerfile). |
 
 ## Code and compose notes
 
-- `.env.example` and compose set `TRUST_PROXY=true`. The code default is `false`.
+- The compose file leaves `TRUST_PROXY` at the code default `false`. The Traefik example override sets `true`.
 - Compose passes empty strings for variables such as `ALLOWED_REDIRECT_PREFIXES`. An empty value falls back to the built-in default.
 - `python -m gateway.admin purge` reads `DCR_CLIENT_EXPIRY_DAYS` from its own environment and falls back to `30` when the variable is not set. The server default is `1`. Inside the container the variable is set by compose, so both agree.

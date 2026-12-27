@@ -1,0 +1,50 @@
+# Example override: publish the gateway (and optionally the drive preview links) through Traefik.
+#
+#   docker compose -f docker-compose.yml -f deploy/compose.traefik.example.yml up -d
+#
+# Everything site specific comes from .env, nothing is hardcoded here:
+#   GATEWAY_DOMAIN         host name of the gateway, for example mcp.<your domain>. It must match PUBLIC_BASE_URL.
+#   TRAEFIK_NETWORK        name of the Docker network your Traefik container is attached to
+#   TRAEFIK_ENTRYPOINT_HTTP / TRAEFIK_ENTRYPOINT_HTTPS   entry point names of your Traefik
+#   TRAEFIK_CERT_RESOLVER  name of the certificate resolver of your Traefik
+#   DRIVE_DOMAIN           optional, host name for drive preview links (profile "drive")
+#
+# Not tested against a running Traefik in the Gerbang CI. Check the label syntax against the Traefik
+# version you run.
+services:
+  gateway:
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.http.middlewares.gerbang-https.redirectscheme.scheme=https
+      - traefik.http.middlewares.gerbang-https.redirectscheme.permanent=true
+      - traefik.http.routers.gerbang-gateway-http.rule=Host(`${GATEWAY_DOMAIN:?Set GATEWAY_DOMAIN in .env}`)
+      - traefik.http.routers.gerbang-gateway-http.entrypoints=${TRAEFIK_ENTRYPOINT_HTTP:-web}
+      - traefik.http.routers.gerbang-gateway-http.middlewares=gerbang-https
+      - traefik.http.routers.gerbang-gateway.rule=Host(`${GATEWAY_DOMAIN}`)
+      - traefik.http.routers.gerbang-gateway.entrypoints=${TRAEFIK_ENTRYPOINT_HTTPS:-websecure}
+      - traefik.http.routers.gerbang-gateway.tls=true
+      - traefik.http.routers.gerbang-gateway.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}
+      - traefik.http.services.gerbang-gateway.loadbalancer.server.port=8000
+    environment:
+      # Traefik sets X-Forwarded-For and the gateway port is bound to 127.0.0.1 only.
+      TRUST_PROXY: "true"
+
+  drive:
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=${DRIVE_TRAEFIK_ENABLE:-false}
+      - traefik.docker.network=${TRAEFIK_NETWORK:-traefik}
+      - traefik.http.routers.gerbang-drive.rule=Host(`${DRIVE_DOMAIN:-drive.invalid}`)
+      - traefik.http.routers.gerbang-drive.entrypoints=${TRAEFIK_ENTRYPOINT_HTTPS:-websecure}
+      - traefik.http.routers.gerbang-drive.tls=true
+      - traefik.http.routers.gerbang-drive.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}
+      - traefik.http.services.gerbang-drive.loadbalancer.server.port=8000
+
+networks:
+  proxy:
+    name: ${TRAEFIK_NETWORK:-traefik}
+    external: true

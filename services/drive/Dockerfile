@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && groupadd --gid 1000 bridge \
     && useradd --uid 1000 --gid 1000 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin bridge \
     && mkdir -p /state /drive \
-    && chown 1000:1000 /state
+    && chown 1000:1000 /state /drive
 
 COPY app ./app
 

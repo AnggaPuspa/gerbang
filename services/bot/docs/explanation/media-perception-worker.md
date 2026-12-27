@@ -78,9 +78,9 @@ Photos, PDF page images and voice audio are sent to Groq and OpenRouter, and to 
 | OpenRouter free models | 20 RPM, 50 RPD | Failed attempts count. 1000 per day after buying at least $10 of credits |
 | Mistral API | paid | The Free mode does not cover the API. HTTP 402 without credits. OCR $4 per 1000 pages, Voxtral $0.0035 per minute |
 
-### Deploy checklist (Coolify)
+### Deploy checklist
 
-1. Nothing is required: `GROQ_API_KEY` and `OPENROUTER_API_KEYS` are already set. `docker-compose.yml` uses `env_file`, so no compose change is needed.
+1. Nothing is required: `GROQ_API_KEY` and `OPENROUTER_API_KEYS` are already set. The root compose file passes every `MEDIA_*` variable, so no compose change is needed.
 2. Optional: set `MISTRAL_API_KEY`, then add `mistral` to a chain or set `MEDIA_PAID_OCR=true`.
 3. To send voice to the Main Agent, set `MEDIA_VOICE_TO_AGENT=true` and redeploy.
 4. Roll back with `MEDIA_WORKER_ENABLED=false`, or use `MEDIA_LEGACY_IMAGE_TO_AGENT=true` for photos only.

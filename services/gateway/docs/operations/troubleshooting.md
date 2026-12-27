@@ -53,9 +53,9 @@ Open the browser console and look for "Refused to load".
 ## LMS tools are missing
 
 - **Symptom:** the client lists only the memory tools, and the gateway log has `drive tool list unavailable; serving Hindsight tools only`.
-- **Cause 1, HTTP 421:** the log line before it says `drive upstream answered status 421`. Drive's DNS rebinding check rejected the internal host name because it is not in Drive's `MCP_ALLOWED_HOSTS` (default: only `drive-mcp.example.com`, `localhost`, `127.0.0.1`). Add the internal name (for example `drive-mcp`) to Drive's `MCP_ALLOWED_HOSTS` and redeploy Drive.
+- **Cause 1, HTTP 421:** the log line before it says `drive upstream answered status 421`. Drive's DNS rebinding check rejected the internal host name because it is not in Drive's `MCP_ALLOWED_HOSTS` (the code default has no internal name; the compose default is `drive,localhost,127.0.0.1`). If you set `MCP_ALLOWED_HOSTS` yourself, keep `drive` in it and run `docker compose --profile drive up -d`.
 - **Cause 2, 401 or 403:** `DRIVE_UPSTREAM_TOKEN` differs from Drive's `DRIVE_MCP_TOKEN`.
-- **Cause 3, no connection:** `DRIVE_UPSTREAM_MCP_URL` uses a name that does not resolve (Coolify may add a suffix), or the services do not share a Docker network. See [the deploy guide](../guides/deploy-coolify.md#optional-lms-tools-through-the-drive-upstream).
+- **Cause 3, no connection:** `DRIVE_UPSTREAM_MCP_URL` uses a name that does not resolve (the compose service is `drive`), the drive profile is not running, or the services do not share a Docker network. See [the deploy guide](../guides/deploy.md#optional-lms-tools-through-the-drive-service).
 - **Cause 4, breaker open:** after `DRIVE_UPSTREAM_BREAKER_FAILURES` consecutive failures the gateway stops calling Drive for `DRIVE_UPSTREAM_BREAKER_SECONDS` seconds. It recovers by itself.
 - **Cause 5, client cache:** the gateway lists the tools but the client shows an old list. Refresh or reconnect the connector.
 - **Cause 6, allowlist:** a tool missing from `LMS_TOOL_ALLOWLIST` is hidden. Names are case-sensitive.
@@ -64,4 +64,4 @@ An LMS tool call that fails returns the message "Layanan LMS sedang tidak tersed
 
 ## Verify a deployment
 
-Run `PUBLIC_BASE_URL=https://mcp.example.com scripts/smoke.sh`. See [Deploy to Coolify](../guides/deploy-coolify.md).
+Run `PUBLIC_BASE_URL=https://mcp.example.com scripts/smoke.sh`. See [Deploy the gateway](../guides/deploy.md).

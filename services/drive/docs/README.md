@@ -13,7 +13,7 @@ Documents are grouped by purpose: tutorials and setup, task guides, reference, e
 
 ## Guides
 
-- [Deploy to Coolify](guides/deploy-coolify.md): DNS, compose resource, host folders and permissions, networks, Traefik, verification.
+- [Deploy the drive service](guides/deploy.md): compose profile, the folder, volumes, allowed hosts, verification.
 - [Enable write mode](guides/enable-write-mode.md): turn on the write tools and `/upload`, test them, turn them off.
 - [Connect MCP clients](guides/connect-clients.md): Kiro example and `autoApprove` for the LMS tools.
 

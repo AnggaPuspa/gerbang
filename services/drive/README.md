@@ -58,7 +58,7 @@ Resource target: a VPS with 2 GB RAM and `mem_limit: 200m`. Idle without auto-in
 - Python 3.12+ for a local run without Docker, or Docker with Compose.
 - A Drive data folder (FileBrowser Quantum). A sample is in `sample-drive/`.
 - For auto-ingest: a Hindsight server and its tenant API key. Without the key the MCP server still runs.
-- For deploy: a server with Coolify, Traefik and a DNS record. See [Deploy to Coolify](#deploy-to-coolify).
+- For deploy: Docker with Compose and, for previews or remote clients, a reverse proxy with https. See [Deploy](#deploy).
 
 ## Quick start (local)
 
@@ -100,41 +100,25 @@ The server reads environment variables once at startup. These are the required a
 | `DRIVE_MCP_TOKEN` | required | Bearer token for `/mcp`, at least 24 characters |
 | `HINDSIGHT_API_URL` | empty in code. In compose, the Hindsight container hostname set in compose | Hindsight API base URL |
 | `HINDSIGHT_API_TENANT_API_KEY` | empty | When empty, auto-ingest is off and the MCP server keeps running |
-| `MCP_ALLOWED_HOSTS` | `drive-mcp.example.com,localhost,127.0.0.1` | Host header allowlist |
+| `MCP_ALLOWED_HOSTS` | code: `drive-mcp.example.com,localhost,127.0.0.1`. Compose: `drive,localhost,127.0.0.1` | Host header allowlist |
 | `INGEST_ENABLED` | `true` | Turn auto-ingest on or off |
 | `INGEST_PROJECT_BANKS` | `wiki-beta,quiz-gamma,app-delta,app-alpha` | Allowlist for `projects/<bank>/` |
 | `INGEST_EXCLUDE_PATHS` | empty | Comma-separated path prefixes excluded from auto-ingest |
 | `DRIVE_WRITE_ENABLED` | `false` | Turns on the 5 write tools and `/upload` |
-| `PUBLIC_BASE_URL` | `https://drive-mcp.example.com` | Base URL of preview links |
+| `PUBLIC_BASE_URL` | code: `https://drive-mcp.example.com`. Compose: `DRIVE_PUBLIC_BASE_URL`, default `http://localhost:8001` | Base URL of preview links |
 | `PREVIEW_ENABLED` | `true` | `false` removes the preview tool and the `/p/` routes |
 | `PREVIEW_SIGNING_KEY` | empty | Separate signing key (at least 24 characters). Empty: derived from `DRIVE_MCP_TOKEN` |
 | `LMS_ENABLED` / `LMS_WS_TOKEN` | `false` / empty | Both are needed to register the live LMS tools. See the [configuration reference](docs/reference/configuration.md#live-lms-tools) |
 
-## Deploy to Coolify
+## Deploy
 
-The full guide is [Deploy to Coolify](docs/guides/deploy-coolify.md). In short:
+The drive service is part of the root `docker-compose.yml` under the compose profile `drive`. Follow [Getting started](../../docs/getting-started.md) or [Deploy on Coolify](../../deploy/coolify.md), and see [Deploy the drive service](docs/guides/deploy.md) for how to fill the folder, the volumes and the allowed hosts.
 
-1. **DNS.** Add an A record for `drive-mcp.example.com` that points to your server. Use your own domain for your deployment.
-2. **Resource type.** Create a Docker Compose resource from this repository (`docker-compose.yml`). Leave the Coolify domain field empty, because the Traefik labels in the compose file do the routing.
-3. **Host folder and permissions.** The `./state` folder and the Drive data folder must be writable by uid/gid 1000.
-
-   ```bash
-   cd /data/coolify/applications/<uuid-resource>   # the folder where ./state is created
-   mkdir -p state && sudo chown -R 1000:1000 state
-   ```
-
-4. **Environment.** Set `DRIVE_MCP_TOKEN` and `HINDSIGHT_API_TENANT_API_KEY`. Leave `DRIVE_WRITE_ENABLED` unset for now.
-5. **Networks.** The container joins the external networks `coolify` and `<hindsight-network>`. The default `HINDSIGHT_API_URL` points at `<hindsight-container-name>`. Edit both in the compose file to match your Hindsight install.
-6. **Domain and Traefik.** The `Host(...)` labels route HTTP (redirected) and HTTPS with `certresolver=letsencrypt` to port `8000`. The `/p/` preview routes need no extra label.
-7. **Verify.** Both checks should print `{"status":"ok"}` and then `401`:
-
-   ```bash
-   curl -s https://drive-mcp.example.com/health
-   curl -s -o /dev/null -w "%{http_code}\n" -X POST https://drive-mcp.example.com/mcp
-   ```
-
-> [!WARNING]
-> Coolify rejects variables in the container path of a volume definition. The compose file therefore uses literals (`/drive:rw`, `/state`). Do not replace them with variables.
+```bash
+docker compose --profile drive up -d --build
+curl -s http://localhost:8001/health                              # {"status":"ok"}
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8001/mcp   # 401
+```
 
 To turn on writing and uploads, follow [Enable write mode](docs/guides/enable-write-mode.md).
 
@@ -158,7 +142,7 @@ The LMS tools are read-only, so you can add them to `autoApprove`. Do not add wr
 - **401.** The `Authorization: Bearer <token>` header is missing or wrong.
 - **`Cannot open the state database ...` in the log.** `./state` is not writable by uid 1000. Run `sudo chown -R 1000:1000 state` and redeploy.
 - **`permission denied` when writing or reading.** The Drive folder is not owned by or readable for uid 1000. Check with `ls -ln`.
-- **`the drive is mounted read-only`.** The `/drive` mount is `ro`. Change `:ro` to `:rw` in `docker-compose.yml`, or set `DRIVE_MOUNT_MODE=rw` locally.
+- **`the drive is mounted read-only`.** The `/drive` mount is `ro`. The root compose file mounts it read-write, so check your override file, or set `DRIVE_MOUNT_MODE=rw` locally.
 - **`watcher_running: false`.** The watchdog could not start (inotify limit). The 60-second scan still ingests. Raise the limit with `sysctl fs.inotify.max_user_watches=524288`.
 - **LMS tool answers `missing` or `stale`.** The bot has not written, or has stopped updating, `courses/_lms/snapshot.json`. Check the bot and run `/lms` in Telegram.
 - **A file stays in `error`.** Call `trigger_ingest` for that path, or change the file.
@@ -171,7 +155,7 @@ The index is [docs/README.md](docs/README.md). Main pages:
 
 - [System overview](docs/system-overview.md): how the three Second Brain services fit together.
 - [Development](docs/getting-started/development.md): local run, quick test, test suite.
-- [Deploy to Coolify](docs/guides/deploy-coolify.md): DNS, compose, permissions, Traefik, verification.
+- [Deploy the drive service](docs/guides/deploy.md): compose profile, the folder, volumes, verification.
 - [Enable write mode](docs/guides/enable-write-mode.md): turn on write tools and uploads.
 - [Connect MCP clients](docs/guides/connect-clients.md): Kiro example and `autoApprove`.
 - [Configuration](docs/reference/configuration.md): every environment variable.

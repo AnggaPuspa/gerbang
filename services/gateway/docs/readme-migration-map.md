@@ -9,7 +9,7 @@ Where each heading of the previous (Indonesian) README went. The README is now E
 | `## Arsitektur` (endpoint table) | [Endpoints](reference/endpoints.md) |
 | `## Environment variable` | [Configuration reference](reference/configuration.md), short table in [README: Configuration](../README.md#configuration) |
 | `## Model keamanan` | [Security model](explanation/security-model.md) |
-| `## Deploy di Coolify` | [Deploy to Coolify](guides/deploy-coolify.md), summary in [README: Deploy to Coolify](../README.md#deploy-to-coolify) |
+| `## Deploy di Coolify` | [Deploy the gateway](guides/deploy.md), summary in [README: Deploy](../README.md#deploy) |
 | `## Tampilan halaman OAuth` (design, assets, CSP, logo) | [OAuth pages](explanation/oauth-pages.md) |
 | `## Tampilan halaman OAuth` (change font, change logo, visual check) | [Customize the OAuth pages](guides/customize-oauth-pages.md) |
 | `## Tampilan halaman OAuth` (CSP troubleshooting) | [Troubleshooting](operations/troubleshooting.md#pages-render-without-styles-or-fonts) |
