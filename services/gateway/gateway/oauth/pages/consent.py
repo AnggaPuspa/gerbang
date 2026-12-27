@@ -5,6 +5,8 @@ from urllib.parse import urlsplit
 
 from starlette.responses import HTMLResponse
 
+from gateway.i18n import t
+
 from .layout import hidden, page
 from .scopes import describe, initials
 
@@ -18,12 +20,9 @@ def _avatar(name: str, logo_url: str | None) -> str:
 
 def _trust(kind: str | None, verified_host: str | None) -> str:
     if kind == "cimd" and verified_host:
-        return f'<p><span class="badge">Domain terverifikasi: {escape(verified_host)}</span></p>'
+        return f'<p><span class="badge">{escape(t("consent.verified", host=verified_host))}</span></p>'
     if kind == "dcr":
-        return (
-            '<p class="notice" role="note">Nama aplikasi ini tidak terverifikasi. Lanjutkan hanya jika '
-            "Anda sendiri yang memulai koneksi ini.</p>"
-        )
+        return f'<p class="notice" role="note">{escape(t("consent.unverified"))}</p>'
     return ""
 
 
@@ -42,25 +41,25 @@ def consent_page(
 ) -> HTMLResponse:
     parts = urlsplit(redirect_uri)
     redirect_origin = f"{parts.scheme}://{parts.netloc}"
-    rows = [("Aplikasi", client_name), ("Asal klien", client_origin), ("Redirect ke", parts.netloc), *(details or []),
-            ("Sumber daya", resource)]
+    rows = [(t("consent.row.app"), client_name), (t("consent.row.origin"), client_origin),
+            (t("consent.row.redirect"), parts.netloc), *(details or []),
+            (t("consent.row.resource"), resource)]
     listing = "".join(
         f'<div class="info-row"><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>' for k, v in rows
-    ) + f'<div class="info-row"><dt>Izin</dt><dd>{_scopes(scope)}</dd></div>'
+    ) + f'<div class="info-row"><dt>{escape(t("consent.row.scopes"))}</dt><dd>{_scopes(scope)}</dd></div>'
     local = ""
     if (parts.hostname or "") in LOCAL_HOSTS:
-        local = ('<p class="notice" role="note">Hasil persetujuan dikirim ke aplikasi di perangkat ini '
-                 "(localhost).</p>")
+        local = f'<p class="notice" role="note">{escape(t("consent.local"))}</p>'
     card = (
-        "<h1>Izinkan akses?</h1>"
-        '<p class="lead">Aplikasi ini meminta akses ke memori Anda.</p>'
+        f"<h1>{escape(t('consent.heading'))}</h1>"
+        f'<p class="lead">{escape(t("consent.lead"))}</p>'
         f'<div class="client">{_avatar(client_name, logo_url)}<span class="client-name">{escape(client_name)}</span></div>'
         + _trust(kind, verified_host) + local +
         f'<dl class="info">{listing}</dl>'
         '<form method="post" action="/authorize">' + hidden({**fields, "csrf": csrf}) +
         '<div class="btn-row">'
-        '<button class="btn btn-primary" type="submit" name="action" value="approve">Izinkan</button>'
-        '<button class="btn btn-secondary" type="submit" name="action" value="deny">Tolak</button>'
+        f'<button class="btn btn-primary" type="submit" name="action" value="approve">{escape(t("consent.approve"))}</button>'
+        f'<button class="btn btn-secondary" type="submit" name="action" value="deny">{escape(t("consent.deny"))}</button>'
         "</div></form>"
     )
-    return page("Izinkan akses", card, 200, form_action=f"'self' {redirect_origin}")
+    return page(t("consent.title"), card, 200, form_action=f"'self' {redirect_origin}")

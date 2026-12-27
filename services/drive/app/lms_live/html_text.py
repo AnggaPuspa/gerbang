@@ -13,11 +13,12 @@ import unicodedata
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
+from app.i18n import t
+
 MAX_INPUT_CHARS = 200_000
 MAX_DEPTH = 100
 MAX_URL_CHARS = 200
 MAX_ALT_CHARS = 40
-TRUNCATED_MARKER = "[... dipotong, teks lengkap ada di halaman tugas]"
 
 _DROP = frozenset({"script", "style", "template", "iframe", "object", "svg", "noscript", "head"})
 _VOID = frozenset({"br", "hr", "img", "input", "meta", "link", "wbr", "col", "area", "base", "embed"})
@@ -169,4 +170,4 @@ def html_to_text(html: str, max_chars: int) -> tuple[str, bool]:
     text = _tidy("".join(parser.out))
     if len(text) <= max_chars and not too_long:
         return text, False
-    return (_cut(text, max_chars) + "\n" + TRUNCATED_MARKER).strip(), True
+    return (_cut(text, max_chars) + "\n" + t("lms.truncated_html")).strip(), True

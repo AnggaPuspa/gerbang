@@ -14,7 +14,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-DONE = "Selesai."
+from app.i18n import t
+
 MAX_PATH_SHOW = 120
 MAX_TEXT = 2000
 MAX_FIELDS = 8
@@ -28,31 +29,25 @@ _DST_KEYS = ("path", "to", "destination", "dst", "dest", "new_path", "to_path")
 _FOLDER_TYPES = {"directory", "folder", "dir"}
 _FAILED = {"failed", "error", "fail", "denied", "rejected"}
 
-# (needle in lowercase server text, Indonesian reason); first match wins.
+# (needle in lowercase server text, catalog key of the reason); first match wins.
 _REASONS = (
-    ("protected", "path itu dilindungi dan tidak bisa diubah lewat bot"),
-    ("not empty", "folder tidak kosong (hanya folder kosong yang bisa dihapus)"),
-    ("not found", "file atau folder tidak ditemukan"),
-    ("already exists", "sudah ada file atau folder dengan nama itu"),
-    ("exists", "sudah ada file atau folder dengan nama itu"),
-    ("read-only", "Drive dipasang read-only, jadi tidak bisa diubah"),
-    ("write mode", "mode tulis Drive sedang nonaktif"),
-    ("writes are disabled", "mode tulis Drive sedang nonaktif"),
-    ("too large", "ukurannya terlalu besar"),
-    ("over the", "ukurannya melebihi batas"),
-    ("not allowed for writing", "jenis file itu tidak boleh ditulis"),
-    ("permission denied", "izin ditolak"),
-    ("timeout", "waktu habis"),
-    ("waktu habis", "waktu habis"),
+    ("protected", "agent.REASON_PROTECTED"),
+    ("not empty", "agent.REASON_NOT_EMPTY"),
+    ("not found", "agent.REASON_NOT_FOUND"),
+    ("already exists", "agent.REASON_EXISTS"),
+    ("exists", "agent.REASON_EXISTS"),
+    ("read-only", "agent.REASON_READ_ONLY"),
+    ("write mode", "agent.REASON_WRITE_OFF"),
+    ("writes are disabled", "agent.REASON_WRITE_OFF"),
+    ("too large", "agent.REASON_TOO_LARGE"),
+    ("over the", "agent.REASON_OVER_LIMIT"),
+    ("not allowed for writing", "agent.REASON_NOT_ALLOWED"),
+    ("permission denied", "agent.REASON_PERMISSION"),
+    ("timeout", "agent.REASON_TIMEOUT"),
+    ("waktu habis", "agent.REASON_TIMEOUT"),
 )
-_FAIL_PREFIXES = ("Gagal", "Ditolak", "LMS menolak")
-_ACTION = {
-    "delete": "menghapus",
-    "move": "memindahkan",
-    "write": "menyimpan file",
-    "append": "menambahkan teks ke",
-    "create_folder": "membuat folder",
-}
+_FAIL_PREFIXES = ("Gagal", "Ditolak", "LMS menolak", "Failed", "Rejected", "LMS rejected")
+_ACTIONS = ("delete", "move", "write", "append", "create_folder")
 
 
 @dataclass(frozen=True)
@@ -154,15 +149,19 @@ def _short_tool(tool_name: str) -> str:
 # ------------------------------------------------------------------ errors
 def _reason(text: str) -> str:
     low = text.lower()
-    for needle, reason in _REASONS:
+    for needle, key in _REASONS:
         if needle in low:
-            return reason
+            return t(key)
     short = _clean(re.sub(r"[{}\[\]]", "", text), MAX_REASON)
-    return short or "terjadi kesalahan"
+    return short or t("agent.REASON_UNKNOWN")
+
+
+def _action(kind: str) -> str:
+    return t(f"agent.ACTION_{kind.upper()}")
 
 
 def _action_kind(tool: str, args: dict) -> str | None:
-    for key in _ACTION:
+    for key in _ACTIONS:
         if key in tool:
             return key
     if "rename" in tool:
@@ -176,11 +175,11 @@ def _error(tool_name: str, args: dict, text: str) -> ConfirmedResult:
     reason = _reason(re.sub(r"^\s*(error|gagal)\s*:?\s*", "", text, flags=re.I))
     path = _first({}, _SRC_KEYS + _DST_KEYS, args) if kind else None
     if kind and path:
-        plain = f"Gagal {_ACTION[kind]} {_q(path)}: {reason}."
+        plain = t("agent.FAILED_PATH", action=_action(kind), path=_q(path), reason=reason)
     elif kind:
-        plain = f"Gagal {_ACTION[kind]}: {reason}."
+        plain = t("agent.FAILED_ACTION", action=_action(kind), reason=reason)
     else:
-        plain = f"Gagal menjalankan aksi: {reason}."
+        plain = t("agent.FAILED_GENERIC", reason=reason)
     return _result(plain, False, "error", None)
 
 
@@ -204,13 +203,13 @@ def _delete(data: dict, args: dict) -> ConfirmedResult:
     path = _first(data, ("path",), args) or ""
     kind = str(data.get("type", "")).lower()
     if kind in _FOLDER_TYPES:
-        plain = f"Selesai, folder {_q(path)} sudah dihapus dari Drive."
+        plain = t("agent.DONE_FOLDER_DELETED", path=_q(path))
     elif kind == "file":
         size = human_size(data.get("size"))
         tail = f" ({size})" if size else ""
-        plain = f"Selesai, file {_q(path)}{tail} sudah dihapus dari Drive."
+        plain = t("agent.DONE_FILE_DELETED", path=_q(path), tail=tail)
     else:
-        plain = f"Selesai, {_q(path)} sudah dihapus dari Drive."
+        plain = t("agent.DONE_PATH_DELETED", path=_q(path))
     return _result(plain, True, "delete", path or None, type=kind or None, size=data.get("size"))
 
 
@@ -218,13 +217,14 @@ def _move(data: dict, args: dict) -> ConfirmedResult:
     src = _first(data, _SRC_KEYS, args)
     dst = _first(data, _DST_KEYS, args)
     if not src or not dst:
-        return _result(DONE if not dst else f"Selesai, {_q(dst)} sudah dipindahkan.", True, "move", dst)
+        plain = t("agent.DONE_PATH_MOVED", path=_q(dst)) if dst else t("agent.CONFIRM_DONE")
+        return _result(plain, True, "move", dst)
     kind = str(data.get("type", "")).lower()
     same_dir = posixpath.dirname(src) == posixpath.dirname(dst)
     if same_dir and posixpath.basename(src) != posixpath.basename(dst):
-        plain = f"Selesai, {_q(src)} sudah diganti namanya menjadi {_q(posixpath.basename(dst))}."
+        plain = t("agent.DONE_RENAMED", src=_q(src), name=_q(posixpath.basename(dst)))
     else:
-        plain = f"Selesai, {_q(src)} sudah dipindahkan ke {_q(dst)}."
+        plain = t("agent.DONE_MOVED", src=_q(src), dst=_q(dst))
     return _result(plain, True, "move", dst, source=src, type=kind or None)
 
 
@@ -232,15 +232,15 @@ def _write(data: dict, args: dict, status: str, tool: str) -> ConfirmedResult:
     path = _first(data, ("path",), args) or ""
     if str(data.get("type", "")).lower() in _FOLDER_TYPES or "folder" in tool:
         if status == "exists":
-            plain = f"Folder {_q(path)} sudah ada, tidak ada yang diubah."
+            plain = t("agent.FOLDER_EXISTS", path=_q(path))
         else:
-            plain = f"Selesai, folder {_q(path)} sudah dibuat."
+            plain = t("agent.DONE_FOLDER_CREATED", path=_q(path))
         return _result(plain, True, "create_folder", path or None)
     if status == "appended":
-        return _result(f"Selesai, teks sudah ditambahkan ke {_q(path)}.", True, "append", path or None)
-    verb = "diperbarui" if status == "overwritten" else "dibuat"
+        return _result(t("agent.DONE_APPENDED", path=_q(path)), True, "append", path or None)
+    key = "agent.DONE_FILE_UPDATED" if status == "overwritten" else "agent.DONE_FILE_CREATED"
     kind = "append" if "append" in tool else "write"
-    return _result(f"Selesai, file {_q(path)} sudah {verb} di Drive.", True, kind, path or None, status=status)
+    return _result(t(key, path=_q(path)), True, kind, path or None, status=status)
 
 
 def _generic(data: dict) -> ConfirmedResult:
@@ -257,8 +257,8 @@ def _generic(data: dict) -> ConfirmedResult:
             if label and value:
                 rows.append(f"\u2022 {label}: {value}")
     if not rows:
-        return _result(DONE, True, "generic")
-    return _result(DONE + "\n" + "\n".join(rows), True, "generic")
+        return _result(t("agent.CONFIRM_DONE"), True, "generic")
+    return _result(t("agent.CONFIRM_DONE") + "\n" + "\n".join(rows), True, "generic")
 
 
 def _from_dict(tool_name: str, args: dict, data: dict) -> ConfirmedResult:
@@ -274,11 +274,11 @@ def _from_dict(tool_name: str, args: dict, data: dict) -> ConfirmedResult:
 
 
 def format_confirmed_result(tool_name: str, args: dict | None, raw_text: str | None) -> ConfirmedResult:
-    """Friendly Indonesian result for a confirmed tool run. Never returns raw JSON."""
+    """Friendly, localized result for a confirmed tool run. Never returns raw JSON."""
     args = args if isinstance(args, dict) else {}
     raw = _CTRL.sub("", raw_text or "").strip()
     if not raw:
-        return _result(DONE, True, "text")
+        return _result(t("agent.CONFIRM_DONE"), True, "text")
     data = _parse(raw)
     looks_json = raw[:1] in "{[" or data is not None
     if data is None and looks_json:
@@ -289,6 +289,6 @@ def format_confirmed_result(tool_name: str, args: dict | None, raw_text: str | N
     if isinstance(data, dict):
         return _from_dict(tool_name, args, data)
     if looks_json:
-        return _result(DONE, True, "generic")
+        return _result(t("agent.CONFIRM_DONE"), True, "generic")
     ok = not raw.startswith(_FAIL_PREFIXES)
     return _result(_clean(raw, MAX_TEXT), ok, "text")

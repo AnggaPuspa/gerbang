@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from starlette.requests import Request
 
 from gateway.db import Database
+from gateway.i18n import t
 from gateway.oauth.cimd import CimdError, auth_profile, fetch_cimd, parse_document
 from gateway.oauth.redirects import validate_redirect_list
 
@@ -38,15 +39,15 @@ class Client:
     def origin(self) -> str:
         if self.kind == "cimd":
             return urlsplit(self.client_id).netloc
-        return "klien terdaftar (DCR), nama tidak terverifikasi"
+        return t("client.origin_dcr")
 
     @property
     def details(self) -> list[tuple[str, str]]:
         """Facts the owner can compare against what they expect. The name is self-asserted."""
         if self.kind == "cimd":
-            return [("ID klien", self.client_id)]
+            return [(t("client.id"), self.client_id)]
         when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(self.created_at or 0))
-        return [("ID klien", self.client_id[:8] + "..."), ("Terdaftar", when)]
+        return [(t("client.id"), self.client_id[:8] + "..."), (t("client.registered"), when)]
 
 
 def hash_secret(secret: str) -> str:

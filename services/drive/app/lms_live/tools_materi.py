@@ -6,6 +6,7 @@ from typing import Any
 from mcp.server import MCPServer
 
 from app.extract import ExtractionError, read_slice
+from app.i18n import t
 from app.lms_live import materials as mat
 from app.lms_live.choose import select
 from app.lms_live.client import LmsLiveError
@@ -14,10 +15,8 @@ from app.lms_live.download import download_file
 from app.lms_live.fence import fence
 from app.lms_live.match import match_assignments
 from app.lms_live.tools_common import (
-    MSG_EXTRACT_TIMEOUT,
     ExtractTimeout,
     LIVE_READ,
-    UNTRUSTED,
     LiveContext,
     arg,
     live_errors,
@@ -31,9 +30,6 @@ from app.paths import Drive, DrivePathError
 
 MAX_DAYS = 60
 MAX_NEW = 30
-NO_MATCH = "Tidak ada materi yang cocok."
-UNREADABLE = "Materi ini tidak bisa dibaca sebagai teks (hanya PDF, DOCX, TXT, MD yang berisi teks)."
-TOO_BIG = "Materi ini melebihi batas ukuran unduhan ({limit} MB)."
 
 
 async def _read_local(ctx: LiveContext, drive: Drive, item: mat.LocalMaterial) -> dict[str, Any]:
@@ -48,12 +44,12 @@ async def _read_local(ctx: LiveContext, drive: Drive, item: mat.LocalMaterial) -
     try:
         text = await run_blocking(ctx, load)
     except (DrivePathError, ExtractionError, OSError):
-        return {**base, "status": "unreadable", "message": UNREADABLE}
+        return {**base, "status": "unreadable", "message": t("lms.material_unreadable")}
     except ExtractTimeout:
-        return {**base, "status": "unreadable", "message": MSG_EXTRACT_TIMEOUT}
+        return {**base, "status": "unreadable", "message": t("lms.extract_timeout")}
     if not text.strip():
-        return {**base, "status": "unreadable", "message": UNREADABLE}
-    return {**base, "catatan": UNTRUSTED, "isi": fence("materi", text, ctx.text_chars)}
+        return {**base, "status": "unreadable", "message": t("lms.material_unreadable")}
+    return {**base, "catatan": t("lms.untrusted"), "isi": fence("materi", text, ctx.text_chars)}
 
 
 async def _read_live(ctx: LiveContext, item: mat.LiveMaterial) -> dict[str, Any]:
@@ -65,32 +61,32 @@ async def _read_live(ctx: LiveContext, item: mat.LiveMaterial) -> dict[str, Any]
     if page:
         base["halaman"] = page
     if kind_of(item.file_name) is None:
-        return {**base, "status": "unreadable", "message": UNREADABLE}
+        return {**base, "status": "unreadable", "message": t("lms.material_unreadable")}
     limit = f"{ctx.max_bytes / (1024 * 1024):g}"
     if item.size > ctx.max_bytes:
-        return {**base, "status": "unreadable", "message": TOO_BIG.format(limit=limit)}
+        return {**base, "status": "unreadable", "message": t("lms.material_too_big", limit=limit)}
     try:
         data = await download_file(ctx.client, item.url, ctx.max_bytes)
     except LmsLiveError as exc:
         if exc.user_message.startswith("Token LMS"):
             raise
-        message = TOO_BIG.format(limit=limit) if exc.code == "toolarge" else exc.user_message
+        message = t("lms.material_too_big", limit=limit) if exc.code == "toolarge" else exc.user_message
         return {**base, "status": "unreadable", "message": message}
     try:
         text = (await extract_text(ctx, data, item.file_name, ctx.text_chars + 1)).strip()
     except ExtractionError:
         text = ""
     except ExtractTimeout:
-        return {**base, "status": "unreadable", "message": MSG_EXTRACT_TIMEOUT}
+        return {**base, "status": "unreadable", "message": t("lms.extract_timeout")}
     finally:
         del data
     if not text:
-        return {**base, "status": "unreadable", "message": UNREADABLE}
-    return {**base, "catatan": UNTRUSTED, "isi": fence("materi", text, ctx.text_chars)}
+        return {**base, "status": "unreadable", "message": t("lms.material_unreadable")}
+    return {**base, "catatan": t("lms.untrusted"), "isi": fence("materi", text, ctx.text_chars)}
 
 
 def _ask(items: list[Any], labels: list[str], choice: Any, source: str) -> tuple[Any, dict | None]:
-    return select(items, labels, choice or None, f"Ada {len(items)} materi yang cocok ({source}).", "materi")
+    return select(items, labels, choice or None, t("lms.materials_found", count=len(items), source=source), t("lms.noun_material"))
 
 
 def _new_entry(ctx: LiveContext, m: mat.LiveMaterial) -> dict[str, Any]:
@@ -121,11 +117,11 @@ def register(mcp: MCPServer, ctx: LiveContext, drive: Drive) -> None:
         """
         text = arg(query)
         if not text:
-            return {"status": "invalid", "message": "query tidak boleh kosong."}
+            return {"status": "invalid", "message": t("lms.query_empty")}
         try:
             local_items = await run_blocking(ctx, mat.local_materials, drive)
         except ExtractTimeout:
-            return {"status": "unreadable", "message": MSG_EXTRACT_TIMEOUT}
+            return {"status": "unreadable", "message": t("lms.extract_timeout")}
         local = match_assignments(text, local_items)
         if local:
             picked, ask = _ask(local, [f"{m.name} ({m.course_name})" for m in local], choice, "Drive")
@@ -135,7 +131,7 @@ def register(mcp: MCPServer, ctx: LiveContext, drive: Drive) -> None:
             return {"status": "empty", "message": problem}
         live = match_assignments(text, await mat.live_materials(ctx, courses))
         if not live:
-            return {"status": "not_found", "message": NO_MATCH}
+            return {"status": "not_found", "message": t("lms.no_material_match")}
         picked, ask = _ask(live, [m.label for m in live], choice, "LMS")
         return ask or await _read_live(ctx, picked)
 
@@ -152,7 +148,7 @@ def register(mcp: MCPServer, ctx: LiveContext, drive: Drive) -> None:
             course: Opsional. Nama matkul untuk memfilter.
         """
         if isinstance(days, bool) or not isinstance(days, int) or not 1 <= days <= MAX_DAYS:
-            return {"status": "invalid", "message": f"days harus antara 1 dan {MAX_DAYS}."}
+            return {"status": "invalid", "message": t("lms.days_range", max=MAX_DAYS)}
         courses, problem = await pick_courses(ctx, arg(course, 100))
         if problem:
             return {"status": "empty", "message": problem}
@@ -164,5 +160,5 @@ def register(mcp: MCPServer, ctx: LiveContext, drive: Drive) -> None:
             "truncated": len(rows) > MAX_NEW, "materials": [_new_entry(ctx, m) for m in rows[:MAX_NEW]],
         }
         if not rows:
-            out["info"] = f"Tidak ada materi baru dalam {days} hari terakhir."
+            out["info"] = t("lms.no_new_materials", days=days)
         return out

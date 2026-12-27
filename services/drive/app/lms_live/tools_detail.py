@@ -5,6 +5,7 @@ from typing import Any
 
 from mcp.server import MCPServer
 
+from app.i18n import t
 from app.lms_live import assign as asg
 from app.lms_live.attachments import read_attachments
 from app.lms_live.choose import select
@@ -12,17 +13,12 @@ from app.lms_live.fence import fence
 from app.lms_live.match import match_assignments
 from app.lms_live.tools_common import (
     LIVE_READ,
-    UNTRUSTED,
     LiveContext,
     arg,
     live_errors,
     pick_courses,
     stamp,
 )
-
-NO_MATCH = "Tidak ada tugas yang cocok."
-NO_UPCOMING = "Tidak ada tugas mendatang. Sebutkan nama tugasnya (query)."
-EMPTY_PAGE = "Halaman tugas ini tidak memuat deskripsi maupun lampiran."
 
 
 def _label(a: asg.Assignment) -> str:
@@ -43,7 +39,7 @@ async def _detail(ctx: LiveContext, item: asg.Assignment, lampiran: str) -> dict
         "tugas": item.name,
         "matkul": item.course_name,
         "deadline": stamp(item.due),
-        "catatan": UNTRUSTED,
+        "catatan": t("lms.untrusted"),
     }
     page = asg.assignment_page(ctx.base_url, item)
     if page:
@@ -52,9 +48,9 @@ async def _detail(ctx: LiveContext, item: asg.Assignment, lampiran: str) -> dict
     body = asg.instruction_text(raw, ctx.text_chars)
     atts = asg.attachments_of(raw, ctx.base_url)
     if not body and not atts:
-        out["info"] = EMPTY_PAGE
+        out["info"] = t("lms.empty_page")
         return out
-    out["instruksi"] = fence("tugas", body, ctx.text_chars) if body else "(tidak ada deskripsi)"
+    out["instruksi"] = fence("tugas", body, ctx.text_chars) if body else t("lms.no_description")
     if atts:
         out["jumlah_lampiran"] = len(atts)
         out["lampiran"] = await read_attachments(ctx, atts, lampiran)
@@ -86,9 +82,9 @@ def register(mcp: MCPServer, ctx: LiveContext) -> None:
         items = await asg.list_assignments(ctx, courses)
         found = _candidates(items, text, int(ctx.clock()))
         if not found:
-            return {"status": "not_found", "message": NO_MATCH if text else NO_UPCOMING}
-        head = f"Ada {len(found)} tugas yang cocok." if text else "Tugas terdekat."
-        picked, ask = select(found, [_label(a) for a in found], choice or None, head, "tugas")
+            return {"status": "not_found", "message": t("lms.no_assignment_match") if text else t("lms.no_upcoming")}
+        head = t("lms.assignments_found", count=len(found)) if text else t("lms.nearest_assignment")
+        picked, ask = select(found, [_label(a) for a in found], choice or None, head, t("lms.noun_assignment"))
         if ask is not None:
             return ask
         return await _detail(ctx, picked, arg(lampiran, 120))

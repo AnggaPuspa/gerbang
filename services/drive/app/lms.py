@@ -17,6 +17,7 @@ from datetime import datetime
 from typing import Any
 
 from app.config import COURSES_BANK
+from app.i18n import t
 from app.paths import Drive, DrivePathError, iso_time
 from app.tz import LOCAL_TZ
 
@@ -25,27 +26,14 @@ SUPPORTED_SCHEMA_VERSION = 1
 STALE_AFTER_SECONDS = 3 * 3600  # bot syncs every 60 minutes by default
 MAX_SNAPSHOT_BYTES = 4 * 1024 * 1024
 DAY_NAMES = ("senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu")
-
-MSG_MISSING = (
-    "Data LMS belum tersedia: snapshot.json belum ada. Pastikan bot sudah menyalakan "
-    "integrasi LMS dan sudah sync minimal sekali."
-)
-MSG_CORRUPT = "Data LMS tidak bisa dibaca: snapshot.json rusak atau bukan JSON yang valid."
-MSG_UNREADABLE = "Data LMS tidak bisa dibaca: snapshot.json tidak bisa diakses."
-
+EN_DAY_NAMES = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 def _msg_version(version: Any) -> str:
-    return (
-        f"Versi snapshot LMS tidak didukung (schema_version={version!r}, "
-        f"server ini mendukung {SUPPORTED_SCHEMA_VERSION}). Perbarui gerbang-drive."
-    )
+    return t("lms.snapshot_version", version=repr(version), supported=SUPPORTED_SCHEMA_VERSION)
 
 
 def _msg_stale(age_seconds: float) -> str:
-    return (
-        f"Peringatan: snapshot LMS sudah {int(age_seconds // 3600)} jam tidak diperbarui, "
-        "data mungkin sudah usang. Cek status sync bot dengan /lms."
-    )
+    return t("lms.snapshot_stale", hours=int(age_seconds // 3600))
 
 
 @dataclass(slots=True)
@@ -83,21 +71,21 @@ def load_snapshot(drive: Drive, now: float, stale_after: float = STALE_AFTER_SEC
     try:
         _, real = drive.resolve(SNAPSHOT_PATH)
         if not real.is_file():
-            return SnapshotResult("missing", message=MSG_MISSING)
+            return SnapshotResult("missing", message=t("lms.snapshot_missing"))
         st = real.stat()
         if st.st_size > MAX_SNAPSHOT_BYTES:
-            return SnapshotResult("corrupt", message=MSG_CORRUPT)
+            return SnapshotResult("corrupt", message=t("lms.snapshot_corrupt"))
         raw = real.read_bytes()
     except (DrivePathError, FileNotFoundError):
-        return SnapshotResult("missing", message=MSG_MISSING)
+        return SnapshotResult("missing", message=t("lms.snapshot_missing"))
     except OSError:
-        return SnapshotResult("unreadable", message=MSG_UNREADABLE)
+        return SnapshotResult("unreadable", message=t("lms.snapshot_unreadable"))
     try:
         data = json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
-        return SnapshotResult("corrupt", message=MSG_CORRUPT, mtime=st.st_mtime)
+        return SnapshotResult("corrupt", message=t("lms.snapshot_corrupt"), mtime=st.st_mtime)
     if not isinstance(data, dict):
-        return SnapshotResult("corrupt", message=MSG_CORRUPT, mtime=st.st_mtime)
+        return SnapshotResult("corrupt", message=t("lms.snapshot_corrupt"), mtime=st.st_mtime)
     version = data.get("schema_version")
     if isinstance(version, bool) or version != SUPPORTED_SCHEMA_VERSION:
         return SnapshotResult("unsupported", message=_msg_version(version), mtime=st.st_mtime)
@@ -120,19 +108,19 @@ def parse_day(hari: str, now: float) -> tuple[list[int], str]:
     """Days (0=Monday) selected by ``hari`` and a label. Raises ValueError on bad input."""
     key = fold(hari).strip().replace("'", "")
     today = datetime.fromtimestamp(now, LOCAL_TZ).weekday()
-    if key in ("", "minggu", "minggu ini", "pekan", "pekan ini", "seminggu", "week"):
-        return list(range(7)), "minggu ini"
+    if key in ("", "minggu", "minggu ini", "pekan", "pekan ini", "seminggu", "week", "this week"):
+        return list(range(7)), t("lms.label_week")
     if key in ("hari ini", "today", "sekarang"):
-        return [today], "hari ini"
+        return [today], t("lms.label_today")
     if key in ("besok", "tomorrow"):
-        return [(today + 1) % 7], "besok"
-    if key in ("hari minggu", "ahad"):
-        return [6], "minggu (hari)"
+        return [(today + 1) % 7], t("lms.label_tomorrow")
+    if key in ("hari minggu", "ahad", "sunday"):
+        return [6], t("lms.label_sunday")
     if key in DAY_NAMES:
         return [DAY_NAMES.index(key)], key
-    raise ValueError(
-        "hari tidak dikenali. Gunakan: hari ini, besok, minggu ini, atau nama hari (senin..minggu)."
-    )
+    if key in EN_DAY_NAMES:
+        return [EN_DAY_NAMES.index(key)], key
+    raise ValueError(t("lms.day_invalid"))
 
 
 def schedule_for(data: dict[str, Any], days: list[int]) -> list[dict[str, Any]]:

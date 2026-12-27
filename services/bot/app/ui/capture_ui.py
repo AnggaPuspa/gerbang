@@ -11,6 +11,7 @@ from typing import Any
 from telegram import InlineKeyboardMarkup, ReactionTypeEmoji
 
 from app.capture.cleaning import one_line
+from app.i18n import t
 from app.ui import copy, kit
 
 logger = logging.getLogger(__name__)
@@ -28,13 +29,12 @@ DELETE_YES_PREFIX = "dy:"
 DELETE_NO_PREFIX = "dn:"
 LAST_DATA = "ls:"
 
-_HEADLINES = {
-    "voice": "🎙 Voice tersimpan",
-    "audio": "🎙 Voice tersimpan",
-    "link": "🔗 Link tersimpan",
-    "photo": "🖼 Foto tersimpan",
+_HEADLINE_KEYS = {
+    "voice": "uploads.HEADLINE_VOICE",
+    "audio": "uploads.HEADLINE_VOICE",
+    "link": "uploads.HEADLINE_LINK",
+    "photo": "uploads.HEADLINE_PHOTO",
 }
-_DEFAULT_HEADLINE = "✅ Tersimpan"
 _PREVIEW_KINDS = frozenset({"voice", "audio", "link", "photo"})
 
 
@@ -66,12 +66,12 @@ def _preview_fragment(preview: str | None) -> str:
 
 
 def confirmation_text(kind: str | None, path: str | None, preview: str | None = None) -> str:
-    """HTML confirmation. First line: icon, "tersimpan" and the file name in <code>.
+    """HTML confirmation. First line: icon, "saved" and the file name in <code>.
 
     Voice, link and photo add one collapsed expandable quote with a short preview
     when there is one. Text and forward never do.
     """
-    head = _HEADLINES.get(kind or "", _DEFAULT_HEADLINE)
+    head = t(_HEADLINE_KEYS.get(kind or "", "uploads.HEADLINE_DEFAULT"))
     name = file_name(path)
     first = f"{head} · <code>{_esc(name)}</code>" if name else head
     if kind in _PREVIEW_KINDS:

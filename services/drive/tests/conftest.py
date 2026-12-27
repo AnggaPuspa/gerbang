@@ -11,6 +11,8 @@ import pytest
 # generic defaults in a clean subprocess.
 os.environ["GERBANG_TIMEZONE"] = "Asia/Makassar"
 os.environ["GERBANG_BANK_PROFILE"] = "personal"
+# Most assertions use the Indonesian catalog; tests/test_i18n.py covers English.
+os.environ["GERBANG_LANG"] = "id"
 
 from app.config import Settings
 from app.ingest import IngestService

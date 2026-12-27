@@ -1,6 +1,8 @@
 """Foundation of live LMS access: config, client, download, log filter, fence, urls, match."""
 from __future__ import annotations
 
+from app.i18n import t
+
 import asyncio
 import logging
 import re
@@ -15,8 +17,6 @@ from app.config import ConfigError, Settings
 from app.lms_live import client as live_client
 from app.lms_live.client import (
     ALLOWED_FUNCTIONS,
-    MSG_TOKEN,
-    MSG_UNAVAILABLE,
     LiveClient,
     LmsFunctionNotAllowed,
     LmsLiveError,
@@ -187,7 +187,7 @@ async def test_token_errors_map_to_message(code: str) -> None:
     client = make_client(lambda r: httpx.Response(200, json={"exception": "x", "errorcode": code, "message": WSTOKEN}))
     with pytest.raises(LmsLiveError) as err:
         await client.call("core_webservice_get_site_info")
-    assert err.value.user_message == MSG_TOKEN and WSTOKEN not in str(err.value)
+    assert err.value.user_message == t("lms.token_invalid") and WSTOKEN not in str(err.value)
     await client.aclose()
 
 
@@ -201,7 +201,7 @@ async def test_other_failures_map_to_unavailable(response: httpx.Response) -> No
     client = make_client(lambda r: response)
     with pytest.raises(LmsLiveError) as err:
         await client.call("core_webservice_get_site_info")
-    assert err.value.user_message == MSG_UNAVAILABLE
+    assert err.value.user_message == t("lms.unavailable")
     await client.aclose()
 
 
@@ -212,7 +212,7 @@ async def test_timeout_and_connect_errors_map_to_unavailable() -> None:
     client = make_client(boom)
     with pytest.raises(LmsLiveError) as err:
         await client.call("core_webservice_get_site_info")
-    assert err.value.user_message == MSG_UNAVAILABLE
+    assert err.value.user_message == t("lms.unavailable")
     await client.aclose()
 
 

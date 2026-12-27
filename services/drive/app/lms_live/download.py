@@ -9,32 +9,31 @@ from __future__ import annotations
 
 import httpx
 
-from app.lms_live.client import MSG_UNAVAILABLE, LiveClient, LmsLiveError, same_origin
-
-MSG_REFUSED = "File LMS ditolak (alamat tidak diizinkan atau ukuran terlalu besar)."
+from app.i18n import t
+from app.lms_live.client import LiveClient, LmsLiveError, same_origin
 
 
 async def download_file(client: LiveClient, url: str, max_bytes: int) -> bytes:
     """Return the file bytes, or raise LmsLiveError."""
     if not same_origin(url, client.base_url):
-        raise LmsLiveError(MSG_REFUSED, "foreignhost")
+        raise LmsLiveError(t("lms.file_refused"), "foreignhost")
     chunks: list[bytes] = []
     total = 0
     async with client.limiter:
         try:
             async with client.http.stream("POST", url, data={"token": client.token}) as response:
                 if 300 <= response.status_code < 400:
-                    raise LmsLiveError(MSG_REFUSED, "redirect")
+                    raise LmsLiveError(t("lms.file_refused"), "redirect")
                 if response.status_code != 200:
-                    raise LmsLiveError(MSG_UNAVAILABLE, f"http{response.status_code}")
+                    raise LmsLiveError(t("lms.unavailable"), f"http{response.status_code}")
                 declared = response.headers.get("content-length", "")
                 if declared.isdigit() and int(declared) > max_bytes:
-                    raise LmsLiveError(MSG_REFUSED, "toolarge")
+                    raise LmsLiveError(t("lms.file_refused"), "toolarge")
                 async for chunk in response.aiter_bytes():
                     total += len(chunk)
                     if total > max_bytes:
-                        raise LmsLiveError(MSG_REFUSED, "toolarge")
+                        raise LmsLiveError(t("lms.file_refused"), "toolarge")
                     chunks.append(chunk)
         except httpx.HTTPError as exc:
-            raise LmsLiveError(MSG_UNAVAILABLE, type(exc).__name__) from None
+            raise LmsLiveError(t("lms.unavailable"), type(exc).__name__) from None
     return b"".join(chunks)

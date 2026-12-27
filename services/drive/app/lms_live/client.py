@@ -16,6 +16,8 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from app.i18n import t
+
 USER_AGENT = "drive-mcp-server/lms-live-readonly"
 REST_PATH = "/webservice/rest/server.php"
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -39,12 +41,10 @@ ALLOWED_FUNCTIONS: frozenset[str] = frozenset(
 TOKEN_ERROR_CODES: frozenset[str] = frozenset(
     {"invalidtoken", "invalidtokensession", "usernotfullysetup", "suspended"}
 )
-MSG_TOKEN = "Token LMS tidak valid atau kedaluwarsa. Minta pemilik memperbarui token."
-MSG_UNAVAILABLE = "Layanan LMS sedang tidak dapat dihubungi. Coba lagi nanti."
 
 
 class LmsLiveError(Exception):
-    """Failure with a safe Indonesian message in ``user_message``."""
+    """Failure with a safe, localized message in ``user_message``."""
 
     def __init__(self, user_message: str, code: str = "") -> None:
         self.user_message = user_message
@@ -56,7 +56,7 @@ class LmsFunctionNotAllowed(LmsLiveError):
     """A function outside the read-only allowlist was requested."""
 
     def __init__(self) -> None:
-        super().__init__("Fungsi LMS ini tidak diizinkan.", "notallowed")
+        super().__init__(t("lms.function_not_allowed"), "notallowed")
 
 
 def same_origin(url: str, base_url: str) -> bool:
@@ -95,8 +95,8 @@ def check_payload(payload: Any) -> Any:
     if isinstance(payload, dict) and ("exception" in payload or "errorcode" in payload):
         code = str(payload.get("errorcode") or payload.get("exception") or "unknown")
         if code in TOKEN_ERROR_CODES:
-            raise LmsLiveError(MSG_TOKEN, code)
-        raise LmsLiveError(MSG_UNAVAILABLE, code)
+            raise LmsLiveError(t("lms.token_invalid"), code)
+        raise LmsLiveError(t("lms.unavailable"), code)
     return payload
 
 
@@ -143,7 +143,7 @@ class LiveClient:
         try:
             return check_payload(json.loads(raw))
         except ValueError:
-            raise LmsLiveError(MSG_UNAVAILABLE, "badjson") from None
+            raise LmsLiveError(t("lms.unavailable"), "badjson") from None
 
     async def _post(self, body: dict[str, str]) -> bytes:
         chunks: list[bytes] = []
@@ -151,12 +151,12 @@ class LiveClient:
         try:
             async with self.http.stream("POST", REST_PATH, data=body) as response:
                 if response.status_code != 200:
-                    raise LmsLiveError(MSG_UNAVAILABLE, f"http{response.status_code}")
+                    raise LmsLiveError(t("lms.unavailable"), f"http{response.status_code}")
                 async for chunk in response.aiter_bytes():
                     total += len(chunk)
                     if total > self._max_bytes:
-                        raise LmsLiveError(MSG_UNAVAILABLE, "toolarge")
+                        raise LmsLiveError(t("lms.unavailable"), "toolarge")
                     chunks.append(chunk)
         except httpx.HTTPError as exc:
-            raise LmsLiveError(MSG_UNAVAILABLE, type(exc).__name__) from None
+            raise LmsLiveError(t("lms.unavailable"), type(exc).__name__) from None
         return b"".join(chunks)

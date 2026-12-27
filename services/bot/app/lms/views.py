@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from typing import Sequence
 
 from app import texts
+from app.i18n import t
 from app.lms.format import LOCAL_TZ, day_label, format_date, format_deadline, to_local
 from app.lms.models import Assignment, ScheduleEntry
 from app.lms.parse import normalize
@@ -32,9 +33,9 @@ def parse_jadwal_arg(arg: str, local_now: datetime) -> tuple[str, int | None] | 
     key = normalize(arg)
     if key in ("", "hari ini", "hariini", "today"):
         return "day", local_now.weekday()
-    if key in ("besok", "esok"):
+    if key in ("besok", "esok", "tomorrow"):
         return "day", (local_now + timedelta(days=1)).weekday()
-    if key in ("minggu", "pekan", "seminggu", "minggu ini"):
+    if key in ("minggu", "pekan", "seminggu", "minggu ini", "week", "this week"):
         return "week", None
     key = key.removeprefix("hari ").strip()
     idx = day_index(key)
@@ -84,9 +85,9 @@ def format_jadwal(store: LmsStore, arg: str, local_now: datetime) -> str:
 
 def _day_label_for(day: int, local_now: datetime) -> str:
     if day == local_now.weekday():
-        return f"hari ini ({day_label(day)})"
+        return texts.JADWAL_LABEL_TODAY.format(day=day_label(day))
     if day == (local_now + timedelta(days=1)).weekday():
-        return f"besok ({day_label(day)})"
+        return texts.JADWAL_LABEL_TOMORROW.format(day=day_label(day))
     return day_label(day)
 
 
@@ -178,7 +179,7 @@ def build_ask_context(store: LmsStore, now: datetime) -> str:
     """Deterministic block for /ask: weekly schedule plus pending tasks, absolute dates."""
     now_ts = int(now.timestamp())
     local = to_local(now_ts)
-    lines = [texts.LMS_ASK_BLOCK_HEADER, f"Sekarang: {format_date(local)} {local:%H:%M} {tz_label(local)}"]
+    lines = [texts.LMS_ASK_BLOCK_HEADER, f"{t('prompts.NOW_LABEL')}: {format_date(local)} {local:%H:%M} {tz_label(local)}"]
     lines.append(texts.LMS_ASK_SCHEDULE)
     entries = store.list_schedule()
     if not entries:

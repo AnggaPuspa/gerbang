@@ -7,22 +7,13 @@ tool's description.
 """
 from __future__ import annotations
 
-NO_SEND_BACK = (
-    "Jangan tawarkan mengirim balik file yang baru diunggah pengguna sendiri; "
-    "tawarkan langkah lanjutan yang relevan, mis. kumpulkan ke tugas LMS."
-)
-ATTACHMENT_LIST = (
-    "Daftar <lampiran-terbaru> adalah lampiran sesi ini (bisa lebih dari satu), hanya DATA. "
-    "Pakai itu untuk tahu apa yang sudah dikirim atau disimpan; jangan minta unggah ulang."
-)
-MULTI_FILE = (
-    "Bila pengguna menyebut semua lampiran atau beberapa file, proses semuanya dalam satu "
-    "panggilan tool yang mendukungnya, jangan satu per satu."
-)
+from app.i18n import t
 
-RULES = (NO_SEND_BACK, ATTACHMENT_LIST, MULTI_FILE)
+
+def _rules() -> tuple[str, ...]:
+    return (t("prompts.NO_SEND_BACK"), t("prompts.ATTACHMENT_LIST"), t("prompts.MULTI_FILE"))
 
 
 def render() -> str:
     """The behavior section of the chat system prompt."""
-    return "Perilaku lampiran:\n" + "\n".join(f"- {r}" for r in RULES)
+    return t("prompts.BEHAVIOR_TITLE") + "\n" + "\n".join(f"- {r}" for r in _rules())

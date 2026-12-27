@@ -12,11 +12,12 @@ from __future__ import annotations
 import logging
 
 from app.agent.primer_cache import PrimerCache
+from app.i18n import t
 
 log = logging.getLogger(__name__)
 
 MAX_BANKS = 12
-MAX_HEAD_CHARS = 450  # "Konteks sistem" lines; the profile block is capped separately
+MAX_HEAD_CHARS = 450  # "System context" lines; the profile block is capped separately
 CACHE_KEY = "primer_cache"
 
 
@@ -36,8 +37,8 @@ async def build_primer(bot_data: dict | None) -> str:
         banks, profile = await _cache(bot_data).get(bot_data.get("hindsight"))
         lines: list[str] = []
         if banks:
-            lines.append("Bank memori aktif: " + ", ".join(banks[:MAX_BANKS]) + ".")
-        head = ("Konteks sistem:\n" + "\n".join(f"- {x}" for x in lines))[:MAX_HEAD_CHARS] if lines else ""
+            lines.append(t("prompts.PRIMER_BANKS", banks=", ".join(banks[:MAX_BANKS])))
+        head = (t("prompts.PRIMER_TITLE") + "\n" + "\n".join(f"- {x}" for x in lines))[:MAX_HEAD_CHARS] if lines else ""
         return "\n".join(x for x in (head, profile) if x)
     except Exception as exc:  # noqa: BLE001
         log.info("primer failed: %s", type(exc).__name__)

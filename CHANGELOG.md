@@ -52,8 +52,8 @@ variables named below to get the old behavior back.
   `AI_ENABLED=true` turns a missing provider into a startup error naming the variables to set;
   `AI_ENABLED=false` switches the agent off even when keys are set.
 - **The bot runs without Drive.** `BRIDGE_DB_PATH` and `DRIVE_MCP_HEALTH_URL` now default to
-  empty, which skips the Drive health and ingest checks, shows "Drive: tidak dipakai" in
-  `/status`, and omits the Drive tools. Set them to use gerbang-drive. The preview tool is only
+  empty, which skips the Drive health and ingest checks, shows "Drive: not used (optional)" in
+  `/status` (`GERBANG_LANG=id`: "Drive: tidak dipakai"), and omits the Drive tools. Set them to use gerbang-drive. The preview tool is only
   registered when a Drive mount or the Drive MCP is configured.
 - **Course label cleanup is generic by default.** Indonesian campus labels (`Kelas A`, `PAGI`,
   `SORE`, `reguler`, ...) are stripped only with `GERBANG_COURSE_LABEL_PRESET=id`. Semester
@@ -61,6 +61,27 @@ variables named below to get the old behavior back.
 - Compose files: the gateway defaults follow the code (`STATIC_KEY_TOOL_POLICY=allowlist`,
   read-only `TOOL_ALLOWLIST`), the drive service gets `LMS_ENABLED`, and the bot, drive and
   gateway pass `GERBANG_TIMEZONE` and `GERBANG_BANK_*`.
+
+### Added
+
+- **English by default, Indonesian on request: `GERBANG_LANG=en|id`** in the bot, gateway and
+  drive service. Before, every user-facing string was Indonesian. Covered: Telegram replies,
+  buttons, menus and help, LMS notices and views, Drive action results, upload errors, LLM
+  system prompts (they tell the model which language to answer in), the gateway login,
+  consent and error pages, and drive LMS and preview messages. Each service has `t(key, **kw)`
+  with an `en` and an `id` catalog; tests check that both have the same keys and placeholders.
+  Unknown values fall back to `en` with a warning. Set `GERBANG_LANG=id` to keep the old
+  language. `/jadwal` and the drive `lms_jadwal` tool also accept English day names.
+- `scripts/i18n_coverage.py` and [docs/i18n.md](docs/i18n.md): per-module i18n coverage.
+
+### Known gaps
+
+- i18n is partial. About 59% of the bot's user-facing string constants, 100% of the gateway's
+  and 81% of the drive service's are in the catalogs (measured by `scripts/i18n_coverage.py`,
+  an upper bound). Still Indonesian: output of the bot's agent tools, the LMS submission flow,
+  generated LMS documents, and the drive LMS tool descriptions. Command names such as `/catat`
+  and `/jadwal` and the JSON field names of the drive LMS tools stay Indonesian. See
+  [docs/i18n.md](docs/i18n.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ### Removed
 

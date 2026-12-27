@@ -19,6 +19,7 @@ from telegram.ext import ContextTypes
 from app import texts
 from app.ai.openrouter import AIUnavailable, OpenRouterRouter
 from app.config import COURSES_BANK
+from app.i18n import t
 from app.memory.hindsight import BankNotAllowed, Fact, HindsightError, HindsightReader
 from app.store import LOCAL_TZ, ActiveQuiz, Store, to_local_iso
 from app.study.courses import ALL_SCOPE, Scope, get_scope, in_matkul, is_hidden_doc
@@ -106,11 +107,6 @@ async def select_concepts(
 # /refresher and /quiz (Requirements 9.2, 9.4, 9.5, 9.8, 9.9)
 # ----------------------------------------------------------------------
 
-_DAYS = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
-_MONTHS = (
-    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-    "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
-)
 SUMMARY_FALLBACK_CHARS = 160
 
 
@@ -128,7 +124,7 @@ class StudyMaterial:
 
 def format_date_id(moment: datetime) -> str:
     m = moment.astimezone(LOCAL_TZ)
-    return f"{_DAYS[m.weekday()]}, {m.day} {_MONTHS[m.month - 1]} {m.year}"
+    return f"{t('prompts.DAYS')[m.weekday()]}, {m.day} {texts.STATUS_MONTHS[m.month - 1]} {m.year}"
 
 
 def parse_study_json(text: str, *, need_concepts: bool) -> StudyMaterial | None:

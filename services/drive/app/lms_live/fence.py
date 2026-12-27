@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import unicodedata
 
+from app.i18n import t
+
 KINDS = frozenset({"tugas", "lampiran", "materi", "pengumuman", "quiz", "nilai"})
-TRUNCATED_MARKER = "[... dipotong]"
 
 
 def neutralize(text: str) -> str:
@@ -23,5 +24,5 @@ def fence(kind: str, text: str, max_chars: int) -> str:
         raise ValueError("unknown fence kind")
     body = neutralize(text).strip()
     if len(body) > max(0, max_chars):
-        body = body[: max(0, max_chars)].rstrip() + "\n" + TRUNCATED_MARKER
+        body = body[: max(0, max_chars)].rstrip() + "\n" + t("lms.truncated")
     return f"<isi-{kind}>\n{body}\n</isi-{kind}>"

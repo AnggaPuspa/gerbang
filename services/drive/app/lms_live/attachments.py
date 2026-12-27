@@ -5,6 +5,7 @@ import logging
 from typing import Any
 
 from app.extract import ExtractionError
+from app.i18n import t
 from app.lms_live.assign import Attachment
 from app.lms_live.client import LmsLiveError
 from app.lms_live.doc_text import kind_of
@@ -15,14 +16,6 @@ from app.lms_live.tools_common import ExtractTimeout, LiveContext, extract_text,
 
 log = logging.getLogger("bridge.lms_live")
 
-NOTE_NO_LINK = "tidak bisa diunduh (tautan tidak aman atau tidak ada)"
-NOTE_TOO_BIG = "dilewati karena ukurannya melebihi batas ({limit} MB)"
-NOTE_UNSUPPORTED = "tipe file ini tidak bisa dibaca sebagai teks (gambar, scan, atau format lain)"
-NOTE_EMPTY = "tidak ada teks yang bisa dibaca (mungkin hasil scan)"
-NOTE_UNREADABLE = "file tidak bisa dibaca sebagai teks"
-NOTE_TIMEOUT = "isi dokumen tidak dapat dibaca tepat waktu"
-NOTE_FAILED = "gagal diunduh"
-NOTE_SKIPPED = "tidak dibaca (batas {n} lampiran per panggilan)"
 
 
 def select_attachments(atts: list[Attachment], sel: str) -> tuple[list[int], str | None]:
@@ -34,34 +27,34 @@ def select_attachments(atts: list[Attachment], sel: str) -> tuple[list[int], str
     words = normalize(sel)
     hit = [i for i, a in enumerate(atts) if words and words in normalize(a.name)]
     if not hit:
-        return [], f"Lampiran '{show(sel, 60)}' tidak ditemukan. Pilih nomor 1-{len(atts)} atau sebagian nama file."
+        return [], t("lms.attachment_not_found", name=show(sel, 60), count=len(atts))
     return hit[:1], None
 
 
 async def _read_one(ctx: LiveContext, att: Attachment) -> tuple[str, str]:
     """(fenced text or '', note)."""
     if not att.url:
-        return "", NOTE_NO_LINK
+        return "", t("lms.note_no_link")
     if att.size > ctx.max_bytes:
-        return "", NOTE_TOO_BIG.format(limit=_mb(ctx))
+        return "", t("lms.note_too_big", limit=_mb(ctx))
     if kind_of(att.name) is None:
-        return "", NOTE_UNSUPPORTED
+        return "", t("lms.note_unsupported")
     try:
         data = await download_file(ctx.client, att.url, ctx.max_bytes)
     except LmsLiveError as exc:
         if exc.user_message.startswith("Token LMS"):
             raise
-        return "", NOTE_TOO_BIG.format(limit=_mb(ctx)) if exc.code == "toolarge" else NOTE_FAILED
+        return "", t("lms.note_too_big", limit=_mb(ctx)) if exc.code == "toolarge" else t("lms.note_failed")
     try:
         text = (await extract_text(ctx, data, att.name, ctx.text_chars + 1)).strip()
     except ExtractionError:
-        return "", NOTE_UNREADABLE
+        return "", t("lms.note_unreadable")
     except ExtractTimeout:
-        return "", NOTE_TIMEOUT
+        return "", t("lms.note_timeout")
     finally:
         del data
     if not text:
-        return "", NOTE_EMPTY
+        return "", t("lms.note_empty")
     return fence("lampiran", f"nama: {att.name}\n{text}", ctx.text_chars), ""
 
 
@@ -79,7 +72,7 @@ async def read_attachments(ctx: LiveContext, atts: list[Attachment], sel: str) -
         att = atts[index]
         entry: dict[str, Any] = {"nomor": index + 1, "nama": att.name}
         if n >= ctx.max_attach:
-            entry["catatan"] = NOTE_SKIPPED.format(n=ctx.max_attach)
+            entry["catatan"] = t("lms.note_skipped", n=ctx.max_attach)
         else:
             text, note = await _read_one(ctx, att)
             entry["isi" if text else "catatan"] = text or note

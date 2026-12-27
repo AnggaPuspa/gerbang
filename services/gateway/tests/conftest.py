@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+import os
+
+# Most assertions use the Indonesian catalog; tests/test_i18n.py covers English.
+os.environ["GERBANG_LANG"] = "id"
+
 import html as htmllib
 import re
 from collections.abc import AsyncIterator

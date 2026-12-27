@@ -4,13 +4,15 @@ from html import escape
 
 from starlette.responses import HTMLResponse
 
+from gateway.i18n import t
+
 from .layout import page
 
 
 def error_page(message: str, status: int = 400) -> HTMLResponse:
     card = (
-        "<h1>Permintaan tidak valid</h1>"
+        f"<h1>{escape(t('error.title'))}</h1>"
         f'<p class="lead">{escape(message)}</p>'
-        '<p class="muted">Mulai ulang dari aplikasi.</p>'
+        f'<p class="muted">{escape(t("error.hint"))}</p>'
     )
-    return page("Permintaan tidak valid", card, status, body_class="error-page")
+    return page(t("error.title"), card, status, body_class="error-page")
