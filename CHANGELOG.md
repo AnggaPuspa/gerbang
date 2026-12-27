@@ -1,9 +1,13 @@
 # Changelog
 
 All notable changes to Gerbang are listed here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
+[Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-27
+
+First public release. Gerbang was extracted from a private single-user deployment of three
+services (bot, drive, gateway) and generalized for any deployment.
 
 ### Changed (deliberate differences from the original private deployment)
 
@@ -64,6 +68,14 @@ variables named below to get the old behavior back.
 
 ### Added
 
+- Monorepo with `services/bot`, `services/gateway` and `services/drive`, one root
+  `docker-compose.yml` (profiles `drive` and `bot`), one root `.env.example`, deployment guides
+  for Coolify and Traefik, and user documentation in `docs/`.
+- Community files: `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, issue
+  forms and a pull request template.
+- Release tooling: `scripts/scan.sh` (gitleaks, denylist, email, IP and entropy checks), ruff
+  and mypy baselines, and GitHub Actions workflows for CI and for publishing images to GHCR.
+- Spec-driven development history in `.kiro/specs/` (19 bot specs and the release spec).
 - **English by default, Indonesian on request: `GERBANG_LANG=en|id`** in the bot, gateway and
   drive service. Before, every user-facing string was Indonesian. Covered: Telegram replies,
   buttons, menus and help, LMS notices and views, Drive action results, upload errors, LLM
@@ -92,3 +104,5 @@ variables named below to get the old behavior back.
 
 - The routine parser still understands the Indonesian zone words `WIB`, `WITA` and `WIT` typed
   after a time ("jam 8 WITA"), and shows those labels for those three zones.
+
+[0.1.0]: https://github.com/AnggaPuspa/gerbang/releases/tag/v0.1.0

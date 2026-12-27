@@ -1,4 +1,4 @@
-﻿# Design: actionable agent (v2)
+# Design: actionable agent (v2)
 
 - `app/agent/tools.py`: `Tool.risk_fn` (can only raise risk, fails closed) and `Tool.timeout` (slow transfers).
 - `app/agent/mcp_client.py`: `McpTool.destructive` from `annotations.destructiveHint`.

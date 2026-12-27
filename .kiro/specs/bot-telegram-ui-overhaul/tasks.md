@@ -1,4 +1,4 @@
-﻿# Implementation Plan: Telegram UI/UX Overhaul
+# Implementation Plan: Telegram UI/UX Overhaul
 
 ## Overview
 

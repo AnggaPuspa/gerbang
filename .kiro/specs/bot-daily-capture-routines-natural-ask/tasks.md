@@ -1,4 +1,4 @@
-﻿# Implementation Plan: Daily Capture, Routines and Natural Ask
+# Implementation Plan: Daily Capture, Routines and Natural Ask
 
 ## Overview
 

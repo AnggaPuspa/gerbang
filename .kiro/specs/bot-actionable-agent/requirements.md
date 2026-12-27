@@ -1,4 +1,4 @@
-﻿# Requirements: actionable agent (v2, bot scope)
+# Requirements: actionable agent (v2, bot scope)
 
 Drive write/organise tools live in the gerbang-drive repo. This bot only adds:
 
