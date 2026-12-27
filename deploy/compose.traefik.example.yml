@@ -7,7 +7,11 @@
 #   TRAEFIK_NETWORK        name of the Docker network your Traefik container is attached to
 #   TRAEFIK_ENTRYPOINT_HTTP / TRAEFIK_ENTRYPOINT_HTTPS   entry point names of your Traefik
 #   TRAEFIK_CERT_RESOLVER  name of the certificate resolver of your Traefik
-#   DRIVE_DOMAIN           optional, host name for drive preview links (profile "drive")
+#   DRIVE_DOMAIN           optional, host name for drive preview links (profile "drive"). If you use it, also set
+#                          DRIVE_PUBLIC_BASE_URL=https://<DRIVE_DOMAIN> and add the host to MCP_ALLOWED_HOSTS
+#                          (keep "drive" in the list), or the drive service answers 421.
+#                          This routes the whole drive service, including /mcp. /mcp needs the bearer
+#                          DRIVE_MCP_TOKEN, but you may prefer to leave it unrouted and use previews only.
 #
 # Not tested against a running Traefik in the Gerbang CI. Check the label syntax against the Traefik
 # version you run.
