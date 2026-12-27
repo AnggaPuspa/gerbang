@@ -35,7 +35,7 @@ LMS_BASE_URL=https://moodle.example.edu
 LMS_WS_TOKEN=<token>
 ```
 
-`LMS_ENABLED` is the master switch for all three services. Then pick where you want the data:
+`LMS_ENABLED` is the master switch for the bot and the drive service. The gateway only honors it when `DRIVE_UPSTREAM_ENABLED=true` and otherwise ignores it with a warning, so a bot-only setup starts cleanly. Then pick where you want the data:
 
 | You want | Also set |
 |---|---|

@@ -34,7 +34,7 @@ Defaults below come from the code. Where compose differs, it is noted.
 |---|---|---|
 | `TOOL_ALLOWLIST` | `list_banks,recall,reflect` | Tools clients may call. Read-only by default: add `retain` explicitly to allow writes. |
 | `GERBANG_BANK_PROFILE` | `profile` | Profile bank named in the default MCP instructions. |
-| `LMS_ENABLED` | `false` | Master switch for the LMS tools. `true` needs `DRIVE_UPSTREAM_ENABLED=true`. When off, `LMS_TOOL_ALLOWLIST` is ignored. |
+| `LMS_ENABLED` | `false` | Master switch for the LMS tools. Without `DRIVE_UPSTREAM_ENABLED=true` the gateway ignores it and logs a warning. When off, `LMS_TOOL_ALLOWLIST` is ignored. |
 | `LMS_GRADES_ENABLED` | `false` | `lms_nilai` is dropped from `LMS_TOOL_ALLOWLIST` unless this is `true`. |
 | `TOOL_DENYLIST` | `delete,clear,drop,remove,purge,reset,wipe` | Substrings of tool names. Wins over the allowlist. |
 | `WRITE_TOOLS` | `retain,sync_retain` | Write tools. They require an explicit `bank_id`. |

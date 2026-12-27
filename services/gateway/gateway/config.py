@@ -5,6 +5,7 @@ Errors name only the offending variable, never its value.
 from __future__ import annotations
 
 import ipaddress
+import logging
 import os
 import re
 from collections.abc import Mapping
@@ -13,6 +14,7 @@ from urllib.parse import urlsplit
 
 from gateway.hashpw import parse_hash
 
+_LOG = logging.getLogger(__name__)
 _PROFILE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
 
 
@@ -128,9 +130,12 @@ def _drive_settings(e: _Env, allow: tuple[str, ...]) -> dict[str, object]:
         if len(token) < 24:
             raise ConfigError("DRIVE_UPSTREAM_TOKEN")
     # LMS tools are off unless LMS_ENABLED=true, and grades need LMS_GRADES_ENABLED on top.
+    # LMS_ENABLED is shared with the bot and drive. The gateway serves LMS tools only through the drive
+    # upstream, so without it the switch is a no-op here (the bot-only setup must not stop the gateway).
     lms_on = e.boolean("LMS_ENABLED", False)
     if lms_on and not enabled:
-        raise ConfigError("DRIVE_UPSTREAM_ENABLED")  # LMS tools are served by the drive upstream
+        _LOG.warning("LMS_ENABLED is ignored by the gateway because DRIVE_UPSTREAM_ENABLED is not true")
+        lms_on = False
     lms = _tool_names(e, "LMS_TOOL_ALLOWLIST", DEFAULT_LMS_TOOLS) if lms_on else ()
     if not e.boolean("LMS_GRADES_ENABLED", False):
         lms = tuple(n for n in lms if n != "lms_nilai")

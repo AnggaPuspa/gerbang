@@ -107,10 +107,10 @@ def test_grades_need_their_own_switch(tmp_path: Path) -> None:
     assert on.lms_tool_allowlist == ("lms_tugas", "lms_nilai")
 
 
-def test_lms_enabled_without_drive_upstream_refuses_to_start(tmp_path: Path) -> None:
-    with pytest.raises(ConfigError) as err:
-        default_settings(tmp_path, LMS_ENABLED="true")
-    assert err.value.name == "DRIVE_UPSTREAM_ENABLED"
+def test_lms_enabled_without_drive_upstream_is_ignored(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    s = default_settings(tmp_path, LMS_ENABLED="true", LMS_TOOL_ALLOWLIST="lms_tugas")
+    assert s.lms_enabled is False and s.lms_tool_allowlist == () and s.drive_upstream_enabled is False
+    assert "LMS_ENABLED is ignored" in caplog.text
 
 
 # ---- profile bank in the default instructions ----
