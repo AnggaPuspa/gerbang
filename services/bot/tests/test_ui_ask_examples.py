@@ -19,7 +19,7 @@ from telegram.ext import CallbackQueryHandler
 from app import texts
 from app.memory import session_ui
 from app.memory.session_ui import AQ_PATTERN, answer_markup, session_callback
-from app.store import WITA, Store, to_wita_iso
+from app.store import LOCAL_TZ, Store, to_local_iso
 from app.telegram_format import (
     format_sources_quote,
     render_ask_html,
@@ -210,9 +210,9 @@ def test_picker_marks_current_bank_and_cuts_long_labels():
 
 def _store_with_session(bank=None):
     store = Store(":memory:")
-    now = datetime.now(WITA)
+    now = datetime.now(LOCAL_TZ)
     session = store.open_ask_session(
-        bank, "Q", "A", [101], to_wita_iso(now), SESSION_MAX_TURNS, question_message_id=7
+        bank, "Q", "A", [101], to_local_iso(now), SESSION_MAX_TURNS, question_message_id=7
     )
     return store, session, now
 
@@ -426,7 +426,7 @@ def h(tmp_path, monkeypatch):
 
 
 def _session(h):
-    return h.store.get_ask_session(datetime.now(WITA), h.settings.followup_idle_minutes)
+    return h.store.get_ask_session(datetime.now(LOCAL_TZ), h.settings.followup_idle_minutes)
 
 
 def _prompt_id(h):

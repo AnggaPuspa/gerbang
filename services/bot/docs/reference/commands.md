@@ -20,7 +20,7 @@
 | `/quiz` | Sends 1 quiz question from the active course (or all of `courses`) |
 | `/jawab <answer>` | Grades your answer to the active quiz (replying to the quiz message also works) |
 | `/jadwal [hari ini\|besok\|minggu\|<hari>]` | Class schedule from LMS (`minggu` = whole week, `hari minggu` = Sunday) |
-| `/tugas` | Pending LMS assignments with deadline (WITA) and time left |
+| `/tugas` | Pending LMS assignments with deadline (UTC) and time left |
 | `/materi [kata kunci]` | Lists recent course materials, or searches them (all words must match, accents and case ignored) |
 | `/lms` | LMS sync status. `/lms sync` runs a sync now, `/lms jeda [jam]` snoozes notices (default 8 h), `/lms lanjut` resumes |
 | `/status` | Shows capture counts, service health, ingest state and OpenRouter keys |

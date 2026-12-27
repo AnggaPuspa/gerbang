@@ -22,8 +22,8 @@ from app.monitor.health import CheckResult
 from app.monitor.status import StatusData, format_status
 from app.store import DayCounts
 
-WITA = ZoneInfo("Asia/Makassar")
-NOW = datetime(2025, 3, 5, 7, 30, tzinfo=WITA)
+LOCAL_TZ = ZoneInfo("Asia/Makassar")
+NOW = datetime(2025, 3, 5, 7, 30, tzinfo=LOCAL_TZ)
 TOKEN = "ghp_SECRETTOKEN1234567890"
 
 

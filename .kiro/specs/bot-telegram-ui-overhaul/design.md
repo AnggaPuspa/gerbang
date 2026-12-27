@@ -182,7 +182,7 @@ Home of the hub (`nv:lm`):
 
 ```
 <b>🎓 Kuliah / LMS</b>
-Sync terakhir: 23 Des 17:15 WITA · ok
+Sync terakhir: 23 Des 17:15 UTC · ok
 📝 3 tugas pending · 📚 5 matkul · 🗂 42 materi
 <i>Notifikasi: aktif</i>                       (or "dijeda sampai ...")
 [📝 Tugas][📅 Jadwal][📚 Materi]
@@ -192,7 +192,7 @@ Sync terakhir: 23 Des 17:15 WITA · ok
 
 Screens reuse `views.format_tugas`, `format_jadwal`, `format_materi` (HTML-escaped) so the data is the same as the commands. Empty state: `Belum ada jadwal. Coba sync dulu.` plus `🔄 Sync`. `🔄 Sync Sekarang` runs `sync.run_once()` behind an `asyncio.Lock` held in `bot_data`; a second tap while it runs answers with a toast.
 
-Notices: `notify.deliver` gets `markup` support. `Send` becomes `Callable[[str, InlineKeyboardMarkup | None], Awaitable]` and `main._setup_lms.send` passes `reply_markup` and `parse_mode`. Only `format_notice` messages get `[📝 Lihat Tugas][🔕 Jeda 3 Jam]`. `ln:t` edits the notice into the tugas Screen with `« Kembali` back to the hub. `ln:z3` stores `SNOOZE_KEY = now + 3 h`, answers a toast and edits the keyboard away, leaving `🔕 Jeda sampai HH:MM WITA` in the text.
+Notices: `notify.deliver` gets `markup` support. `Send` becomes `Callable[[str, InlineKeyboardMarkup | None], Awaitable]` and `main._setup_lms.send` passes `reply_markup` and `parse_mode`. Only `format_notice` messages get `[📝 Lihat Tugas][🔕 Jeda 3 Jam]`. `ln:t` edits the notice into the tugas Screen with `« Kembali` back to the hub. `ln:z3` stores `SNOOZE_KEY = now + 3 h`, answers a toast and edits the keyboard away, leaving `🔕 Jeda sampai HH:MM UTC` in the text.
 
 ### Study hub (`study_hub.py`)
 

@@ -27,9 +27,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.config import COURSES_BANK
 from app.paths import Drive, DriveNotFound, DrivePathError, is_hidden_name
 
-DEFAULT_PROTECTED_PATHS = ("courses/_lms",)
+DEFAULT_PROTECTED_PATHS = (f"{COURSES_BANK}/_lms",)
 DEFAULT_EXTENSIONS = (".md", ".txt")
 
 # Internal database files (the bridge state DB and its SQLite sidecars), wherever they are.

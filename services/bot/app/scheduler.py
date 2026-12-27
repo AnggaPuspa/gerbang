@@ -40,10 +40,11 @@ async def health_job(application: Any) -> None:
         results = await run_health_checks(
             data["hindsight"], settings.drive_mcp_health_url, settings.ingest_stuck_minutes
         )
-        report = await asyncio.to_thread(
-            read_bridge, settings.bridge_db_path, settings.ingest_stuck_minutes
-        )
-        results = [*results, *check_bridge_report(report)]
+        if settings.bridge_db_path:
+            report = await asyncio.to_thread(
+                read_bridge, settings.bridge_db_path, settings.ingest_stuck_minutes
+            )
+            results = [*results, *check_bridge_report(report)]
 
         async def send(text: str) -> object:
             return await application.bot.send_message(

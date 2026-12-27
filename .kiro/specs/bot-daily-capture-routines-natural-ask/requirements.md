@@ -18,7 +18,7 @@ This spec builds on code that is implemented on branch `feat/followup-chat-cours
 Facts from the current code that shape these requirements:
 
 - `captured_messages` has `tg_message_id` as primary key and a `CHECK` constraint that allows only the kinds `text`, `link` and `forward`. Supporting `voice` and `photo` therefore needs a table rebuild in the schema migration.
-- The scheduler (`app/scheduler.py`) registers three hardcoded jobs in an in-memory APScheduler (timezone WITA, `coalesce=True`, `max_instances=1`, `misfire_grace_time=900`): `study_refresher` (always registered, Monday to Friday at `STUDY_REFRESHER_TIME`, default `08:00`; `STUDY_REFRESHER_ENABLED` is parsed in `Settings` but is not read by the scheduler), `health_monitor` (`HEALTHCHECK_CRON`, default `0 9,14,19 * * 1-5`) and `morning_brief` (registered only when `MORNING_BRIEF_ENABLED` is true, default false; Monday to Friday at `MORNING_BRIEF_TIME`, default `07:45`). The morning brief (`app/monitor/brief.py`) sends no LLM text: it reports capture counts for yesterday and today, ingest warnings read from the Drive-MCP `bridge.db`, and an optional open-PR summary for `GITHUB_REPOS` using `GITHUB_TOKEN`. Nothing about these jobs is user-editable and nothing is stored.
+- The scheduler (`app/scheduler.py`) registers three hardcoded jobs in an in-memory APScheduler (timezone UTC, `coalesce=True`, `max_instances=1`, `misfire_grace_time=900`): `study_refresher` (always registered, Monday to Friday at `STUDY_REFRESHER_TIME`, default `08:00`; `STUDY_REFRESHER_ENABLED` is parsed in `Settings` but is not read by the scheduler), `health_monitor` (`HEALTHCHECK_CRON`, default `0 9,14,19 * * 1-5`) and `morning_brief` (registered only when `MORNING_BRIEF_ENABLED` is true, default false; Monday to Friday at `MORNING_BRIEF_TIME`, default `07:45`). The morning brief (`app/monitor/brief.py`) sends no LLM text: it reports capture counts for yesterday and today, ingest warnings read from the Drive-MCP `bridge.db`, and an optional open-PR summary for `GITHUB_REPOS` using `GITHUB_TOKEN`. Nothing about these jobs is user-editable and nothing is stored.
 - Plain non-command text is always a note (MVP Requirement 8.8). Voice and photo without a caption get the "belum didukung" reply (MVP Requirement 4.3).
 - The container runs read-only with a 150 MB memory limit, a 16 MB `/tmp`, no ffmpeg and only `python-telegram-bot`, `APScheduler`, `httpx` and `tzdata` as dependencies. The bot writes only to `notes/` and never to Hindsight.
 - Telegram Bot API limits relevant here: a bot can download files up to 20 MB, and `callback_data` is limited to 64 bytes.
@@ -78,7 +78,7 @@ Confirmed limits:
 - **Router**: The OpenRouter AI layer in `app/ai/openrouter.py` (multi-key rotation, model fallback).
 - **Hindsight**: The Hindsight Second Brain HTTP API, accessed read-only by the Bot. A **Bank** is one Hindsight memory bank.
 - **Store**: The Bot's SQLite database `bot.db`.
-- **WITA**: The timezone `Asia/Makassar`, the default timezone of the Bot.
+- **the configured time zone**: The timezone `UTC`, the default timezone of the Bot.
 - **Capture_Service**: The Bot component that turns one incoming message into one Markdown note under `notes/` and one `captured_messages` row.
 - **Capture_Route**: The routing outcome that sends a message to the Capture_Service.
 - **Quick Capture**: Saving a message as a note through the Capture_Service.
@@ -120,7 +120,7 @@ Confirmed limits:
 #### Acceptance Criteria
 
 1. WHEN the Capture_Service saves a capture, THE Capture_Service SHALL write exactly one Markdown file at `notes/YYYY/YYYY-MM-DD-HHMM-tg<message_id>.md` using the existing atomic write and path-safety checks.
-2. THE Capture_Service SHALL start each note with frontmatter that holds `source: telegram`, `tg_message_id`, `captured_at` in WITA, `kind` and `tags`, where `kind` is one of `text`, `link`, `forward`, `voice` or `photo`.
+2. THE Capture_Service SHALL start each note with frontmatter that holds `source: telegram`, `tg_message_id`, `captured_at` in UTC, `kind` and `tags`, where `kind` is one of `text`, `link`, `forward`, `voice` or `photo`.
 3. WHEN the Capture_Service saves a capture, THE Capture_Service SHALL insert a `captured_messages` row keyed by `tg_message_id`, so that the Hapus Button, `/undo` and `/last` work for every kind.
 4. WHEN Telegram redelivers an update for a message that is already captured, THE Bot SHALL reply that it is already saved, SHALL NOT write a second file, and SHALL NOT call any Capture_Provider.
 5. THE Capture_Service SHALL NOT call any Hindsight write endpoint, because gerbang-drive ingests `notes/` on its own.
@@ -256,7 +256,7 @@ Confirmed limits:
 
 1. WHEN The user sends `/routine baru <teks>`, THE Schedule_Parser SHALL produce a Routine_Draft with a name, Routine_Kind, Schedule_Spec, purpose text and Bank_Scope, and THE Bot SHALL show it on a confirmation card with the buttons **Simpan**, **Ubah** and **Batal**.
 2. THE Schedule_Parser SHALL parse at least these Indonesian forms: `tiap hari` and `setiap hari`, `tiap <nama hari>`, `hari kerja` and `Senin sampai Jumat`, `hari ini`, `besok` and `lusa`, times written `jam HH:MM`, `jam HH.MM` or `pukul HH:MM`, and the zones `WIB`, `WITA` and `WIT`.
-3. THE Schedule_Parser SHALL turn each of these three sentences into the intended Routine_Draft: `tiap hari jam 08:00 WITA kasih briefing proyek aktif dari personal dan quiz-gamma` (daily, memory, banks `personal` and `quiz-gamma`), `tiap Minggu jam 20:00 buat evaluasi mingguan dari semua bank` (weekly on Sunday, memory, all banks) and `besok jam 09:30 ingatkan cek deployment` (once, reminder, no bank).
+3. THE Schedule_Parser SHALL turn each of these three sentences into the intended Routine_Draft: `tiap hari jam 08:00 UTC kasih briefing proyek aktif dari personal dan quiz-gamma` (daily, memory, banks `personal` and `quiz-gamma`), `tiap Minggu jam 20:00 buat evaluasi mingguan dari semua bank` (weekly on Sunday, memory, all banks) and `besok jam 09:30 ingatkan cek deployment` (once, reminder, no bank).
 4. WHEN the text names a zone, THE Schedule_Parser SHALL use `Asia/Jakarta` for WIB, `Asia/Makassar` for WITA and `Asia/Jayapura` for WIT, and WHEN it names none, THE Schedule_Parser SHALL use the Bot timezone (WITA).
 5. THE Schedule_Parser SHALL resolve `hari ini`, `besok` and `lusa` against the current date in the Routine's timezone at the moment the message was sent.
 6. IF the parsed `once` time is not later than the current time, THEN THE Bot SHALL tell the user that the time has passed and SHALL show no card.
@@ -289,8 +289,8 @@ Confirmed limits:
 
 #### Acceptance Criteria
 
-1. THE Schedule_Formatter SHALL render every valid Schedule_Spec as Indonesian text that contains the repeat pattern, the time in 24-hour `HH:MM` and the zone abbreviation, for example `Tiap hari jam 08:00 WITA` and `Tiap Senin–Jumat jam 08:00 WITA`.
-2. THE Schedule_Formatter SHALL render a `once` Schedule_Spec with the weekday, date and time, for example `Sekali, Sel 22 Jul 09:30 WITA`.
+1. THE Schedule_Formatter SHALL render every valid Schedule_Spec as Indonesian text that contains the repeat pattern, the time in 24-hour `HH:MM` and the zone abbreviation, for example `Tiap hari jam 08:00 UTC` and `Tiap Senin–Jumat jam 08:00 UTC`.
+2. THE Schedule_Formatter SHALL render a `once` Schedule_Spec with the weekday, date and time, for example `Sekali, Sel 22 Jul 09:30 UTC`.
 3. FOR ALL valid Schedule_Specs, parsing the text produced by the Schedule_Formatter with the Schedule_Parser SHALL produce an equivalent Schedule_Spec (round-trip property).
 4. THE Bot SHALL show the next Occurrence with a relative day label (`Hari ini`, `Besok` or the weekday and date) in the Routine's timezone.
 
@@ -390,8 +390,8 @@ Confirmed limits:
 14. IF Hindsight or the Router fails during a run, THEN THE Routine_Runner SHALL send one short notice with the Routine name and no raw error, SHALL record the Occurrence as failed, and SHALL leave later Occurrences scheduled.
 15. IF Telegram rejects the send with a temporary error, THEN THE Routine_Runner SHALL retry up to 3 times within 5 minutes before it records the Occurrence as failed.
 16. THE Routine_Runner SHALL NOT write a routine result to `notes/`, SHALL NOT write to Hindsight, and SHALL NOT open or change an Ask_Session.
-17. WHEN the Bot starts on a database with schema version 3 and the setting `routine_seed_refresher_done` is not set, THE Store SHALL create the Migrated_Refresher with the name `Refresher pagi`, Routine_Kind `study`, weekly Monday to Friday at `STUDY_REFRESHER_TIME` in WITA (default `08:00`), status `active` when `STUDY_REFRESHER_ENABLED` is true (default true) and `paused` otherwise, and SHALL set `routine_seed_refresher_done` in the same transaction.
-18. WHEN the Bot starts on a database with schema version 3 and the setting `routine_seed_brief_done` is not set, THE Store SHALL create the Migrated_Brief with the name `Brief pagi`, Routine_Kind `brief`, weekly Monday to Friday at `MORNING_BRIEF_TIME` in WITA (default `07:45`), status `active` when `MORNING_BRIEF_ENABLED` is true (default false) and `paused` otherwise, and SHALL set `routine_seed_brief_done` in the same transaction.
+17. WHEN the Bot starts on a database with schema version 3 and the setting `routine_seed_refresher_done` is not set, THE Store SHALL create the Migrated_Refresher with the name `Refresher pagi`, Routine_Kind `study`, weekly Monday to Friday at `STUDY_REFRESHER_TIME` in UTC (default `08:00`), status `active` when `STUDY_REFRESHER_ENABLED` is true (default true) and `paused` otherwise, and SHALL set `routine_seed_refresher_done` in the same transaction.
+18. WHEN the Bot starts on a database with schema version 3 and the setting `routine_seed_brief_done` is not set, THE Store SHALL create the Migrated_Brief with the name `Brief pagi`, Routine_Kind `brief`, weekly Monday to Friday at `MORNING_BRIEF_TIME` in UTC (default `07:45`), status `active` when `MORNING_BRIEF_ENABLED` is true (default false) and `paused` otherwise, and SHALL set `routine_seed_brief_done` in the same transaction.
 19. WHILE `routine_seed_refresher_done` is set, THE Bot SHALL ignore `STUDY_REFRESHER_ENABLED` and `STUDY_REFRESHER_TIME`, and WHILE `routine_seed_brief_done` is set, THE Bot SHALL ignore `MORNING_BRIEF_ENABLED` and `MORNING_BRIEF_TIME`, so that the Seed_Settings never change, pause, resume, move or recreate a Routine after the first seed, including after Budi deletes the Migrated_Refresher or the Migrated_Brief.
 20. WHEN the Bot starts with a Seed_Setting present in the environment and its seed flag already set, THE Bot SHALL log one info line that names the variable (never its value) and says that the variable is ignored and that `/routine` manages the schedule, and SHALL still validate the variable as before, so that an invalid value exits at startup with a non-zero code.
 21. THE Bot SHALL NOT register the former hardcoded `study_refresher` and `morning_brief` jobs, so that each result is sent once per Occurrence and not twice.
@@ -525,7 +525,7 @@ Confirmed limits:
 2. THE repository SHALL update `.env.example` with every new variable and SHALL change `FOLLOWUP_IDLE_MINUTES=30` to `FOLLOWUP_IDLE_MINUTES=15`, and SHALL state in a comment that an existing deployment value of 30 stays in force until it is edited.
 3. WHEN The user sends `/start` or `/help`, THE Bot SHALL list `/routine`, `/catat`, `/selesai`, voice, link and photo capture, and the direct follow-up behavior, in at most 25 lines.
 4. THE repository SHALL update every existing automated test that asserts a superseded behavior of the Superseded Behavior table, including the routing tests that expect plain text to go to capture while a session exists, the test that expects a notice when replying to an ended answer, the test that expects the `study_refresher` and `morning_brief` jobs to be registered by `build_scheduler`, and the test that expects 30 as the default of `FOLLOWUP_IDLE_MINUTES`.
-5. THE repository SHALL add the new strings to `app/texts.py` in casual Indonesian, with times in WITA.
+5. THE repository SHALL add the new strings to `app/texts.py` in casual Indonesian, with times in UTC.
 6. THE repository SHALL change the `FOLLOWUP_IDLE_MINUTES` row of the README configuration table from default `30` to default `15`, and SHALL replace every other statement of the 30-minute default in `README.md`, including the manual verification steps, with 15 minutes.
 7. THE repository SHALL mark `STUDY_REFRESHER_ENABLED`, `STUDY_REFRESHER_TIME`, `MORNING_BRIEF_ENABLED` and `MORNING_BRIEF_TIME` in the README configuration table and in `.env.example` as read once to create the initial routine and ignored afterwards, and SHALL point to `/routine` for later changes, while `GITHUB_TOKEN` and `GITHUB_REPOS` stay documented as data-source settings of the `brief` Routine_Kind.
 8. THE repository SHALL replace the README paragraph that describes the scheduled refresher as a morning job controlled by `STUDY_REFRESHER_TIME` with a description of the Migrated_Refresher and the Migrated_Brief as routines.

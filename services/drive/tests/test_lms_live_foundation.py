@@ -30,7 +30,7 @@ from app.lms_live.match import decide, match_assignments, numbered_choices, pick
 from app.lms_live.urls import page_url, sanitize_url
 from tests.conftest import TOKEN
 
-BASE = "https://lms.example.ac.id"
+BASE = "https://lms.example.com"
 WSTOKEN = "ws-secret-token-1234567890abcdef"
 
 SITE_INFO = {"sitename": "LMS", "userid": 7, "fullname": "Budi", "release": "4.1"}
@@ -91,24 +91,41 @@ def env(**extra: str) -> dict[str, str]:
 def test_config_defaults() -> None:
     s = Settings.from_env(env())
     assert s.lms_live_enabled is False and s.lms_grades_enabled is False
-    assert s.lms_base_url == "https://lms.example.ac.id"
+    assert s.lms_base_url == "https://lms.example.com"
     assert s.lms_ws_token == "" and not s.lms_live_active
     assert (s.lms_live_max_attach, s.lms_live_max_mb) == (3, 8.0)
     assert (s.lms_live_text_max_chars, s.lms_live_timeout_seconds, s.lms_live_concurrency) == (6000, 20.0, 2)
 
 
+URL = "https://lms.example.com"
+
+
 def test_config_active_needs_token_and_flag() -> None:
-    assert not Settings.from_env(env(LMS_LIVE_ENABLED="true")).lms_live_active
-    assert not Settings.from_env(env(LMS_WS_TOKEN=WSTOKEN)).lms_live_active
-    s = Settings.from_env(env(LMS_LIVE_ENABLED="true", LMS_WS_TOKEN=WSTOKEN))
+    assert not Settings.from_env(env(LMS_ENABLED="true", LMS_BASE_URL=URL)).lms_live_active
+    assert not Settings.from_env(env(LMS_WS_TOKEN=WSTOKEN, LMS_BASE_URL=URL)).lms_live_active
+    s = Settings.from_env(env(LMS_ENABLED="true", LMS_BASE_URL=URL, LMS_WS_TOKEN=WSTOKEN))
     assert s.lms_live_active
     assert WSTOKEN not in repr(s)
 
 
+def test_lms_enabled_requires_base_url() -> None:
+    with pytest.raises(ConfigError, match="LMS_BASE_URL is required"):
+        Settings.from_env(env(LMS_ENABLED="true", LMS_WS_TOKEN=WSTOKEN))
+
+
+def test_old_lms_live_enabled_name_still_works_but_lms_enabled_wins() -> None:
+    old = Settings.from_env(env(LMS_LIVE_ENABLED="true", LMS_BASE_URL=URL, LMS_WS_TOKEN=WSTOKEN))
+    assert old.lms_live_active
+    off = Settings.from_env(
+        env(LMS_ENABLED="false", LMS_LIVE_ENABLED="true", LMS_BASE_URL=URL, LMS_WS_TOKEN=WSTOKEN)
+    )
+    assert not off.lms_live_enabled and not off.lms_live_active
+
+
 @pytest.mark.parametrize(
     "value",
-    ["http://lms.example.ac.id", "https://u:p@lms.example.ac.id", "https://lms.example.ac.id/x",
-     "https://lms.example.ac.id/?a=1", "lms.example.ac.id", "https://lms.example.ac.id:bad"],
+    ["http://lms.example.com", "https://u:p@lms.example.com", "https://lms.example.com/x",
+     "https://lms.example.com/?a=1", "lms.example.com", "https://lms.example.com:bad"],
 )
 def test_config_base_url_rejected_without_echo(value: str) -> None:
     with pytest.raises(ConfigError) as err:
@@ -246,8 +263,8 @@ async def test_download_ok_uses_post_body_token() -> None:
 
 
 @pytest.mark.parametrize(
-    "url", ["http://lms.example.ac.id/f.pdf", "https://other.example/f.pdf",
-            "https://lms.example.ac.id.evil.example/f.pdf", f"https://u@lms.example.ac.id/f.pdf"],
+    "url", ["http://lms.example.com/f.pdf", "https://other.example/f.pdf",
+            "https://lms.example.com.evil.example/f.pdf", f"https://u@lms.example.com/f.pdf"],
 )
 async def test_download_rejects_bad_urls_without_request(url: str) -> None:
     calls: list[httpx.Request] = []
@@ -342,7 +359,7 @@ def test_sanitize_url_keeps_only_lms_pages() -> None:
     assert page_url(BASE, "course", 11) == f"{BASE}/course/view.php?id=11"
     for bad in [
         f"{BASE}/pluginfile.php/1/a.pdf", f"{BASE}/webservice/pluginfile.php/1/a.pdf?token=x",
-        f"{BASE}/webservice/rest/server.php?wstoken=x", "http://lms.example.ac.id/course/view.php?id=1",
+        f"{BASE}/webservice/rest/server.php?wstoken=x", "http://lms.example.com/course/view.php?id=1",
         "https://evil.example/course/view.php?id=1", f"{BASE}/course/view.php?id=abc",
         f"{BASE}/course/view.php?id=1&id=2", f"{BASE}/course/view.php", "", "javascript:alert(1)",
     ]:

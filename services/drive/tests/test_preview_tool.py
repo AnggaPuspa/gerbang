@@ -7,7 +7,6 @@ import os
 import re
 from dataclasses import replace
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -22,10 +21,17 @@ from app.paths import Drive
 from app.preview.files import SUPPORTED_EXTENSIONS, PreviewPolicy
 from app.preview.service import PreviewService
 from app.preview.tokens import TokenSigner
-from app.writer import DriveWriter, write_supported
+from app.writer import write_supported
 from tests.conftest import TOKEN
 from tests.helpers import write
-from tests.test_write_tools import PREVIEW_TOOLS, READ_TOOLS, WRITE_TOOLS, payload, rpc
+from tests.test_write_tools import (
+    LMS_SNAPSHOT_TOOLS,
+    PREVIEW_TOOLS,
+    READ_TOOLS,
+    WRITE_TOOLS,
+    payload,
+    rpc,
+)
 
 NOW = 1_700_000_000.0
 
@@ -131,7 +137,7 @@ async def test_annotations_and_description(client) -> None:
     assert tool.annotations.open_world_hint is False
     for ext in SUPPORTED_EXTENSIONS:
         assert ext in tool.description
-    assert set(tools) == READ_TOOLS | PREVIEW_TOOLS
+    assert set(tools) == READ_TOOLS | LMS_SNAPSHOT_TOOLS | PREVIEW_TOOLS
     for name in READ_TOOLS - {"trigger_ingest"}:
         assert tools[name].annotations.read_only_hint is True
 
@@ -140,7 +146,7 @@ async def test_annotations_and_description(client) -> None:
 async def test_not_registered_without_service(drive: Drive, ingest: IngestService) -> None:
     server = build_mcp_server(drive, ingest, 1024 * 1024)
     async with Client(server, raise_exceptions=True) as c:
-        assert {t.name for t in (await c.list_tools()).tools} == READ_TOOLS
+        assert {t.name for t in (await c.list_tools()).tools} == READ_TOOLS | LMS_SNAPSHOT_TOOLS
     assert "create_preview_link" not in server.instructions
 
 
@@ -174,7 +180,7 @@ def tool(client: TestClient, **args: Any) -> dict[str, Any]:
 def test_tool_counts_and_end_to_end(settings: Settings) -> None:
     with TestClient(create_app(settings)) as c:
         names = {t["name"] for t in payload(rpc(c, "tools/list", {}))["result"]["tools"]}
-        assert len(names) == 11 and names == READ_TOOLS | PREVIEW_TOOLS
+        assert len(names) == 7 and names == READ_TOOLS | PREVIEW_TOOLS
         out = tool(c, path="dokumen/surat.txt")
         assert not out["error"]
         url = out["data"]["url"]
@@ -190,13 +196,13 @@ def test_tool_counts_and_end_to_end(settings: Settings) -> None:
 def test_tool_count_with_write_is_16(settings: Settings) -> None:
     with TestClient(create_app(replace(settings, write_enabled=True))) as c:
         names = {t["name"] for t in payload(rpc(c, "tools/list", {}))["result"]["tools"]}
-        assert len(names) == 16 and names == READ_TOOLS | PREVIEW_TOOLS | WRITE_TOOLS
+        assert len(names) == 12 and names == READ_TOOLS | PREVIEW_TOOLS | WRITE_TOOLS
 
 
 def test_preview_disabled_means_no_tool(settings: Settings) -> None:
     with TestClient(create_app(replace(settings, preview_enabled=False))) as c:
         names = {t["name"] for t in payload(rpc(c, "tools/list", {}))["result"]["tools"]}
-        assert names == READ_TOOLS and len(names) == 10
+        assert names == READ_TOOLS and len(names) == 6
 
 
 def test_explicit_signing_key_is_used(settings: Settings) -> None:

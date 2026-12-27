@@ -13,12 +13,12 @@ from typing import Any, TypeVar
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from app.lms import WITA
 from app.lms_live.client import MSG_UNAVAILABLE, LiveClient, LmsLiveError
-from app.lms_live.doc_text import extract_bytes
 from app.lms_live.course_names import clean_course_name, find_code
+from app.lms_live.doc_text import extract_bytes
 from app.lms_live.fence import neutralize
 from app.lms_live.match import decide, normalize
+from app.tz import LOCAL_TZ, tz_label
 
 log = logging.getLogger("bridge.lms_live")
 
@@ -167,7 +167,7 @@ def show(text: Any, limit: int = MAX_NAME) -> str:
 def stamp(ts: int) -> str:
     if not ts:
         return "-"
-    return f"{datetime.fromtimestamp(ts, WITA):%d/%m/%Y %H:%M} WITA"
+    return f"{datetime.fromtimestamp(ts, LOCAL_TZ):%d/%m/%Y %H:%M} {tz_label()}"
 
 
 def arg(value: Any, limit: int = MAX_QUERY) -> str:

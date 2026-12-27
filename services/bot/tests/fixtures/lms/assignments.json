@@ -19,14 +19,14 @@
           "timemodified": 1741000000,
           "cutoffdate": 0,
           "gradingduedate": 0,
-          "intro": "<p>Kerjakan <strong>UAS</strong> berikut &amp; kumpulkan tepat waktu.</p><ul><li>Buat <em>business model canvas</em></li><li>Presentasi 10 menit</li></ul><script>alert(1)</script><p>Panduan: <a href=\"https://lms.example.ac.id/mod/page/view.php?id=9\">halaman panduan</a></p>",
+          "intro": "<p>Kerjakan <strong>UAS</strong> berikut &amp; kumpulkan tepat waktu.</p><ul><li>Buat <em>business model canvas</em></li><li>Presentasi 10 menit</li></ul><script>alert(1)</script><p>Panduan: <a href=\"https://lms.example.com/mod/page/view.php?id=9\">halaman panduan</a></p>",
           "introformat": 1,
           "introfiles": [
             {
               "filename": "inline.png",
               "filepath": "/",
               "filesize": 100,
-              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/inline.png",
+              "fileurl": "https://lms.example.com/webservice/pluginfile.php/55/mod_assign/introattachment/0/inline.png",
               "timemodified": 1741000000,
               "mimetype": "image/png"
             }
@@ -36,7 +36,7 @@
               "filename": "soal-uas.pdf",
               "filepath": "/",
               "filesize": 204800,
-              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/soal-uas.pdf",
+              "fileurl": "https://lms.example.com/webservice/pluginfile.php/55/mod_assign/introattachment/0/soal-uas.pdf",
               "timemodified": 1741000000,
               "mimetype": "application/pdf"
             },
@@ -44,7 +44,7 @@
               "filename": "denah.png",
               "filepath": "/",
               "filesize": 51200,
-              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/denah.png",
+              "fileurl": "https://lms.example.com/webservice/pluginfile.php/55/mod_assign/introattachment/0/denah.png",
               "timemodified": 1741000000,
               "mimetype": "image/png"
             },
@@ -52,7 +52,7 @@
               "filename": "data.zip",
               "filepath": "/",
               "filesize": 1048576,
-              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/data.zip",
+              "fileurl": "https://lms.example.com/webservice/pluginfile.php/55/mod_assign/introattachment/0/data.zip",
               "timemodified": 1741000000,
               "mimetype": "application/zip"
             }
@@ -106,7 +106,7 @@
               "filename": "template.docx",
               "filepath": "/",
               "filesize": 30720,
-              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/template.docx",
+              "fileurl": "https://lms.example.com/webservice/pluginfile.php/55/mod_assign/introattachment/0/template.docx",
               "timemodified": 1741000000,
               "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             }

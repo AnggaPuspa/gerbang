@@ -161,10 +161,15 @@ async def run_health_checks(
     now: datetime | None = None,
     client: httpx.AsyncClient | None = None,
 ) -> list[CheckResult]:
-    """Run the service and Hindsight-operation checks concurrently. No LLM calls."""
-    hs, drive, ops = await asyncio.gather(
+    """Run the service and Hindsight-operation checks concurrently. No LLM calls.
+
+    An empty ``drive_mcp_health_url`` means gerbang-drive is not deployed: no Drive check.
+    """
+    hs, ops = await asyncio.gather(
         check_hindsight_health(reader),
-        check_http_health("drive_mcp", drive_mcp_health_url, client=client),
         check_hindsight_operations(reader, stuck_minutes, now=now),
     )
+    if not drive_mcp_health_url:
+        return [hs, *ops]
+    drive = await check_http_health("drive_mcp", drive_mcp_health_url, client=client)
     return [hs, drive, *ops]

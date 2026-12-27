@@ -19,12 +19,13 @@ from telegram.error import BadRequest
 from telegram.ext import ContextTypes
 
 from app import texts
+from app.config import COURSES_BANK
 from app.monitor.bridge import list_course_folders
 from app.ui import copy, kit
 
 logger = logging.getLogger(__name__)
 
-BANK_FOLDER = "courses"
+BANK_FOLDER = COURSES_BANK
 PAGE_SIZE = 8
 SCOPE_KEY = "active_scope"
 CB_PREFIX = "mk"
@@ -177,7 +178,9 @@ class CourseList:
 
 
 async def _courses_from_hindsight(reader) -> tuple[CourseFolder, ...]:
-    from app.study.refresher import load_candidates  # lazy: refresher imports this module
+    from app.study.refresher import (
+        load_candidates,  # lazy: refresher imports this module
+    )
 
     facts = await load_candidates(reader, BANK_FOLDER)
     counts: dict[str, int] = {}

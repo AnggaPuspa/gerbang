@@ -46,7 +46,7 @@ Resource target: a VPS with 2 GB RAM and `mem_limit: 200m`. Idle without auto-in
 
 - Read tools for the Drive: `list_files`, `get_file_info`, `read_file`, `search_files` ([MCP tools](docs/reference/mcp-tools.md)).
 - Read-only LMS tools: `lms_jadwal`, `lms_tugas`, `lms_cari_materi`, `lms_status`.
-- Optional live LMS tools, off by default (`LMS_LIVE_ENABLED` and `LMS_WS_TOKEN`): `lms_tugas_detail`, `lms_baca_materi`, `lms_materi_baru`, `lms_pengumuman`, `lms_quiz`, and `lms_nilai` with `LMS_GRADES_ENABLED` ([design](docs/explanation/lms-live-tools.md)).
+- Optional live LMS tools, off by default (`LMS_ENABLED` and `LMS_WS_TOKEN`): `lms_tugas_detail`, `lms_baca_materi`, `lms_materi_baru`, `lms_pengumuman`, `lms_quiz`, and `lms_nilai` with `LMS_GRADES_ENABLED` ([design](docs/explanation/lms-live-tools.md)).
 - Optional write tools, off by default: `write_file`, `append_file`, `create_folder`, `move_path`, `delete_path`.
 - Binary upload through `PUT|POST /upload` with magic byte checks.
 - Temporary signed file preview links (`create_preview_link`, routes under `/p/`).
@@ -108,7 +108,7 @@ The server reads environment variables once at startup. These are the required a
 | `PUBLIC_BASE_URL` | `https://drive-mcp.example.com` | Base URL of preview links |
 | `PREVIEW_ENABLED` | `true` | `false` removes the preview tool and the `/p/` routes |
 | `PREVIEW_SIGNING_KEY` | empty | Separate signing key (at least 24 characters). Empty: derived from `DRIVE_MCP_TOKEN` |
-| `LMS_LIVE_ENABLED` / `LMS_WS_TOKEN` | `false` / empty | Both are needed to register the live LMS tools. See the [configuration reference](docs/reference/configuration.md#live-lms-tools) |
+| `LMS_ENABLED` / `LMS_WS_TOKEN` | `false` / empty | Both are needed to register the live LMS tools. See the [configuration reference](docs/reference/configuration.md#live-lms-tools) |
 
 ## Deploy to Coolify
 

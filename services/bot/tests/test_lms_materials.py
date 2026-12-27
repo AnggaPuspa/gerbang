@@ -49,13 +49,13 @@ def test_slug_and_target_path():
 
 
 def test_same_origin():
-    base = "https://lms.example.ac.id"
+    base = "https://lms.example.com"
     assert same_origin(base + "/webservice/pluginfile.php/1/a.pdf", base)
-    assert not same_origin("http://lms.example.ac.id/a.pdf", base)
+    assert not same_origin("http://lms.example.com/a.pdf", base)
     assert not same_origin("https://evil.example/a.pdf", base)
-    assert not same_origin("https://lms.example.ac.id.evil.example/a.pdf", base)
-    assert not same_origin("https://user@lms.example.ac.id/a.pdf", base)
-    assert not same_origin("https://lms.example.ac.id:8443/a.pdf", base)
+    assert not same_origin("https://lms.example.com.evil.example/a.pdf", base)
+    assert not same_origin("https://user@lms.example.com/a.pdf", base)
+    assert not same_origin("https://lms.example.com:8443/a.pdf", base)
 
 
 def test_ledger_baseline_then_new_item():
@@ -65,7 +65,7 @@ def test_ledger_baseline_then_new_item():
     assert store.upsert_materials(items, 200, baseline=False) == []  # idempotent
     extra = parse_contents(COURSE, fixture("contents") + [
         {"id": 3, "name": "M2", "modules": [{"id": 600, "name": "Bab 2", "modname": "resource",
-         "contents": [{"type": "file", "filename": "b2.pdf", "fileurl": "https://lms.example.ac.id/x", "filesize": 5}]}]}
+         "contents": [{"type": "file", "filename": "b2.pdf", "fileurl": "https://lms.example.com/x", "filesize": 5}]}]}
     ])
     assert store.upsert_materials(extra, 300, baseline=False) == ["11:600:/b2.pdf"]
     rows = store.list_materials()
@@ -130,7 +130,7 @@ def test_download_token_in_body_only_and_host_guard():
     moodle = FakeMoodle()
     file_handler(moodle)
     config, client = make_client(moodle)
-    data = run(client.download_file("https://lms.example.ac.id/webservice/pluginfile.php/1/a.pdf", 1000))
+    data = run(client.download_file("https://lms.example.com/webservice/pluginfile.php/1/a.pdf", 1000))
     assert data == PDF
     assert moodle.requests[-1]["token"] == TOKEN
     assert TOKEN not in moodle.urls[-1] and "token" not in moodle.urls[-1]
@@ -143,7 +143,7 @@ def test_download_size_cap_and_status():
     moodle = FakeMoodle()
     file_handler(moodle, body=b"x" * 100)
     _, client = make_client(moodle)
-    url = "https://lms.example.ac.id/webservice/pluginfile.php/1/a.pdf"
+    url = "https://lms.example.com/webservice/pluginfile.php/1/a.pdf"
     with pytest.raises(LmsDownloadRefused):
         run(client.download_file(url, 50))
     file_handler(moodle, status=404)
@@ -155,7 +155,7 @@ def test_download_cap_without_content_length_and_sink():
     moodle = FakeMoodle()
     file_handler(moodle, body=b"x" * 100)
     _, client = make_client(moodle)
-    url = "https://lms.example.ac.id/webservice/pluginfile.php/1/a.pdf"
+    url = "https://lms.example.com/webservice/pluginfile.php/1/a.pdf"
     got = []
     with pytest.raises(LmsDownloadRefused):
         run(client.download_file(url, 50, sink=got.append))
@@ -167,7 +167,7 @@ def test_download_cap_without_content_length_and_sink():
 def new_content(module_id, filename, size=10, url=None):
     return {"id": 9, "name": "S", "modules": [{"id": module_id, "name": f"Mod {module_id}", "modname": "resource",
             "contents": [{"type": "file", "filename": filename, "filepath": "/", "filesize": size,
-                          "fileurl": url or f"https://lms.example.ac.id/webservice/pluginfile.php/{module_id}/{filename}"}]}]}
+                          "fileurl": url or f"https://lms.example.com/webservice/pluginfile.php/{module_id}/{filename}"}]}]}
 
 
 def sync_env(tmp_path, **cfg):

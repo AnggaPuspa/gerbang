@@ -81,13 +81,13 @@ Write tools (`memory_retain`, `note_save`, routine create, update, pause, resume
 
 A routine of kind `agent` runs a prompt through the agent on a schedule. Create it by chatting, or from `/menu` -> ⏰ Rutinitas. Examples:
 
-- `Tiap pagi jam 07.30 WITA cek tugas LMS yang deadline dalam 3 hari, kalau kosong diam saja.`
-- `Tiap Minggu jam 20.00 WITA rangkum catatan Second Brain minggu ini.`
-- `Ingetin aku besok jam 09.00 WITA kirim laporan.` (created as a `reminder`: it sends your text at that time, with no model call)
+- `Tiap pagi jam 07.30 UTC cek tugas LMS yang deadline dalam 3 hari, kalau kosong diam saja.`
+- `Tiap Minggu jam 20.00 UTC rangkum catatan Second Brain minggu ini.`
+- `Ingetin aku besok jam 09.00 UTC kirim laporan.` (created as a `reminder`: it sends your text at that time, with no model call)
 
 How they behave:
 
-- **Schedule:** once, daily or weekly. The default timezone is WITA (`Asia/Makassar`). At most 20 routines exist. Routines are stored in `bot.db`, so they persist across restarts and redeploys, and the missed-run rules of Routines above apply.
+- **Schedule:** once, daily or weekly. The default timezone is UTC (`UTC`). At most 20 routines exist. Routines are stored in `bot.db`, so they persist across restarts and redeploys, and the missed-run rules of Routines above apply.
 - **Routine mode:** no chat context, no questions back, and destructive tools are not offered. Limits are `AGENT_ROUTINE_MAX_STEPS` and `AGENT_ROUTINE_TIMEOUT_SECONDS`. Write tools such as `note_save` and `memory_retain` are available, so write the prompt with that in mind.
 - **Quiet marker:** the routine prompt tells the model to answer exactly `[[DIAM]]` when there is nothing to report. A scheduled run then sends nothing (an empty reply counts as quiet too). A manual run sends `Tidak ada yang perlu dilaporkan.`
 - **Output:** the answer is sent to your chat under the routine name. If the run fails, the run is recorded as failed and you get a failure notice.
@@ -101,7 +101,7 @@ The agent remembers the last exchanges so you can say "yang tadi". `AGENT_CONTEX
 
 **Session action trace.** When a turn runs tools, the stored answer ends with a block `Jejak aksi:` listing each tool, a reusable reference (Drive path, `from->to`, plan id, task, bank, top 3 search paths) and a status (`berhasil`, `gagal`, `menunggu_konfirmasi`, `dibatalkan`, `diputus`). It is built from tool names, arguments and results only, has no URLs or raw output, holds at most 8 short lines, and is never shortened. It is also stored when the turn stops at a confirmation card (with the original request), after Setuju or Batal, and when an error ends the turn after tools ran. Design: `.kiro/specs/session-trace-memory/`.
 
-**Cache-stable prefix.** The system prompt and the tool list are identical between turns (tools are sorted by name; the profile primer changes only when its `PRIMER_TTL_SECONDS` cache refreshes), so provider prefix caches can be reused. What changes per turn goes to the end of the current user message in a block `[Info saat ini]`: the time (`Sekarang: Senin, 5 Januari 2026, 08:30 WITA.`, so "besok" and deadlines resolve) and one service status line. The attachment list is already at the end of the message. The tail is added once per turn, also for routines and photo turns, and is never stored in the chat context. Design and sources: `.kiro/specs/cache-stable-prefix-compaction/`. Session summary compaction from the same spec is not built yet.
+**Cache-stable prefix.** The system prompt and the tool list are identical between turns (tools are sorted by name; the profile primer changes only when its `PRIMER_TTL_SECONDS` cache refreshes), so provider prefix caches can be reused. What changes per turn goes to the end of the current user message in a block `[Info saat ini]`: the time (`Sekarang: Senin, 5 Januari 2026, 08:30 UTC.`, so "besok" and deadlines resolve) and one service status line. The attachment list is already at the end of the message. The tail is added once per turn, also for routines and photo turns, and is never stored in the chat context. Design and sources: `.kiro/specs/cache-stable-prefix-compaction/`. Session summary compaction from the same spec is not built yet.
 
 **Session summary.** Turns that leave the active window, pass the idle limit or are about to be trimmed or purged are folded, in code and without a model call, into a summary of at most 1200 characters: Drive paths, task names, plan ids, decisions (confirmed, cancelled, failed actions) and short standing preferences (lines starting "mulai sekarang", "selalu" or "jangan"). Never message bodies, URLs or tokens. It is sent as a fenced `Ringkasan sesi` data block at the start of the history, so a path from the beginning of a long chat can still be found. Each item expires `SESSION_SUMMARY_TTL_HOURS` (default 72, 1-720) after the chat row it came from, so an active chat does not keep old items alive. Writing a turn folds only rows about to be lost (past 40 rows or 7 days); the window follows `AGENT_CONTEXT_TURNS` and `AGENT_CONTEXT_IDLE_HOURS`. Routines do not get it.
 

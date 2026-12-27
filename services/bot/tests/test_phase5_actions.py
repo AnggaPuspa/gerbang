@@ -220,7 +220,7 @@ def _material(i, name, course="Pemrograman Web", size=4000):
     return Material(
         key=f"1:{i}:{name}", course_id=1, course_name=course, section="s",
         module_name=name.rsplit(".", 1)[0], modname="resource", file_name=name,
-        file_url=f"https://lms.example.ac.id/pluginfile.php/{i}/{name}", file_size=size,
+        file_url=f"https://lms.example.com/pluginfile.php/{i}/{name}", file_size=size,
     )
 
 
@@ -231,7 +231,7 @@ def _ctx(tmp_path, materials, client=None, mode="chat", bot=None, with_dir=True)
     materi = tmp_path / "materi"
     if with_dir:
         materi.mkdir(exist_ok=True)
-    cfg = SimpleNamespace(base_url="https://lms.example.ac.id", materi_dir=str(materi))
+    cfg = SimpleNamespace(base_url="https://lms.example.com", materi_dir=str(materi))
     sync = SimpleNamespace(store=store, config=cfg, client=client or FakeClient())
     settings = SimpleNamespace(agent_routine_max_downloads=2, lms_ondemand_max_mb=45)
     bot_data = {"lms_sync": sync, "settings": settings}

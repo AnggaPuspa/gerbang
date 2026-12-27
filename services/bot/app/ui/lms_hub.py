@@ -30,10 +30,11 @@ from typing import Any
 
 from app import texts
 from app.lms import views
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.materials import search_materials
 from app.lms.notify import SNOOZE_KEY
 from app.lms.sync import STATUS_OK, STATUS_PAUSED
+from app.tz import tz_label
 from app.ui import copy, kit
 from app.ui.nav import Screen, UiContext, edit_screen, screen, send_screen
 from app.ui.prompts import ask_for_input, register_prompt_handler
@@ -70,12 +71,12 @@ def _now_ts(ctx: UiContext) -> int:
 
 
 def _local(ctx: UiContext) -> datetime:
-    return ctx.now.astimezone(WITA)
+    return ctx.now.astimezone(LOCAL_TZ)
 
 
 def _fmt_ts(ts: int, today: datetime | None = None) -> str:
-    """``HH:MM`` for today, ``D Mon HH:MM`` for another day (WITA)."""
-    local = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(WITA)
+    """``HH:MM`` for today, ``D Mon HH:MM`` for another day (configured zone)."""
+    local = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(LOCAL_TZ)
     if today is not None and local.date() == today.date():
         return f"{local:%H:%M}"
     return f"{local.day} {_MONTHS[local.month - 1]} {local:%H:%M}"
@@ -149,7 +150,7 @@ def hub_screen(ctx: UiContext, note: str | None = None) -> Screen:
     if last and last.isdigit():
         raw_status = store.get_state("last_status") or "-"
         status = copy.LMS_STATUS_FRIENDLY.get(raw_status, raw_status)
-        when = _fmt_ts(int(last)) + " WITA"
+        when = _fmt_ts(int(last)) + f" {tz_label()}"
         summary.append(copy.LMS_HUB_SYNC_LINE.format(when=when, status=status))
     else:
         summary.append(copy.LMS_HUB_SYNC_NEVER)
@@ -431,7 +432,7 @@ def _notice_ctx(query: Any, context: Any) -> UiContext:
 def _snoozed_notice(ctx: UiContext, until_ts: int) -> Screen:
     """The notice text as it was, plus an italic resume line, with no keyboard."""
     old = getattr(ctx.message, "text", None) or ""
-    local = datetime.fromtimestamp(until_ts, tz=timezone.utc).astimezone(WITA)
+    local = datetime.fromtimestamp(until_ts, tz=timezone.utc).astimezone(LOCAL_TZ)
     when = f"{local:%H:%M}"
     line = f"<i>{_esc(copy.LMS_NOTICE_SNOOZE_LINE.format(when=when))}</i>"
     text = f"{_esc(old)}\n{line}" if old else line

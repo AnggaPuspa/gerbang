@@ -30,7 +30,7 @@ from app.memory.history import (
     clean_rewrite,
     window_turns,
 )
-from app.store import WITA, to_wita_iso
+from app.store import LOCAL_TZ, to_local_iso
 from app.telegram_format import render_ask_html
 from app.ui import copy
 from app.ui.streaming import make_streamer
@@ -106,7 +106,7 @@ async def followup_handler(update, context, *, from_prompt: bool = False) -> Non
     bot_data = context.application.bot_data
     store = bot_data["store"]
     settings = bot_data["settings"]
-    now = datetime.now(WITA)
+    now = datetime.now(LOCAL_TZ)
     idle = settings.followup_idle_minutes
     text = message.text or ""
 
@@ -183,7 +183,7 @@ async def followup_handler(update, context, *, from_prompt: bool = False) -> Non
             text,
             answer,
             message_ids,
-            to_wita_iso(datetime.now(WITA)),
+            to_local_iso(datetime.now(LOCAL_TZ)),
             settings.followup_max_turns,
             question_message_id=qid if isinstance(qid, int) else None,
         )
@@ -206,7 +206,7 @@ async def reopen_handler(update, context) -> None:
     bot_data = context.application.bot_data
     store = bot_data["store"]
     settings = bot_data["settings"]
-    now = datetime.now(WITA)
+    now = datetime.now(LOCAL_TZ)
     idle = settings.followup_idle_minutes
     text = message.text or ""
 
@@ -252,7 +252,7 @@ async def reopen_handler(update, context) -> None:
             seed.question,
             reply_context,
             [replied_id],
-            to_wita_iso(datetime.now(WITA)),
+            to_local_iso(datetime.now(LOCAL_TZ)),
             settings.followup_max_turns,
         )
         store.append_turn(
@@ -260,7 +260,7 @@ async def reopen_handler(update, context) -> None:
             text,
             answer,
             message_ids,
-            to_wita_iso(datetime.now(WITA)),
+            to_local_iso(datetime.now(LOCAL_TZ)),
             settings.followup_max_turns,
             question_message_id=qid if isinstance(qid, int) else None,
         )
@@ -284,7 +284,7 @@ async def selesai_command(update, context) -> None:
     settings = bot_data.get("settings")
     existed, last_id = session_ui.end_session(
         bot_data["store"],
-        datetime.now(WITA),
+        datetime.now(LOCAL_TZ),
         getattr(settings, "followup_idle_minutes", None),
     )
     if not existed:

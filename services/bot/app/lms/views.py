@@ -7,11 +7,12 @@ from datetime import datetime, timedelta
 from typing import Sequence
 
 from app import texts
-from app.lms.format import WITA, day_label, format_date, format_deadline, to_local
+from app.lms.format import LOCAL_TZ, day_label, format_date, format_deadline, to_local
 from app.lms.models import Assignment, ScheduleEntry
 from app.lms.parse import normalize
 from app.lms.schedule_source import day_index
 from app.lms.store import LmsStore
+from app.tz import tz_label
 
 MAX_TASK_LINES = 15
 MAX_MATERI_LINES = 12
@@ -147,7 +148,7 @@ def format_materi(rows: Sequence, query: str) -> str:
 
 def build_digest(store: LmsStore, now: datetime) -> str:
     """Daily digest for the ``lms`` routine: today's schedule plus pending tasks."""
-    local = now.astimezone(WITA)
+    local = now.astimezone(LOCAL_TZ)
     now_ts = int(now.timestamp())
     lines = [texts.LMS_DIGEST_HEADER.format(date=format_date(local)), "", texts.LMS_DIGEST_SCHEDULE]
     today = store.list_schedule(local.weekday())
@@ -177,7 +178,7 @@ def build_ask_context(store: LmsStore, now: datetime) -> str:
     """Deterministic block for /ask: weekly schedule plus pending tasks, absolute dates."""
     now_ts = int(now.timestamp())
     local = to_local(now_ts)
-    lines = [texts.LMS_ASK_BLOCK_HEADER, f"Sekarang: {format_date(local)} {local:%H:%M} WITA"]
+    lines = [texts.LMS_ASK_BLOCK_HEADER, f"Sekarang: {format_date(local)} {local:%H:%M} {tz_label(local)}"]
     lines.append(texts.LMS_ASK_SCHEDULE)
     entries = store.list_schedule()
     if not entries:

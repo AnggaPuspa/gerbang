@@ -29,8 +29,8 @@ from app.agent.tools_preview import build_preview_tools
 from app.logging_setup import RedactionFilter
 from app.store import Store
 
-WITA = timezone(timedelta(hours=8))
-NOW = datetime(2026, 1, 5, 8, 30, tzinfo=WITA)
+LOCAL_TZ = timezone(timedelta(hours=8))
+NOW = datetime(2026, 1, 5, 8, 30, tzinfo=LOCAL_TZ)
 URL = "https://drive-mcp.example.id/p/AbCdEf0123456789xyz"
 
 

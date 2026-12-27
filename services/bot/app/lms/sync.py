@@ -23,7 +23,7 @@ from app.lms.client import (
     MoodleClient,
 )
 from app.lms.config import LmsConfig
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.course_plan import plan_courses
 from app.lms.materials import sync_materials
 from app.lms.models import Course
@@ -72,7 +72,7 @@ def token_fingerprint(token: str) -> str:
 
 
 def start_of_today_ts(now: datetime) -> int:
-    local = now.astimezone(WITA)
+    local = now.astimezone(LOCAL_TZ)
     return int(local.replace(hour=0, minute=0, second=0, microsecond=0).timestamp())
 
 

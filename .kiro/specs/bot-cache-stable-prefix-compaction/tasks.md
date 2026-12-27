@@ -2,7 +2,7 @@
 
 ## A. Cache-stable prefix and dynamic tail
 - [x] Remove the time line from `_HEAD`; `chat_system_prompt()` and `routine_system_prompt()` take no time.
-- [x] `app/agent/tail.py`: time with weekday and WITA, service status line.
+- [x] `app/agent/tail.py`: time with weekday and UTC, service status line.
 - [x] Runner appends the tail once to the first user message (text part for vision), not per loop iteration, not persisted.
 - [x] Move the service status line out of the primer; primer stays in the system message, stable until TTL refresh.
 - [x] Sort tools by name in `ToolRegistry.openai_tools`.

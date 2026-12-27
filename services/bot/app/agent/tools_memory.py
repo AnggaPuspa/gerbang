@@ -18,6 +18,7 @@ from app.memory.hindsight import (
     HindsightWriter,
     is_valid_bank_id,
 )
+from app.tz import tz_label
 
 log = logging.getLogger(__name__)
 
@@ -68,8 +69,8 @@ def _cut(text: str, limit: int) -> str:
 
 
 def _when(value: object) -> str:
-    """ISO timestamp -> 'YYYY-MM-DD HH:MM' in WITA; '-' when missing or unreadable."""
-    from app.lms.format import WITA
+    """ISO timestamp -> 'YYYY-MM-DD HH:MM' in the configured zone; '-' when missing or unreadable."""
+    from app.lms.format import LOCAL_TZ
 
     if not isinstance(value, str) or not value.strip():
         return "-"
@@ -79,7 +80,7 @@ def _when(value: object) -> str:
         return value[:16]
     if dt.tzinfo is None:
         return dt.strftime("%Y-%m-%d %H:%M")
-    return dt.astimezone(WITA).strftime("%Y-%m-%d %H:%M") + " WITA"
+    return dt.astimezone(LOCAL_TZ).strftime("%Y-%m-%d %H:%M") + f" {tz_label()}"
 
 
 def _bank_arg(args: dict) -> str | None:

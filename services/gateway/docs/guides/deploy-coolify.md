@@ -67,9 +67,9 @@ Stage 2 (live tools) needs two more things:
 
 | Where | Variable | Value |
 |---|---|---|
-| Drive | `LMS_LIVE_ENABLED` | `true` |
+| Drive | `LMS_ENABLED` | `true` |
 | Drive | `LMS_WS_TOKEN` | Moodle web service token of the user. Stays on Drive, never on the gateway. |
-| Drive | `LMS_BASE_URL` | Optional, default `https://lms.example.ac.id` |
+| Drive | `LMS_BASE_URL` | Optional, default `https://lms.example.com` |
 | Drive | `LMS_GRADES_ENABLED` | Optional, default `false`. `lms_nilai` exists only when `true`. |
 | Gateway | `LMS_TOOL_ALLOWLIST` | `lms_jadwal,lms_tugas,lms_cari_materi,lms_status,lms_tugas_detail,lms_baca_materi,lms_materi_baru,lms_pengumuman,lms_quiz` (add `lms_nilai` only if you want grades) |
 

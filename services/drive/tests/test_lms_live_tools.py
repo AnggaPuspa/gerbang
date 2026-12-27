@@ -24,13 +24,12 @@ from app.main import create_app
 from app.mcp_server import build_mcp_server
 from app.paths import Drive
 from app.writer import write_supported
-from tests.conftest import TOKEN
 from tests.helpers import make_pdf, write
-from tests.test_write_tools import READ_TOOLS, WRITE_TOOLS, payload, rpc
+from tests.test_write_tools import LMS_SNAPSHOT_TOOLS, READ_TOOLS, WRITE_TOOLS, payload, rpc
 
 pytestmark = pytest.mark.anyio
 
-BASE = "https://lms.example.ac.id"
+BASE = "https://lms.example.com"
 WSTOKEN = "ws-secret-token-1234567890abcdef"
 NOW = 1_750_000_000.0
 HOUR = 3600
@@ -184,7 +183,7 @@ def names_of(settings: Settings, **kw: Any) -> set[str]:
 
 
 def test_defaults_off_keeps_counts(settings: Settings) -> None:
-    assert len(names_of(settings)) == 11
+    assert len(names_of(settings)) == 7  # LMS off: no snapshot or live tool
     assert names_of(replace(settings, lms_live_enabled=True)) & LIVE_TOOLS == set()  # no token
     assert names_of(replace(settings, lms_ws_token=WSTOKEN)) & LIVE_TOOLS == set()  # not enabled
 
@@ -202,7 +201,7 @@ def test_enabled_counts(settings: Settings, moodle: Moodle) -> None:
 def test_enabled_with_write_mode(settings: Settings, moodle: Moodle) -> None:
     on = replace(settings_for(settings, lms_grades_enabled=True), write_enabled=True)
     names = names_of(on, lms_transport=httpx.MockTransport(moodle))
-    assert names == READ_TOOLS | PREVIEW | WRITE_TOOLS | LIVE_TOOLS | {"lms_nilai"}
+    assert names == READ_TOOLS | LMS_SNAPSHOT_TOOLS | PREVIEW | WRITE_TOOLS | LIVE_TOOLS | {"lms_nilai"}
     assert len(names) == 16 + 6
 
 

@@ -142,8 +142,8 @@ def _facts(msg, flag=True, media=True):
     if media:
         bd["media"] = object()
     from datetime import datetime
-    from app.store import WITA
-    return d.build_facts(msg, bd, datetime(2025, 1, 1, tzinfo=WITA))
+    from app.store import LOCAL_TZ
+    return d.build_facts(msg, bd, datetime(2025, 1, 1, tzinfo=LOCAL_TZ))
 
 
 def test_build_facts_voice_flag_needs_setting_and_worker():

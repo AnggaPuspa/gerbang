@@ -27,6 +27,7 @@ def collect_secrets(settings: Settings) -> tuple[str, ...]:
         settings.nvidia_api_key,
         settings.gemini_api_key,
         settings.groq_api_key,
+        settings.llm_api_key,
         settings.deepseek_api_key,
         settings.mcp_auth_token,
         settings.drive_mcp_token,

@@ -1,13 +1,15 @@
 """Which Drive files are auto-ingested, and into which Hindsight bank.
 
-    notes/**            -> bank notes
-    courses/_lms/**   -> bank courses (other courses folders and files are not ingested)
+    <notes>/**             -> bank <notes>        (GERBANG_BANK_NOTES, default notes)
+    <courses>/_lms/**      -> bank <courses>      (GERBANG_BANK_COURSES, default courses;
+                                                   other course folders are not ingested)
     projects/<bank>/**     -> bank <bank>, only for allowlisted banks
     everything else        -> not ingested (this includes dokumen/)
 
 Paths under an INGEST_EXCLUDE_PATHS prefix are never ingested, whichever rule matches.
 
-The bank 'personal' and the tag 'seed' are refused no matter what.
+The profile bank (GERBANG_BANK_PROFILE, default profile) and the tag 'seed' are refused
+no matter what.
 """
 
 from __future__ import annotations
@@ -15,13 +17,19 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from app.config import FORBIDDEN_BANKS, FORBIDDEN_TAGS, normalize_exclude_paths
+from app.config import (
+    COURSES_BANK,
+    FORBIDDEN_BANKS,
+    FORBIDDEN_TAGS,
+    NOTES_BANK,
+    normalize_exclude_paths,
+)
 from app.paths import is_under, is_visible_rel
 
 INGEST_EXTENSIONS = frozenset({".md", ".txt", ".pdf", ".docx"})
-DIRECT_FOLDERS = ("notes",)
-TUGAS_BANK = "courses"
-TUGAS_INGEST_FOLDER = "courses/_lms"
+DIRECT_FOLDERS = (NOTES_BANK,)
+TUGAS_BANK = COURSES_BANK
+TUGAS_INGEST_FOLDER = f"{COURSES_BANK}/_lms"
 PROJECTS_FOLDER = "projects"
 DOCUMENT_ID_PREFIX = "drive:"
 

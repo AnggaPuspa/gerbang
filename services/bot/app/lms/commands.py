@@ -13,10 +13,10 @@ from telegram.ext import ContextTypes
 from app import texts
 from app.drive.reader import DriveReader
 from app.lms import views
-from app.lms.format import WITA, format_date
-from app.lms.materials import search_materials
+from app.lms.format import LOCAL_TZ, format_date
 from app.lms.notify import SNOOZE_KEY
-from app.lms.sync import STATUS_PAUSED, STATUS_OK, LmsSync
+from app.lms.sync import STATUS_OK, STATUS_PAUSED, LmsSync
+from app.tz import tz_label
 from app.ui import lms_hub
 from app.ui.nav import send_screen
 from app.uploads.folder_choice import refs_for_courses
@@ -53,7 +53,7 @@ async def jadwal_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         await _reply(update, texts.LMS_DISABLED)
         return
     arg = command_args(update.effective_message.text if update.effective_message else "")
-    if views.parse_jadwal_arg(arg, _now(context).astimezone(WITA)) is None:
+    if views.parse_jadwal_arg(arg, _now(context).astimezone(LOCAL_TZ)) is None:
         await _reply(update, texts.JADWAL_USAGE)
         return
     if update.effective_message is not None:
@@ -83,7 +83,7 @@ async def materi_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         await send_screen(update.effective_message, result)
 
 def _format_ts(ts: int) -> str:
-    local = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(WITA)
+    local = datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(LOCAL_TZ)
     return f"{format_date(local)} {local:%H:%M}"
 
 
@@ -94,7 +94,7 @@ def format_lms_status(sync: LmsSync, now_ts: int) -> str:
     if last and last.isdigit():
         status = store.get_state("last_status") or "-"
         lines.append(
-            texts.LMS_STATUS_LINE_SYNC.format(when=_format_ts(int(last)) + " WITA", status=status)
+            texts.LMS_STATUS_LINE_SYNC.format(when=_format_ts(int(last)) + f" {tz_label()}", status=status)
         )
     else:
         lines.append(texts.LMS_STATUS_NEVER)
@@ -112,7 +112,7 @@ def format_lms_status(sync: LmsSync, now_ts: int) -> str:
     elif ka and ka.isdigit():
         lines.append(
             texts.LMS_STATUS_KEEPALIVE.format(
-                when=_format_ts(int(ka)) + " WITA",
+                when=_format_ts(int(ka)) + f" {tz_label()}",
                 status=store.get_state("keepalive_status") or "-",
             )
         )

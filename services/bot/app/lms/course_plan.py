@@ -14,10 +14,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Iterable
 
+from app.config import COURSES_BANK
 from app.lms.course_names import normalize_course
 from app.lms.semester import FALLBACK_SLUG, current_semester, semester_from_date
 
-BANK = "courses"
+BANK = COURSES_BANK
 MAX_COURSES = 50
 
 

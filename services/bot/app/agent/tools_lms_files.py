@@ -17,6 +17,7 @@ from app.agent import copy as agent_copy
 from app.agent import preview as pv
 from app.agent.hints import did_you_mean
 from app.agent.tools import Risk, Tool, ToolContext
+from app.config import COURSES_BANK
 from app.drive.reader import DriveError
 from app.drive.send import send_document
 from app.lms.client import LmsDownloadRefused, LmsError, LmsTokenError, same_origin
@@ -69,7 +70,7 @@ PREVIEW_NEEDS_DRIVE = (
 )
 PREVIEW_READY = "Tombol {label} untuk {name} sudah disiapkan (berlaku {expires}). Jangan tulis URL."
 PREVIEW_FAILED = "Pratinjau belum bisa disiapkan ({reason}) Tawarkan destination telegram."
-_MATERI_PREFIX = "courses/_materi/"
+_MATERI_PREFIX = f"{COURSES_BANK}/_materi/"
 
 _SAFE_NAME = re.compile(r"[^\w .()\-]")
 

@@ -41,7 +41,7 @@ These checks need the real providers, the real gerbang-drive and a phone. Run th
 2. **Plain question.** Send a plain question such as `siapa aku?`. Check for a normal answer with status lines and the buttons **Simpan ke Memori** and **Obrolan Baru**.
 3. **Combined request.** Send one request that needs several sources, for example: cek deadline tugas LMS, cari file materinya di Drive, lalu simpan ringkasannya ke Second Brain. Check that it uses LMS, a file tool and `note_save`, and that the note appears in `/last`.
 4. **Screenshot.** Send a screenshot. Check that the agent reads it and the answer has **Simpan ke Second Brain**.
-5. **Create the three routines by chat.** Send the three examples from Agent routines (`Tiap pagi jam 07.30 WITA ...`, `Tiap Minggu jam 20.00 WITA ...`, `Ingetin aku besok jam 09.00 WITA kirim laporan.`). Open `/menu` -> ⏰ Rutinitas and check names, schedules and kinds.
+5. **Create the three routines by chat.** Send the three examples from Agent routines (`Tiap pagi jam 07.30 UTC ...`, `Tiap Minggu jam 20.00 UTC ...`, `Ingetin aku besok jam 09.00 UTC kirim laporan.`). Open `/menu` -> ⏰ Rutinitas and check names, schedules and kinds.
 6. **Run now.** Run one routine from the list or by chat and check that the result arrives.
 7. **Quiet routine.** Make sure the LMS has no assignment due within 3 days. Check that the 07.30 routine sends nothing on its own run, and that a manual run says `Tidak ada yang perlu dilaporkan.`
 8. **Restart.** Restart the container. Check that the routines are still listed, and that a routine that came due during the restart fires once.

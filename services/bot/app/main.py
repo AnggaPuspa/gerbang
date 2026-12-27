@@ -65,7 +65,7 @@ from app.routines.runner import RoutineRunner
 from app.routines.seed import seed_default_routines
 from app.scheduler import build_scheduler
 from app.security import register_gate
-from app.store import WITA, Store
+from app.store import LOCAL_TZ, Store
 from app.study.courses import matkul_callback, matkul_command
 from app.study.refresher import (
     BOT_DATA_CHAT_ID,
@@ -170,7 +170,7 @@ def _purge_ask_data(application: Application) -> None:
     if store is None or settings is None:
         return
     try:
-        store.purge_ask_data(datetime.now(WITA), settings.followup_idle_minutes)
+        store.purge_ask_data(datetime.now(LOCAL_TZ), settings.followup_idle_minutes)
     except Exception as exc:  # noqa: BLE001 - housekeeping must not block startup
         logger.error("ask data purge failed (%s)", type(exc).__name__)
 

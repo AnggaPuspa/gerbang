@@ -17,7 +17,7 @@ The primer stays appended to the system message. Decision: it is stable until `P
 The service status line moved out of the primer (the Drive tool count changes when MCP reconnects) into the tail. `build_primer(bot_data)` no longer takes the registry.
 
 ## Dynamic tail (`app/agent/tail.py`)
-`build_tail(now, bot_data, registry)` returns `"\n\n[Info saat ini]\nSekarang: Senin, 5 Januari 2026, 08:30 WITA.\nLayanan: ..."`. `AgentRunner._run` builds it once and `_user_message` appends it to the text of the first user message (to the text part for vision messages). The handlers store `context_user_text` (raw), and the runner returns no tail to them, so nothing is persisted. The tail is trusted system text, not user data.
+`build_tail(now, bot_data, registry)` returns `"\n\n[Info saat ini]\nSekarang: Senin, 5 Januari 2026, 08:30 UTC.\nLayanan: ..."`. `AgentRunner._run` builds it once and `_user_message` appends it to the text of the first user message (to the text part for vision messages). The handlers store `context_user_text` (raw), and the runner returns no tail to them, so nothing is persisted. The tail is trusted system text, not user data.
 `shrink_request` keeps the last user message (capped at 2000 characters); a very long user text could lose its tail on that one fallback retry. The shrink path never changes the stable prefix of the primary provider.
 
 ## Provider adapters

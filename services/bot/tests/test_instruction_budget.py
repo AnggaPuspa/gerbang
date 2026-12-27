@@ -91,7 +91,7 @@ def test_micro_rules_live_in_tool_descriptions():
     assert "Sampaikan hasilnya" in d["lms_tugas_cek"]
     assert "<hasil-baca-media>" in d["drive_upload"] and "usulan-nama" in d["drive_upload"]
     assert "tombol Buka" in d["note_save"]
-    assert "tanpa menanyakan" in d["routine_create"] and "WITA" in d["routine_create"]
+    assert "tanpa menanyakan" in d["routine_create"] and "zona waktu bot" in d["routine_create"]
     assert "ruang dan dosen" in d["lms_jadwal"]
     assert "Pengumuman dosen" in d["lms_pengumuman"]
     # the prompt no longer repeats them

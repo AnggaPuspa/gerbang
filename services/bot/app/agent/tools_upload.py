@@ -11,7 +11,14 @@ from typing import Any
 
 from app.agent.preview_auto import attach_saved
 from app.agent.tools import Risk, Tool, ToolContext
-from app.agent.upload_routing import ASK_PREFIX, Routing, ask_course, redirect_flat, routing_for
+from app.agent.upload_routing import (
+    ASK_PREFIX,
+    Routing,
+    ask_course,
+    redirect_flat,
+    routing_for,
+)
+from app.config import COURSES_BANK
 from app.lms.parse import normalize
 from app.naming import build_upload_filename
 from app.uploads.client import DriveUploader, UploadError
@@ -71,7 +78,7 @@ def clean_folder(folder: str | None) -> str | None:
             return None
         if seg.lower() in _BLOCKED_SEGMENTS:
             return None
-    if len(parts) >= 2 and parts[0].lower() == "courses" and parts[1].lower().startswith("_lms"):
+    if len(parts) >= 2 and parts[0].lower() == COURSES_BANK and parts[1].lower().startswith("_lms"):
         return None
     if any(p.lower().endswith(".db") for p in parts):
         return None
@@ -99,10 +106,10 @@ def choose_folder(texts: list[str], filename: str, courses: list[str]) -> str | 
         hay = _norm_words(text)
         for _n, key, course in known:
             if f" {key} " in hay:
-                return f"courses/{course}"
+                return f"{COURSES_BANK}/{course}"
         plain = normalize(text).replace("-", " ")
         if _COURSE_WORDS.search(plain):
-            return "courses"
+            return COURSES_BANK
         if _NOTE_WORDS.search(plain):
             return "notes"
         if _PERSONAL_WORDS.search(plain):
@@ -250,7 +257,7 @@ def build_upload_tools(uploader: DriveUploader, settings: Any, reader: Any = Non
             folder = choose_folder(texts, filename, [])
             if folder is None:
                 return ASK_FOLDER, False
-            if folder == "courses" and routing.courses:
+            if folder == COURSES_BANK and routing.courses:
                 return ask_course(routing.courses), False  # a course file with no course named
             note = f"Folder: {folder} (umum, tidak ada matkul yang disebut)\n"
 

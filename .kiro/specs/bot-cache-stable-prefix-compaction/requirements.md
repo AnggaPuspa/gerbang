@@ -13,7 +13,7 @@ across the 8-pair history window with a deterministic summary.
 - R1.3 The primer (banks and `<profil-pengguna>` block) stays in the system message. It changes only when `PrimerCache` refreshes after `PRIMER_TTL_SECONDS`.
 
 ### R2. Dynamic tail
-- R2.1 The current time as `Sekarang: <weekday>, <d month yyyy>, HH:MM WITA.` and one service status line (LMS, Drive tool count, drive_send, drive_upload) are appended to the end of the first user message of the turn.
+- R2.1 The current time as `Sekarang: <weekday>, <d month yyyy>, HH:MM UTC.` and one service status line (LMS, Drive tool count, drive_send, drive_upload) are appended to the end of the first user message of the turn.
 - R2.2 The attachment list already travels in the user request text and stays there.
 - R2.3 The tail is added once per turn. It is not repeated inside agent loop iterations and earlier messages are never rewritten.
 - R2.4 The tail is never stored in the chat context. Stored user rows stay the raw user text.

@@ -47,11 +47,11 @@ from app.capture.service import (
 from app.capture import handlers as capture_handlers
 from app.media import handlers as media_handlers
 from app.media import voice as media_voice
-from app.store import WITA
+from app.store import LOCAL_TZ
 from app.uploads import snippets as snippet_mod
 from app.uploads.fence import fence as fence_text
-from app.uploads.fence import neutralize, safe_name
-from app.uploads.intent import is_submit_only, is_upload_intent, mentions_attachment
+from app.uploads.fence import safe_name
+from app.uploads.intent import is_submit_only
 from app.uploads.recent import RECENT_KEY
 from app.agent.attachment_list import (  # noqa: F401 - re-exported for callers and tests
     HEAVY_CHARS,
@@ -96,7 +96,7 @@ def _now(bot_data: Any) -> datetime:
             return clock.now()
     except Exception as exc:  # noqa: BLE001 - a broken clock must not stop the agent
         log.warning("clock failed: %s", type(exc).__name__)
-    return datetime.now(WITA)
+    return datetime.now(LOCAL_TZ)
 
 
 def _tool_ctx(bot_data: dict, bot: Any, chat_id: Any, now: datetime) -> ToolContext:

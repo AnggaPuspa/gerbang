@@ -35,9 +35,9 @@ def jobs(env, with_sync=True):
 
 
 def test_defaults_and_overrides():
-    cfg = LmsConfig.from_env({"LMS_WS_TOKEN": "t"})
+    cfg = LmsConfig.from_env({"LMS_ENABLED": "true", "LMS_BASE_URL": "https://lms.example.com", "LMS_WS_TOKEN": "t"})
     assert cfg.keepalive_enabled and cfg.keepalive_interval_hours == 6 and cfg.keepalive_active
-    cfg = LmsConfig.from_env({"LMS_WS_TOKEN": "t", "LMS_KEEPALIVE_ENABLED": "false"})
+    cfg = LmsConfig.from_env({"LMS_ENABLED": "true", "LMS_BASE_URL": "https://lms.example.com", "LMS_WS_TOKEN": "t", "LMS_KEEPALIVE_ENABLED": "false"})
     assert not cfg.keepalive_active
     assert not LmsConfig.from_env({}).keepalive_active
 
@@ -53,7 +53,7 @@ def test_defaults_and_overrides():
 )
 def test_invalid_values_name_variable(var, value):
     with pytest.raises(ConfigError) as err:
-        Settings.from_env({**BASE, "LMS_WS_TOKEN": "t", var: value})
+        Settings.from_env({**BASE, "LMS_ENABLED": "true", "LMS_BASE_URL": "https://lms.example.com", "LMS_WS_TOKEN": "t", var: value})
     assert err.value.variable == var
 
 
@@ -61,16 +61,16 @@ def test_invalid_values_name_variable(var, value):
 
 
 def test_job_registered_with_interval_and_jitter():
-    job = jobs({"LMS_WS_TOKEN": "t", "LMS_KEEPALIVE_INTERVAL_HOURS": "4"})[sched.LMS_KEEPALIVE_JOB_ID]
+    job = jobs({"LMS_ENABLED": "true", "LMS_BASE_URL": "https://lms.example.com", "LMS_WS_TOKEN": "t", "LMS_KEEPALIVE_INTERVAL_HOURS": "4"})[sched.LMS_KEEPALIVE_JOB_ID]
     assert job.trigger.interval == timedelta(hours=4)
     assert job.trigger.jitter == sched.KEEPALIVE_JITTER_SECONDS
-    assert sched.LMS_SYNC_JOB_ID in jobs({"LMS_WS_TOKEN": "t"})  # independent job
+    assert sched.LMS_SYNC_JOB_ID in jobs({"LMS_ENABLED": "true", "LMS_BASE_URL": "https://lms.example.com", "LMS_WS_TOKEN": "t"})  # independent job
 
 
 def test_no_job_without_token_or_when_disabled():
     assert sched.LMS_KEEPALIVE_JOB_ID not in jobs({})
-    assert sched.LMS_KEEPALIVE_JOB_ID not in jobs({"LMS_WS_TOKEN": "t", "LMS_KEEPALIVE_ENABLED": "false"})
-    assert sched.LMS_KEEPALIVE_JOB_ID not in jobs({"LMS_WS_TOKEN": "t"}, with_sync=False)
+    assert sched.LMS_KEEPALIVE_JOB_ID not in jobs({"LMS_ENABLED": "true", "LMS_BASE_URL": "https://lms.example.com", "LMS_WS_TOKEN": "t", "LMS_KEEPALIVE_ENABLED": "false"})
+    assert sched.LMS_KEEPALIVE_JOB_ID not in jobs({"LMS_ENABLED": "true", "LMS_BASE_URL": "https://lms.example.com", "LMS_WS_TOKEN": "t"}, with_sync=False)
 
 
 def test_job_swallows_failures():
@@ -91,9 +91,9 @@ def test_success_is_silent_records_and_uses_one_call():
 
 
 def test_runs_during_quiet_hours():
-    from app.lms.format import WITA
+    from app.lms.format import LOCAL_TZ
 
-    night = datetime(2025, 6, 10, 23, 30, tzinfo=WITA)
+    night = datetime(2025, 6, 10, 23, 30, tzinfo=LOCAL_TZ)
     moodle, sink = FakeMoodle(), Sink()
     sync, _ = build(moodle, sink, night)
     assert run(sync.keepalive()).status == STATUS_OK

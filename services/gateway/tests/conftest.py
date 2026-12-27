@@ -37,6 +37,9 @@ def make_env(tmp_path: Path, **overrides: str) -> dict[str, str]:
         "UPSTREAM_API_KEY": "upstream-secret-key-value",
         "STATIC_API_KEYS": "static-key-0123456789abcdefghij",
         "STATE_DIR": str(tmp_path / "state"),
+        # The shipped default is read-only (no retain); most tests exercise the write path.
+        "TOOL_ALLOWLIST": "list_banks,recall,reflect,retain",
+        "STATIC_KEY_TOOL_POLICY": "full",
     }
     env.update(overrides)
     return env

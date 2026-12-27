@@ -22,7 +22,7 @@ from app.capture.cleaning import is_url_only
 from app.memory import followup
 from app.memory.history import AnswerState
 from app.routing import MessageFacts, MessageKind, ReplyTarget, Route, decide_route
-from app.store import WITA
+from app.store import LOCAL_TZ
 from app.study import refresher
 from app.ui import prompts
 
@@ -194,7 +194,7 @@ async def dispatch(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if message is None:
         return
     bot_data = context.application.bot_data
-    facts = build_facts(message, bot_data, datetime.now(WITA))
+    facts = build_facts(message, bot_data, datetime.now(LOCAL_TZ))
     route = decide_route(facts)
 
     if route is Route.COMMAND:

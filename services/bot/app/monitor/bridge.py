@@ -13,7 +13,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-BANKS: tuple[str, ...] = ("courses", "notes")
+from app.config import COURSES_BANK, NOTES_BANK
+
+BANKS: tuple[str, ...] = (COURSES_BANK, NOTES_BANK)
 MAX_ERROR_CHARS = 200
 
 _GENERIC_SECRET = re.compile(
@@ -114,7 +116,7 @@ class CourseScan:
         return self.error is None
 
 
-def list_course_folders(path: str, bank_folder: str = "courses") -> CourseScan:
+def list_course_folders(path: str, bank_folder: str = COURSES_BANK) -> CourseScan:
     """Count files per course folder under ``bank_folder``; never raises."""
     from app.study.courses import matkul_of  # lazy: courses imports this module
 

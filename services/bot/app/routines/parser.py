@@ -27,7 +27,8 @@ from app.routines.model import (
     ScheduleSpec,
     validate_routine,
 )
-from app.routines.schedule import resolve_local
+from app.routines.schedule import ZONE_ALIASES, resolve_local
+from app.tz import ZONE_NAME
 
 MAX_INPUT_CHARS = 4000  # bounds regex work; the purpose limit is 1000
 
@@ -78,7 +79,7 @@ AssistResult = ParseResult | AIUnavailableNotice
 
 _I = re.IGNORECASE
 
-_ZONES = {"WIB": "Asia/Jakarta", "WITA": "Asia/Makassar", "WIT": "Asia/Jayapura"}
+_ZONES = ZONE_ALIASES
 
 _DAY_WORD = r"(?:senin|selasa|rabu|kamis|jum['’]?at|sabtu|minggu|ahad)"
 _DAY_INDEX = {
@@ -428,7 +429,7 @@ def _parse(
     if not text.strip():
         return NeedsHelp()
     if not _valid_zone(default_tz):
-        default_tz = "Asia/Makassar"
+        default_tz = ZONE_NAME
 
     spec, rest = _extract_schedule(text, now, default_tz)
     if spec is None:
@@ -512,7 +513,7 @@ def _parse_router_reply(
     if obj is None:
         return NeedsHelp()
     if not _valid_zone(default_tz):
-        default_tz = "Asia/Makassar"
+        default_tz = ZONE_NAME
 
     kind = obj.get("kind")
     if not isinstance(kind, str) or kind not in KIND_VALUES:

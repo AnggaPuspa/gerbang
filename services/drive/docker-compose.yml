@@ -21,7 +21,7 @@ services:
       HINDSIGHT_API_TENANT_API_KEY: ${HINDSIGHT_API_TENANT_API_KEY:-}
       MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-drive-mcp.example.com,localhost,127.0.0.1}
       INGEST_ENABLED: ${INGEST_ENABLED:-true}
-      INGEST_PROJECT_BANKS: ${INGEST_PROJECT_BANKS:-wiki-beta,quiz-gamma,app-delta,app-alpha}
+      INGEST_PROJECT_BANKS: ${INGEST_PROJECT_BANKS:-}
       INGEST_EXCLUDE_PATHS: ${INGEST_EXCLUDE_PATHS:-}
       INGEST_DEBOUNCE_SECONDS: ${INGEST_DEBOUNCE_SECONDS:-30}
       INGEST_SCAN_INTERVAL_SECONDS: ${INGEST_SCAN_INTERVAL_SECONDS:-60}
@@ -41,11 +41,11 @@ services:
       # Kosong = kunci diturunkan dari DRIVE_MCP_TOKEN. Isi (min 24 karakter) untuk kunci terpisah.
       PREVIEW_SIGNING_KEY: ${PREVIEW_SIGNING_KEY:-}
       PREVIEW_MAX_MB: ${PREVIEW_MAX_MB:-100}
-      # LMS live (read-only Moodle). Tool live hanya terdaftar bila LMS_LIVE_ENABLED=true DAN
-      # LMS_WS_TOKEN terisi. Isi token lewat environment Coolify, jangan di file ini.
-      LMS_LIVE_ENABLED: ${LMS_LIVE_ENABLED:-false}
+      # LMS (read-only Moodle), mati secara bawaan. Dengan LMS_ENABLED=true, LMS_BASE_URL wajib diisi;
+      # tool live butuh LMS_WS_TOKEN juga. Isi token lewat environment, jangan di file ini.
+      LMS_ENABLED: ${LMS_ENABLED:-false}
       LMS_WS_TOKEN: ${LMS_WS_TOKEN:-}
-      LMS_BASE_URL: ${LMS_BASE_URL:-https://lms.example.ac.id}
+      LMS_BASE_URL: ${LMS_BASE_URL:-}
       LMS_GRADES_ENABLED: ${LMS_GRADES_ENABLED:-false}
       LMS_LIVE_MAX_ATTACH: ${LMS_LIVE_MAX_ATTACH:-3}
       LMS_LIVE_MAX_MB: ${LMS_LIVE_MAX_MB:-8}
@@ -53,6 +53,10 @@ services:
       LMS_LIVE_TIMEOUT_SECONDS: ${LMS_LIVE_TIMEOUT_SECONDS:-20}
       LMS_LIVE_CONCURRENCY: ${LMS_LIVE_CONCURRENCY:-2}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      GERBANG_TIMEZONE: ${GERBANG_TIMEZONE:-UTC}
+      GERBANG_BANK_PROFILE: ${GERBANG_BANK_PROFILE:-profile}
+      GERBANG_BANK_NOTES: ${GERBANG_BANK_NOTES:-notes}
+      GERBANG_BANK_COURSES: ${GERBANG_BANK_COURSES:-courses}
     volumes:
       # Mount rw literal: Coolify menolak variabel di bagian target volume. Proteksi tulis saat
       # DRIVE_WRITE_ENABLED=false ada di lapisan aplikasi (tool tulis tidak terdaftar), bukan di

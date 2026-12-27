@@ -10,7 +10,6 @@ import asyncio
 import logging
 from dataclasses import dataclass
 from datetime import datetime
-from zoneinfo import ZoneInfo
 
 from telegram import Update
 from telegram.ext import ContextTypes
@@ -20,10 +19,11 @@ from app.ai.openrouter import RouterStatus
 from app.monitor.bridge import BANKS, BridgeReport, read_bridge
 from app.monitor.health import CheckResult, check_hindsight_health, check_http_health
 from app.store import DayCounts
+from app.tz import LOCAL_TZ
 
 logger = logging.getLogger(__name__)
 
-WITA = ZoneInfo("Asia/Makassar")
+
 
 
 @dataclass(frozen=True)
@@ -36,10 +36,11 @@ class StatusData:
     drive: CheckResult | None = None
     bridge: BridgeReport | None = None  # None or not readable -> tidak terbaca
     router: RouterStatus | None = None
+    drive_enabled: bool = True  # False when gerbang-drive is not configured
 
 
 def _format_time(now: datetime) -> str:
-    local = now.astimezone(WITA)
+    local = now.astimezone(LOCAL_TZ)
     month = texts.STATUS_MONTHS[local.month - 1]
     return f"{local.day} {month} {local.year}, {local:%H:%M}"
 
@@ -70,29 +71,31 @@ def format_status(data: StatusData) -> str:
             texts.STATUS_HINDSIGHT_UNREADABLE,
         )
     )
-    lines.append(
-        _health_line(
-            data.drive,
-            texts.STATUS_DRIVE_OK,
-            texts.STATUS_DRIVE_BAD,
-            texts.STATUS_DRIVE_UNREADABLE,
-        )
-    )
-
-    bridge = data.bridge
-    for bank in reversed(BANKS):  # notes first, as in the design
-        if bridge is None or not bridge.readable:
-            lines.append(texts.STATUS_INGEST_UNREADABLE.format(bank=bank))
-            continue
-        stuck = sum(1 for p in bridge.stuck if p.bank_id == bank)
+    if not data.drive_enabled:
+        lines.append(texts.STATUS_DRIVE_OFF)
+    else:
         lines.append(
-            texts.STATUS_INGEST.format(
-                bank=bank,
-                pending=bridge.count(bank, "pending"),
-                stuck=stuck,
-                failed=bridge.count(bank, "error"),
+            _health_line(
+                data.drive,
+                texts.STATUS_DRIVE_OK,
+                texts.STATUS_DRIVE_BAD,
+                texts.STATUS_DRIVE_UNREADABLE,
             )
         )
+        bridge = data.bridge
+        for bank in reversed(BANKS):  # notes first, as in the design
+            if bridge is None or not bridge.readable:
+                lines.append(texts.STATUS_INGEST_UNREADABLE.format(bank=bank))
+                continue
+            stuck = sum(1 for p in bridge.stuck if p.bank_id == bank)
+            lines.append(
+                texts.STATUS_INGEST.format(
+                    bank=bank,
+                    pending=bridge.count(bank, "pending"),
+                    stuck=stuck,
+                    failed=bridge.count(bank, "error"),
+                )
+            )
 
     router = data.router
     if router is None:
@@ -122,7 +125,7 @@ async def _safe(name: str, coro):
 async def collect_status(
     *, settings, store, hindsight, router, now: datetime | None = None
 ) -> StatusData:
-    current = (now or datetime.now(WITA)).astimezone(WITA)
+    current = (now or datetime.now(LOCAL_TZ)).astimezone(LOCAL_TZ)
 
     async def captures() -> DayCounts:
         return store.count_captures_on(current.date())
@@ -135,14 +138,26 @@ async def collect_status(
     async def router_status() -> RouterStatus:
         return router.status()
 
+    async def nothing() -> None:
+        return None
+
+    drive_on = bool(settings.drive_mcp_health_url or settings.bridge_db_path)
     cap, hs, drive, br, rt = await asyncio.gather(
         _safe("captures", captures()),
         _safe("hindsight", check_hindsight_health(hindsight)),
-        _safe("drive_mcp", check_http_health("drive_mcp", settings.drive_mcp_health_url)),
-        _safe("bridge", bridge()),
+        _safe(
+            "drive_mcp",
+            check_http_health("drive_mcp", settings.drive_mcp_health_url)
+            if settings.drive_mcp_health_url
+            else nothing(),
+        ),
+        _safe("bridge", bridge() if settings.bridge_db_path else nothing()),
         _safe("router", router_status()),
     )
-    return StatusData(now=current, captures=cap, hindsight=hs, drive=drive, bridge=br, router=rt)
+    return StatusData(
+        now=current, captures=cap, hindsight=hs, drive=drive, bridge=br, router=rt,
+        drive_enabled=drive_on,
+    )
 
 
 async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:

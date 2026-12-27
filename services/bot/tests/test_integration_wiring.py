@@ -251,7 +251,7 @@ def test_followup_flow_with_note_forced_through_catat(h):
     assert any("Tersimpan" in t for t in out)
     assert h.router.calls == ["ask", "rewrite", "answer"]  # /catat asked nothing
 
-    session = h.store.get_ask_session(datetime.now(main.WITA), h.settings.followup_idle_minutes)
+    session = h.store.get_ask_session(datetime.now(main.LOCAL_TZ), h.settings.followup_idle_minutes)
     assert session is not None and len(h.store.get_turns(session.session_id)) == 2
 
     h.send("/selesai", 13)

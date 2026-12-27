@@ -22,7 +22,7 @@ Defaults below come from the code. Where compose differs, it is noted.
 | Variable | Default | Description |
 |---|---|---|
 | `STATIC_API_KEYS` | empty | Static keys for non-OAuth clients, comma-separated, at least 24 characters each. |
-| `STATIC_KEY_TOOL_POLICY` | `full` | `full` or `allowlist`. |
+| `STATIC_KEY_TOOL_POLICY` | `allowlist` | `allowlist` (static keys follow `TOOL_ALLOWLIST`) or `full` (every upstream tool). |
 | `UPSTREAM_MCP_URL` | `http://hindsight:8888/mcp/` | Multi-bank endpoint. In your own deployment use `http://<hindsight-container-name>:8888/mcp/`. |
 | `UPSTREAM_CONNECT_TIMEOUT` | `5` | Seconds (1 to 300). |
 | `UPSTREAM_READ_TIMEOUT` | `60` | Seconds (1 to 3600). |
@@ -32,7 +32,10 @@ Defaults below come from the code. Where compose differs, it is noted.
 
 | Variable | Default | Description |
 |---|---|---|
-| `TOOL_ALLOWLIST` | `list_banks,recall,reflect,retain` | Tools for OAuth clients. |
+| `TOOL_ALLOWLIST` | `list_banks,recall,reflect` | Tools clients may call. Read-only by default: add `retain` explicitly to allow writes. |
+| `GERBANG_BANK_PROFILE` | `profile` | Profile bank named in the default MCP instructions. |
+| `LMS_ENABLED` | `false` | Master switch for the LMS tools. `true` needs `DRIVE_UPSTREAM_ENABLED=true`. When off, `LMS_TOOL_ALLOWLIST` is ignored. |
+| `LMS_GRADES_ENABLED` | `false` | `lms_nilai` is dropped from `LMS_TOOL_ALLOWLIST` unless this is `true`. |
 | `TOOL_DENYLIST` | `delete,clear,drop,remove,purge,reset,wipe` | Substrings of tool names. Wins over the allowlist. |
 | `WRITE_TOOLS` | `retain,sync_retain` | Write tools. They require an explicit `bank_id`. |
 | `WRITE_BANK_DENYLIST` | empty | Banks that must not be written. The denylist is case-insensitive. |

@@ -11,11 +11,11 @@ import pytest
 
 from app import texts
 from app.memory.hindsight import Fact
-from app.store import WITA, Store, to_wita_iso
+from app.store import LOCAL_TZ, Store, to_local_iso
 from app.study import refresher
 from app.study.courses import ALL_SCOPE, Scope
 
-NOW = datetime(2025, 3, 10, 6, 0, tzinfo=WITA)
+NOW = datetime(2025, 3, 10, 6, 0, tzinfo=LOCAL_TZ)
 BANK = "courses"
 
 GOOD = json.dumps(
@@ -109,9 +109,9 @@ def test_all_scope_uses_every_folder(store):
 
 def test_reset_keeps_history_of_other_courses(store):
     other = ["datamining2-0", "datamining2-1", "basisdata-0"]
-    store.record_study_use(BANK, other, to_wita_iso(NOW))
+    store.record_study_use(BANK, other, to_local_iso(NOW))
     # exhaust the datamining pool so the scoped reset triggers
-    store.record_study_use(BANK, [f"datamining-{i}" for i in range(6)], to_wita_iso(NOW))
+    store.record_study_use(BANK, [f"datamining-{i}" for i in range(6)], to_local_iso(NOW))
     picked = select(store, Scope("matkul", "datamining"))
     assert len(picked) == refresher.PICK_COUNT
     assert all(f.id.startswith("datamining-") for f in picked)
@@ -122,7 +122,7 @@ def test_reset_keeps_history_of_other_courses(store):
 
 def test_all_scope_reset_clears_whole_bank(store):
     facts = make_facts()
-    store.record_study_use(BANK, [f.id for f in facts], to_wita_iso(NOW))
+    store.record_study_use(BANK, [f.id for f in facts], to_local_iso(NOW))
     select(store, ALL_SCOPE, facts)
     assert store.recent_study_ids(BANK) == set()
 

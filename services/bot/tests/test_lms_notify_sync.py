@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 import httpx
 
 from app.lms.client import MoodleClient
-from app.lms.format import WITA, format_deadline
+from app.lms.format import LOCAL_TZ, format_deadline
 from app.lms.models import Assignment
 from app.lms.notify import (
     SNOOZE_KEY,
@@ -62,7 +62,7 @@ def test_plan_ignores_past_deadline_and_merges_same_stage():
 
 def test_quiet_hours_wrap():
     def at(h, m=0):
-        return datetime(2025, 1, 1, h, m, tzinfo=WITA)
+        return datetime(2025, 1, 1, h, m, tzinfo=LOCAL_TZ)
 
     assert in_quiet_hours(at(23), "22:00", "06:00")
     assert in_quiet_hours(at(5, 59), "22:00", "06:00")
@@ -97,8 +97,8 @@ def notify(store, items, sink, now_ts, baseline=False, quiet=("22:00", "06:00"))
     )
 
 
-DAYTIME = int(datetime(2025, 6, 12, 14, 0, tzinfo=WITA).timestamp())
-D = int(datetime(2025, 6, 15, 12, 0, tzinfo=WITA).timestamp())  # 70h after DAYTIME
+DAYTIME = int(datetime(2025, 6, 12, 14, 0, tzinfo=LOCAL_TZ).timestamp())
+D = int(datetime(2025, 6, 15, 12, 0, tzinfo=LOCAL_TZ).timestamp())  # 70h after DAYTIME
 
 
 def test_new_then_stage_then_no_duplicates_across_restart(tmp_path):
@@ -149,10 +149,10 @@ def test_baseline_sends_nothing_but_records():
 def test_quiet_hours_defer_not_drop():
     store, sink = LmsStore(":memory:"), Sink()
     a = A(deadline=D)
-    night = int(datetime(2025, 6, 12, 23, 0, tzinfo=WITA).timestamp())
+    night = int(datetime(2025, 6, 12, 23, 0, tzinfo=LOCAL_TZ).timestamp())
     assert notify(store, [a], sink, night) == 0
     assert not store.is_claimed(a.id, "new", D)
-    morning = int(datetime(2025, 6, 13, 7, 0, tzinfo=WITA).timestamp())
+    morning = int(datetime(2025, 6, 13, 7, 0, tzinfo=LOCAL_TZ).timestamp())
     assert notify(store, [a], sink, morning) == 1
 
 
@@ -188,7 +188,7 @@ def at(dt):
     return dt.astimezone(timezone.utc)
 
 
-NOW = at(datetime(2025, 6, 10, 9, 0, tzinfo=WITA))
+NOW = at(datetime(2025, 6, 10, 9, 0, tzinfo=LOCAL_TZ))
 
 
 def test_sync_ok_baseline_then_new():
@@ -227,7 +227,7 @@ def test_sync_uses_start_of_today_wita_and_sequential_requests():
     req = next(r for r in moodle.requests if "action_events" in r["wsfunction"])
     assert int(req["timesortfrom"]) == start_of_today_ts(NOW)
     assert req["limitnum"] == "50"
-    assert start_of_today_ts(NOW) == int(datetime(2025, 6, 10, 0, 0, tzinfo=WITA).timestamp())
+    assert start_of_today_ts(NOW) == int(datetime(2025, 6, 10, 0, 0, tzinfo=LOCAL_TZ).timestamp())
     assert moodle.functions()[:2] == ["core_webservice_get_site_info", "core_enrol_get_users_courses"]
 
 

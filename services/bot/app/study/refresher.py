@@ -13,14 +13,15 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
 
-from telegram import Bot, Message, Update
+from telegram import Bot, Update
 from telegram.ext import ContextTypes
 
 from app import texts
 from app.ai.openrouter import AIUnavailable, OpenRouterRouter
+from app.config import COURSES_BANK
 from app.memory.hindsight import BankNotAllowed, Fact, HindsightError, HindsightReader
+from app.store import LOCAL_TZ, ActiveQuiz, Store, to_local_iso
 from app.study.courses import ALL_SCOPE, Scope, get_scope, in_matkul, is_hidden_doc
-from app.store import WITA, ActiveQuiz, Store, to_wita_iso
 from app.telegram_format import reply_llm_markdown
 from app.ui.study_hub import quiz_markup
 
@@ -32,7 +33,7 @@ BOT_DATA_ROUTER = "router"
 BOT_DATA_HINDSIGHT = "hindsight"
 BOT_DATA_CHAT_ID = "allowed_user_id"
 
-STUDY_BANK = "courses"
+STUDY_BANK = COURSES_BANK
 PAGE_SIZE = 100
 MAX_POOL = 3000  # safety cap on memories loaded per selection
 PICK_COUNT = 6  # candidate facts sent to the router
@@ -84,8 +85,8 @@ async def select_concepts(
     if not pool:
         return []
 
-    moment = now or datetime.now(WITA)
-    since = to_wita_iso(moment - timedelta(days=history_days))
+    moment = now or datetime.now(LOCAL_TZ)
+    since = to_local_iso(moment - timedelta(days=history_days))
     pool_ids = {f.id for f in pool}
     used = store.recent_study_ids(bank_id, since) & pool_ids
     fresh = [f for f in pool if f.id not in used]
@@ -126,7 +127,7 @@ class StudyMaterial:
 
 
 def format_date_id(moment: datetime) -> str:
-    m = moment.astimezone(WITA)
+    m = moment.astimezone(LOCAL_TZ)
     return f"{_DAYS[m.weekday()]}, {m.day} {_MONTHS[m.month - 1]} {m.year}"
 
 
@@ -269,7 +270,7 @@ async def send_study(
     Never raises for expected failures, so the scheduler can log and skip.
     Telegram errors propagate.
     """
-    moment = now or datetime.now(WITA)
+    moment = now or datetime.now(LOCAL_TZ)
     try:
         facts = await select_concepts(
             reader, store, now=moment, rng=rng, scope=scope
@@ -312,10 +313,10 @@ async def send_study(
             material.quiz.question,
             material.quiz.expected_answer,
             _sources(facts),
-            to_wita_iso(moment),
+            to_local_iso(moment),
         )
 
-    store.record_study_use(STUDY_BANK, [f.id for f in facts], to_wita_iso(moment))
+    store.record_study_use(STUDY_BANK, [f.id for f in facts], to_local_iso(moment))
     return "sent"
 
 
@@ -408,7 +409,7 @@ async def _answer(update: Update, context: ContextTypes.DEFAULT_TYPE, answer: st
     if not verdict:
         await message.reply_text(texts.STUDY_AI_UNAVAILABLE)
         return
-    store.mark_quiz_answered(to_wita_iso(datetime.now(WITA)))
+    store.mark_quiz_answered(to_local_iso(datetime.now(LOCAL_TZ)))
     await reply_llm_markdown(message, verdict)
 
 

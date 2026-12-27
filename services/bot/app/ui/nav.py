@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from telegram import InlineKeyboardButton, LinkPreviewOptions
-from telegram.error import BadRequest, TelegramError
+from telegram.error import BadRequest
 
 from app.telegram_format import telegram_html_to_plain
 from app.ui import kit

@@ -32,7 +32,7 @@ flowchart LR
 | Component | Library / tech | Responsibility |
 |---|---|---|
 | Bot runtime | `python-telegram-bot` v21+ (async) | Long polling, handlers, inline buttons |
-| Scheduler | `APScheduler` `AsyncIOScheduler(timezone="Asia/Makassar")` | Study refresher, health monitor, morning brief |
+| Scheduler | `APScheduler` `AsyncIOScheduler(timezone="UTC")` | Study refresher, health monitor, morning brief |
 | HTTP | `httpx.AsyncClient` | OpenRouter, Hindsight, gerbang-drive, GitHub |
 | Bot state | `sqlite3` (WAL) at `/state/bot.db` | Captures, quiz state, study history, alert state, key cooldowns |
 | Pipeline state | `sqlite3` read-only on `bridge.db` | Ingest status of gerbang-drive |
@@ -122,7 +122,7 @@ All `/v1` calls send `Authorization: Bearer <HINDSIGHT_API_TENANT_API_KEY>`.
 - `OPENROUTER_API_KEYS`, `OPENROUTER_MODELS`: split on commas, trim, drop empties. Empty lists disable AI features but do not stop the bot.
 - `HINDSIGHT_READ_BANKS`: split on commas; `personal` and empty values are removed; if the result is empty, use `notes,courses`.
 - Times (`STUDY_REFRESHER_TIME`, `MORNING_BRIEF_TIME`): `HH:MM` 24-hour.
-- `HEALTHCHECK_CRON`: 5-field cron, validated with `CronTrigger.from_crontab(..., timezone="Asia/Makassar")`.
+- `HEALTHCHECK_CRON`: 5-field cron, validated with `CronTrigger.from_crontab(..., timezone="UTC")`.
 
 `Settings.__repr__` SHALL redact every secret field.
 
@@ -149,7 +149,7 @@ This covers messages, edited messages, callback queries and any other update typ
   2. Join and normalize with `os.path.normpath`.
   3. Verify `os.path.commonpath([root_real, candidate]) == root_real`, where `root_real = os.path.realpath(root)`.
   4. Walk each existing path component with `os.lstat` and reject any symlink. Open files with `O_NOFOLLOW` where applicable.
-- Filenames are generated only from the WITA timestamp and the integer `message_id`.
+- Filenames are generated only from the UTC timestamp and the integer `message_id`.
 
 ### Secrets
 
@@ -235,7 +235,7 @@ The text is `message.text` or `message.caption`.
 
 ### Filename and Content
 
-- Message date `message.date` (UTC) is converted to `Asia/Makassar`.
+- Message date `message.date` (UTC) is converted to `UTC`.
 - Relative path: `YYYY/YYYY-MM-DD-HHMM-tg<message_id>.md`.
 - File content:
 
@@ -460,7 +460,7 @@ flowchart TD
 Alert example:
 
 ```
-🚨 Pipeline memori bermasalah (19:00 WITA)
+🚨 Pipeline memori bermasalah (19:00 UTC)
 • Hindsight: OK
 • Drive-MCP: OK
 • notes: 1 gagal (error) — notes/2026/2026-12-22-1830-tg512.md
@@ -471,7 +471,7 @@ Ketik /status untuk detail.
 ### `/status`
 
 ```
-📊 Status — 22 Des 2026, 18:30 WITA
+📊 Status — 22 Des 2026, 18:30 UTC
 Catatan hari ini: 4 (dihapus: 1)
 Hindsight: ✅ OK
 Drive-MCP: ✅ OK
@@ -487,7 +487,7 @@ OpenRouter: 2/3 key sehat · terakhir <model>
 - GitHub: `GET https://api.github.com/repos/{owner}/{repo}/pulls?state=open&per_page=20` with `Authorization: Bearer <GITHUB_TOKEN>` and `Accept: application/vnd.github+json`. Read-only.
 
 ```
-☀️ Selamat pagi, Budi! (07:45 WITA)
+☀️ Selamat pagi, Budi! (07:45 UTC)
 Catatan kemarin: 6 · hari ini: 0
 Pipeline: ✅ normal
 PR terbuka:
@@ -498,9 +498,9 @@ PR terbuka:
 
 | Job | Trigger | Default | Toggle |
 |---|---|---|---|
-| Study refresher | `CronTrigger(day_of_week="mon-fri", hour, minute)` | 08:00 WITA | `STUDY_REFRESHER_ENABLED` |
-| Health monitor | `CronTrigger.from_crontab(HEALTHCHECK_CRON)` | 09:00, 14:00, 19:00 WITA Mon–Fri | `HEALTHCHECK_ENABLED` |
-| Morning brief | `CronTrigger(day_of_week="mon-fri", hour, minute)` | 07:45 WITA | `MORNING_BRIEF_ENABLED` |
+| Study refresher | `CronTrigger(day_of_week="mon-fri", hour, minute)` | 08:00 UTC | `STUDY_REFRESHER_ENABLED` |
+| Health monitor | `CronTrigger.from_crontab(HEALTHCHECK_CRON)` | 09:00, 14:00, 19:00 UTC Mon–Fri | `HEALTHCHECK_ENABLED` |
+| Morning brief | `CronTrigger(day_of_week="mon-fri", hour, minute)` | 07:45 UTC | `MORNING_BRIEF_ENABLED` |
 
 All jobs use `coalesce=True`, `max_instances=1` and `misfire_grace_time=900`. The scheduler starts in `post_init` and shuts down in `post_shutdown`.
 
@@ -527,7 +527,7 @@ Order matters: the quiz-reply check runs before capture, so an answer to a quiz 
 
 ```dockerfile
 FROM python:3.12-slim
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=Asia/Makassar
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=UTC
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -554,7 +554,7 @@ services:
     env_file:
       - .env
     environment:
-      TZ: Asia/Makassar
+      TZ: UTC
     volumes:
       - /data/coolify/services/<service-uuid>/data/notes:/data/notes
       - ${DRIVE_MCP_STATE_HOST_PATH:-/data/drive-mcp/state}/bridge.db:/data/drive-mcp-state/bridge.db:ro
@@ -595,7 +595,7 @@ Notes:
 - **Unit tests (pytest, pytest-asyncio):**
   - Config validation, including refusal to start without a valid allowed user ID.
   - `safe_path` traversal and symlink rejection.
-  - Filename and frontmatter generation with WITA conversion.
+  - Filename and frontmatter generation with UTC conversion.
   - Atomic write and idempotency.
   - Delete/undo/last.
   - Router rotation, cooldown and fallback using `httpx.MockTransport`.

@@ -15,7 +15,7 @@ from tests.drive_mock import DRIVE_TOKEN, DriveMock
 from tests.upstream_mock import StreamingASGITransport, UpstreamMock
 
 DRIVE_ENV = {"DRIVE_UPSTREAM_ENABLED": "true", "DRIVE_UPSTREAM_MCP_URL": "http://drive-mcp:8000/mcp",
-             "DRIVE_UPSTREAM_TOKEN": DRIVE_TOKEN}
+             "DRIVE_UPSTREAM_TOKEN": DRIVE_TOKEN, "LMS_ENABLED": "true", "LMS_GRADES_ENABLED": "true"}
 H = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 STATIC = "static-key-0123456789abcdefghij"
 

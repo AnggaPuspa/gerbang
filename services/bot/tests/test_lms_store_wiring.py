@@ -51,7 +51,7 @@ def test_setup_lms_disabled_without_token():
 
 def test_setup_lms_enabled_registers_job(tmp_path):
     app = _app()
-    settings = Settings.from_env({**BASE, "LMS_WS_TOKEN": "t", "LMS_DB_PATH": str(tmp_path / "lms.db")})
+    settings = Settings.from_env({**BASE, "LMS_ENABLED": "true", "LMS_BASE_URL": "https://lms.example.com", "LMS_WS_TOKEN": "t", "LMS_DB_PATH": str(tmp_path / "lms.db")})
     _setup_lms(app, settings, FakeClock())
     assert app.bot_data["lms_sync"].config.enabled
     sched = build_scheduler(app, settings)

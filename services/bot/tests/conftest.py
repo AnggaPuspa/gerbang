@@ -5,6 +5,15 @@ modules (clock, bot, transcriber, vision, router, DNS resolver, HTTP) has a fake
 """
 from __future__ import annotations
 
+import os
+
+# The suite's fixtures use a fixed UTC+8 zone, the Indonesian course-label rules and a
+# bank named "personal". Pin them before any ``app`` import reads the environment.
+# tests/test_generalization_defaults.py covers the generic defaults in a clean subprocess.
+os.environ["GERBANG_TIMEZONE"] = "Asia/Makassar"
+os.environ["GERBANG_COURSE_LABEL_PRESET"] = "id"
+os.environ["GERBANG_BANK_PROFILE"] = "personal"
+
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace

@@ -21,7 +21,7 @@ from hypothesis import strategies as st
 from telegram import InlineKeyboardMarkup
 
 from app import texts
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.models import Assignment, Course, Material, ScheduleEntry
 from app.lms.notify import SNOOZE_KEY, notify_due
 from app.lms.store import LmsStore
@@ -31,7 +31,7 @@ from tests.lms_helpers import FakeMoodle, fixture
 from tests.test_lms_notify_sync import NOW as SYNC_NOW
 from tests.test_lms_notify_sync import Sink, build
 
-NOW = datetime(2025, 6, 9, 9, 0, tzinfo=WITA)  # Monday 09:00 WITA
+NOW = datetime(2025, 6, 9, 9, 0, tzinfo=LOCAL_TZ)  # Monday 09:00 WITA
 NOW_TS = int(NOW.timestamp())
 H = 3600
 
@@ -80,7 +80,7 @@ assignment_st = st.tuples(
 def test_property_9_notices_carry_the_buttons(items, stages, start_hour, steps):
     # Feature: telegram-ui-overhaul, Property 9: Notices carry the buttons, alerts do not
     # **Validates: Requirements 5.1, 5.4**
-    start = datetime(2025, 6, 9, start_hour, 0, tzinfo=WITA)
+    start = datetime(2025, 6, 9, start_hour, 0, tzinfo=LOCAL_TZ)
     now_ts = int(start.timestamp())
     assignments = [
         Assignment(f"assign:{i}", 1, course, name, now_ts + hours_left * H)

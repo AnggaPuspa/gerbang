@@ -188,7 +188,7 @@ class ToolRegistry:
 | `routine_run_now(id)` | write | `RoutineRunner.request_manual` |
 | `routine_delete(id)` | destructive | `RoutineRepo.delete_routine` |
 
-`routine_create` schedule shape: `{"type": "once"|"daily"|"weekly", "time": "HH:MM", "date": "YYYY-MM-DD" (once), "weekdays": [1..7] (weekly, Monday is 1), "timezone": "Asia/Makassar"}`. Errors come back as `Error: <rule> <explanation>` so the model can correct itself. A past one-off time returns an error.
+`routine_create` schedule shape: `{"type": "once"|"daily"|"weekly", "time": "HH:MM", "date": "YYYY-MM-DD" (once), "weekdays": [1..7] (weekly, Monday is 1), "timezone": "UTC"}`. Errors come back as `Error: <rule> <explanation>` so the model can correct itself. A past one-off time returns an error.
 
 ### MCP tools (`tools_mcp.py`)
 
@@ -220,7 +220,7 @@ class AgentResult:
 
 Loop:
 
-1. Build messages: system prompt (mode, WITA now, bank rules, injection rule, tool-use rules), context turns, the user message (text, plus one `image_url` part with a base64 data URI when there is an image).
+1. Build messages: system prompt (mode, UTC now, bank rules, injection rule, tool-use rules), context turns, the user message (text, plus one `image_url` part with a base64 data URI when there is an image).
 2. `deadline = now + timeout`. For `step` in `1..max_steps`: `reply = await llm.complete(...)`. No tool calls → return `reply.content`.
 3. Append the assistant message with its `tool_calls`. For each call, in order: if `calls_used >= max_tool_calls` or time is over → append an error result "batas tool tercapai" for the rest and break to the final summary request. Else `on_status(tool.status)`, `execute`, append `{"role": "tool", "tool_call_id", "content"}`.
 4. A `confirm` outcome: store the pending action, append a result "menunggu konfirmasi pengguna" for that call and results for any later calls ("dibatalkan, tunggu konfirmasi"), stop the loop and return the confirmation text and the pending action. The model is not called again for that turn.
@@ -264,7 +264,7 @@ Table `agent_pending(token TEXT PRIMARY KEY, tool TEXT NOT NULL, args TEXT NOT N
 - `Store`: `_allow_routine_kind("agent")` reuses the idempotent CHECK widening used for `lms` (backup `bot.db.pre-agent.bak`, copy table, swap), no version bump.
 - `RoutineRunner._run_agent(job)`: build an `AgentRequest(mode="routine", text=routine.purpose)`, run it, send the text unless it is quiet, record `ok` (detail `quiet` when silent) or `failed`. Manual runs prefix ` · manual` as for other kinds and show `Tidak ada yang perlu dilaporkan.` when quiet.
 - `routines/ui.py`: kind label `Agent`, edit fields Jadwal, Prompt, Nama. `routines/parser.py`: unchanged except that a text asking for a task with tools maps to `agent` is not attempted; the Agent creates agent routines through `routine_create`.
-- Time zone: WITA unless the schedule says otherwise.
+- Time zone: UTC unless the schedule says otherwise.
 
 ### Quiet marker
 

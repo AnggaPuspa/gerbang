@@ -16,13 +16,12 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
 
+from app.memory.history import AnswerState, Turn, session_is_active, truncate_answer
 from app.store_attachments import SESSION_ATTACHMENT_DDL
 from app.store_summary import SESSION_SUMMARY_DDL
-from app.memory.history import AnswerState, Turn, session_is_active, truncate_answer
+from app.tz import LOCAL_TZ
 
-WITA = ZoneInfo("Asia/Makassar")
 ASK_MESSAGE_KEEP_DAYS = 30
 SCHEMA_VERSION = 5
 V3_VERSION = 3
@@ -273,21 +272,21 @@ class AlertState:
     check_key: str
     fingerprint: str
     is_failing: bool
-    last_sent_at: str | None  # ISO-8601 WITA, None if never sent
+    last_sent_at: str | None  # ISO-8601 local zone, None if never sent
     updated_at: str
 
 
 @dataclass(frozen=True, slots=True)
 class DayCounts:
-    captured: int  # all captures made that WITA day (including deleted)
+    captured: int  # all captures made that local day (including deleted)
     deleted: int  # of those, how many are marked deleted
 
 
-def to_wita_iso(moment: datetime) -> str:
-    """Format an aware datetime as ISO-8601 in WITA (+08:00), seconds precision."""
+def to_local_iso(moment: datetime) -> str:
+    """Format an aware datetime as ISO-8601 in the configured zone, seconds precision."""
     if moment.tzinfo is None:
         raise ValueError("datetime must be timezone-aware")
-    return moment.astimezone(WITA).isoformat(timespec="seconds")
+    return moment.astimezone(LOCAL_TZ).isoformat(timespec="seconds")
 
 
 def _row_to_capture(row: sqlite3.Row) -> Capture:
@@ -626,7 +625,7 @@ class Store:
 
     def recent_study_ids(self, bank_id: str, since: str | None = None) -> set[str]:
         """Memory IDs used in `bank_id`, optionally only those used at/after `since`
-        (ISO-8601 in WITA, so string comparison orders correctly)."""
+        (ISO-8601 in the configured zone, so string comparison orders correctly)."""
         sql = "SELECT memory_id FROM study_history WHERE bank_id = ?"
         params: list[str] = [bank_id]
         if since is not None:
@@ -844,7 +843,7 @@ class Store:
         deleted, old message IDs are kept (so replies to them read as ENDED)."""
         session_id = uuid.uuid4().hex
         stored = truncate_answer(answer)
-        cutoff = to_wita_iso(
+        cutoff = to_local_iso(
             datetime.fromisoformat(now_iso) - timedelta(days=ASK_MESSAGE_KEEP_DAYS)
         )
         with self._lock:
@@ -1027,13 +1026,13 @@ class Store:
         """Delete an expired session (with its text) and message IDs older than
         `keep_days`."""
         self.expire_ask_session(now, idle_minutes)
-        cutoff = to_wita_iso(now - timedelta(days=keep_days))
+        cutoff = to_local_iso(now - timedelta(days=keep_days))
         with self._lock:
             self._purge_message_ids(cutoff)
             self._conn.commit()
 
     def count_captures_on(self, day: date) -> DayCounts:
-        """Captures made on a WITA calendar day. captured_at is stored in WITA,
+        """Captures made on a local calendar day. captured_at is stored in the local zone,
         so the first 10 characters are the local date."""
         with self._lock:
             row = self._conn.execute(

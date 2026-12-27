@@ -21,7 +21,7 @@ Scheduling: an APScheduler interval job in the existing process (`LMS_SYNC_INTER
 
 `LmsDocsWriter` is appended to `LmsSync.listeners` in `app/main.py` and runs after each successful sync. It renders all four files from `lms.db` as pure functions, then for each file compares the new content with the current file (read with no-follow) and writes only when different, using `capture.writer.atomic_write` (safe path, `O_NOFOLLOW`, temp file, fsync, `os.replace`). It does not create the folder. If the folder is missing or unwritable, it logs one warning (exception class only) and the sync is unaffected.
 
-Determinism rules: sorted rows with explicit tie-breakers, absolute dates in WITA (`Minggu, 15 Juni 2025 23:59 WITA`), no timestamps, no relative words such as "besok". `snapshot.json` uses `sort_keys=True`, `indent=2`, UTF-8, `ensure_ascii=False` and a trailing newline.
+Determinism rules: sorted rows with explicit tie-breakers, absolute dates in UTC (`Minggu, 15 Juni 2025 23:59 UTC`), no timestamps, no relative words such as "besok". `snapshot.json` uses `sort_keys=True`, `indent=2`, UTF-8, `ensure_ascii=False` and a trailing newline.
 
 Freshness: when `snapshot.json` content is unchanged, the bot calls `utime` on it. Its mtime therefore equals the last successful sync. The MD files are never touched when unchanged, so Hindsight does not re-ingest them.
 
@@ -36,7 +36,7 @@ Consumed by the MCP tools in `gerbang-drive` (read-only). Incompatible changes b
 ```json
 {
   "schema_version": 1,
-  "timezone": "Asia/Makassar",
+  "timezone": "UTC",
   "courses": [
     {"id": 11, "shortname": "WEB", "name": "Pemrograman Web"}
   ],
@@ -59,8 +59,8 @@ Consumed by the MCP tools in `gerbang-drive` (read-only). Incompatible changes b
 Field notes:
 
 - `day`: 0 = Monday ... 6 = Sunday. `day_name` is the lowercase Indonesian name (`senin` ... `minggu`).
-- `start`, `end`: `HH:MM` in WITA. `end` and `room` may be empty strings.
-- `deadline_ts`: epoch seconds (UTC). `deadline`: ISO 8601 in WITA with `+08:00`, minute precision.
+- `start`, `end`: `HH:MM` in UTC. `end` and `room` may be empty strings.
+- `deadline_ts`: epoch seconds (UTC). `deadline`: ISO 8601 in UTC with `+08:00`, minute precision.
 - `assignments` holds only items still pending (submitted items disappear from the API). Sorted by `deadline_ts`, course, name, id.
 - `courses` is sorted by name then id. `schedule` by `day`, `start`, course, id. `materials` by course, section, name, key.
 - `materials[].url` is not provided: file URLs are never written. `size` is bytes (0 if unknown). `time_modified` is epoch seconds (0 if unknown).

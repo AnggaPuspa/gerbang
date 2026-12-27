@@ -11,15 +11,15 @@ from datetime import datetime, timedelta
 import pytest
 
 from app.memory.history import AnswerState
-from app.store import SCHEMA_VERSION, WITA, Store, to_wita_iso
+from app.store import SCHEMA_VERSION, LOCAL_TZ, Store, to_local_iso
 
 IDLE = 30
 MAX_TURNS = 5
-T0 = datetime(2025, 3, 1, 9, 0, tzinfo=WITA)
+T0 = datetime(2025, 3, 1, 9, 0, tzinfo=LOCAL_TZ)
 
 
 def _iso(moment: datetime) -> str:
-    return to_wita_iso(moment)
+    return to_local_iso(moment)
 
 
 @pytest.fixture

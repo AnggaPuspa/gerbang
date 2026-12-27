@@ -253,7 +253,7 @@ def test_scoped_pool_and_selection(docs, name, used_mask, seed):
     from pathlib import Path
 
     from app.memory.hindsight import Fact
-    from app.store import WITA, Store, to_wita_iso
+    from app.store import LOCAL_TZ, Store, to_local_iso
     from app.study.courses import Scope, in_matkul
     from app.study.refresher import STUDY_BANK, select_concepts
 
@@ -273,8 +273,8 @@ def test_scoped_pool_and_selection(docs, name, used_mask, seed):
     expected_pool = {f.id for f in facts if expected_in(f.document_id)}
     assert {f.id for f in facts if in_matkul(f.document_id, name)} == expected_pool
 
-    now = datetime(2025, 6, 1, 12, 0, tzinfo=WITA)
-    recent = to_wita_iso(now - timedelta(days=5))
+    now = datetime(2025, 6, 1, 12, 0, tzinfo=LOCAL_TZ)
+    recent = to_local_iso(now - timedelta(days=5))
     with tempfile.TemporaryDirectory() as tmp:
         store = Store(str(Path(tmp) / "bot.db"))
         try:

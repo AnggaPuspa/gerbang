@@ -15,7 +15,7 @@ from app.ai.openrouter import AIUnavailable
 from app.memory import ask
 from app.memory.history import AnswerState
 from app.memory.hindsight import Fact, HindsightError
-from app.store import WITA, Store
+from app.store import LOCAL_TZ, Store
 from tests.test_ask import FakeReader, FakeRouter
 
 IDLE = 30
@@ -60,7 +60,7 @@ def _good_reader():
 
 
 def _session(store):
-    return store.get_ask_session(datetime.now(WITA), IDLE)
+    return store.get_ask_session(datetime.now(LOCAL_TZ), IDLE)
 
 
 def test_success_opens_session_with_ids(store):
@@ -71,7 +71,7 @@ def test_success_opens_session_with_ids(store):
     assert len(turns) == 1
     assert turns[0].question == "siapa saya"
     assert turns[0].answer == "Kamu Budi."
-    now = datetime.now(WITA)
+    now = datetime.now(LOCAL_TZ)
     for i in range(len(msg.sent)):
         assert store.answer_message_state(100 + i, now, IDLE) is AnswerState.ACTIVE
     assert store.answer_message_state(999, now, IDLE) is AnswerState.UNKNOWN
@@ -81,7 +81,7 @@ def test_multi_chunk_answer_records_every_id(store):
     long_answer = "\n".join(f"baris {i} " + "x" * 80 for i in range(120))
     msg = _ask(store, "/ask apa?", _good_reader(), FakeRouter(long_answer), 200)
     assert len(msg.sent) > 1
-    now = datetime.now(WITA)
+    now = datetime.now(LOCAL_TZ)
     for i in range(len(msg.sent)):
         assert store.answer_message_state(200 + i, now, IDLE) is AnswerState.ACTIVE
 
@@ -112,7 +112,7 @@ def test_notice_outcomes_leave_session_untouched(store, text, reader, router):
     assert after == before
     turns = store.get_turns(after.session_id)
     assert [t.answer for t in turns] == ["Jawaban lama."]
-    assert store.answer_message_state(500, datetime.now(WITA), IDLE) is AnswerState.UNKNOWN
+    assert store.answer_message_state(500, datetime.now(LOCAL_TZ), IDLE) is AnswerState.UNKNOWN
 
 
 def test_notice_without_session_opens_none(store):
@@ -128,7 +128,7 @@ def test_new_answer_replaces_old_session(store):
     assert new.session_id != old.session_id
     assert store.get_turns(old.session_id) == []
     assert [t.answer for t in store.get_turns(new.session_id)] == ["Jawaban dua."]
-    now = datetime.now(WITA)
+    now = datetime.now(LOCAL_TZ)
     assert store.answer_message_state(10, now, IDLE) is AnswerState.ENDED
     assert store.answer_message_state(20, now, IDLE) is AnswerState.ACTIVE
 

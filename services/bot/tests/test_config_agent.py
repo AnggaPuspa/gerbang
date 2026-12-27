@@ -20,7 +20,7 @@ def test_defaults():
     s = Settings.from_env(env())
     assert s.nvidia_api_key == ""
     assert s.nvidia_base_url == "https://integrate.api.nvidia.com/v1"
-    assert s.nvidia_model == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    assert s.nvidia_model == ""
     assert s.gemini_model == ""
     assert s.gemini_base_url == "https://generativelanguage.googleapis.com/v1beta/openai"
     assert s.groq_base_url == "https://api.groq.com/openai/v1"
@@ -82,14 +82,14 @@ def test_invalid_bool(name):
 def test_disabled_when_no_key():
     cfg = AgentConfig.from_settings(Settings.from_env(env()))
     assert cfg.enabled is False
-    assert [p.name for p in cfg.providers()] == ["nim", "openrouter", "deepseek", "gemini", "groq"]
+    assert [p.name for p in cfg.providers()] == ["llm", "nim", "openrouter", "deepseek", "gemini", "groq"]
 
 
 def test_nim_key_enables_with_default_model():
-    cfg = AgentConfig.from_settings(Settings.from_env(env(NVIDIA_API_KEY="nv-key")))
+    cfg = AgentConfig.from_settings(Settings.from_env(env(NVIDIA_API_KEY="nv-key", NVIDIA_MODEL="nim-test-model")))
     assert cfg.enabled is True
-    assert cfg.providers()[0].model == "nvidia/nemotron-3.5-super-vl-120b-a12b"
-    assert cfg.providers()[0].vision is True
+    assert cfg.providers()[1].model == "nim-test-model"
+    assert cfg.providers()[1].vision is True
 
 
 def test_gemini_key_without_model_is_disabled():
@@ -116,8 +116,8 @@ def test_groq_vision_flag():
     on = AgentConfig.from_settings(
         Settings.from_env(env(GROQ_API_KEY="k", GROQ_MODEL="m", GROQ_VISION="true"))
     )
-    assert off.providers()[4].vision is False
-    assert on.providers()[4].vision is True
+    assert off.providers()[5].vision is False
+    assert on.providers()[5].vision is True
 
 
 def test_provider_order_and_limits_pass_through():
@@ -132,7 +132,7 @@ def test_provider_order_and_limits_pass_through():
             )
         )
     )
-    assert [p.name for p in cfg.providers()] == ["nim", "openrouter", "deepseek", "gemini", "groq"]
+    assert [p.name for p in cfg.providers()] == ["llm", "nim", "openrouter", "deepseek", "gemini", "groq"]
     assert (cfg.max_steps, cfg.rpm_limit, cfg.thinking) == (3, 10, True)
     assert cfg.mcp_enabled and cfg.mcp_server_url == "http://drive-mcp:8000/mcp"
     assert cfg.mcp_auth_token == "mcp-secret-token"

@@ -4,12 +4,11 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Sequence
-from zoneinfo import ZoneInfo
 
 from app import texts
 from app.lms.models import DAY_NAMES, Assignment
+from app.tz import LOCAL_TZ, tz_label
 
-WITA = ZoneInfo("Asia/Makassar")
 MONTHS = (
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember",
@@ -17,7 +16,7 @@ MONTHS = (
 
 
 def to_local(ts: int) -> datetime:
-    return datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(WITA)
+    return datetime.fromtimestamp(ts, tz=timezone.utc).astimezone(LOCAL_TZ)
 
 
 def day_label(day: int) -> str:
@@ -31,7 +30,7 @@ def format_date(local: datetime) -> str:
 
 def format_deadline(ts: int) -> str:
     local = to_local(ts)
-    return f"{format_date(local)} {local:%H:%M} WITA"
+    return f"{format_date(local)} {local:%H:%M} {tz_label(local)}"
 
 
 def format_notice_item(a: Assignment) -> str:

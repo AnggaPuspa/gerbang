@@ -5,14 +5,14 @@ from types import SimpleNamespace as NS
 
 from app.agent.tools import Risk, ToolContext, validate_args
 from app.agent.tools_lms import DISABLED, NO_DATA, NO_TASKS, build_lms_tools
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.models import Assignment, Course, ScheduleEntry
 from app.lms.notify import SNOOZE_KEY
 from app.lms.parse import parse_contents
 from app.lms.store import LmsStore
 from tests.lms_helpers import fixture
 
-NOW = datetime(2025, 6, 9, 9, 0, tzinfo=WITA)  # Monday
+NOW = datetime(2025, 6, 9, 9, 0, tzinfo=LOCAL_TZ)  # Monday
 NOW_TS = int(NOW.timestamp())
 TOOLS = {t.name: t for t in build_lms_tools()}
 

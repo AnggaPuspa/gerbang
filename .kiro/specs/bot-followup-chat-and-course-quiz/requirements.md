@@ -224,5 +224,5 @@ Scope boundaries:
 1. THE Bot SHALL store at most one Follow-up Session and one Active Matkul.
 2. THE Bot SHALL stay within the existing container limit of 150 MiB and SHALL NOT add a new process or container.
 3. THE Bot SHALL NOT add a new third-party Python runtime dependency for these features.
-4. THE Bot SHALL write user-facing text for these features in casual Indonesian, kept in `app/texts.py`, with times in WITA.
+4. THE Bot SHALL write user-facing text for these features in casual Indonesian, kept in `app/texts.py`, with times in UTC.
 5. THE Bot SHALL NOT send the Matkul list or any Bridge DB content to the Router.

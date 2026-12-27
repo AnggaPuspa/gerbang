@@ -346,7 +346,7 @@ CREATE TABLE IF NOT EXISTS ask_session (
     id             INTEGER PRIMARY KEY CHECK (id = 1),   -- at most one session
     session_id     TEXT NOT NULL,                        -- uuid4 hex
     bank_id        TEXT,                                 -- fixed bank, NULL = auto routing
-    created_at     TEXT NOT NULL,                        -- ISO-8601 WITA
+    created_at     TEXT NOT NULL,                        -- ISO-8601 UTC
     last_active_at TEXT NOT NULL
 );
 

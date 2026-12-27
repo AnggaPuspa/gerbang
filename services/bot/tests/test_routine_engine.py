@@ -12,7 +12,7 @@ from app.routines.engine import RoutineEngine
 from app.routines.model import BankScope, ScheduleSpec
 from app.routines.repo import RoutineRepo
 from app.memory.history import AnswerState
-from app.store import Store, to_wita_iso
+from app.store import Store, to_local_iso
 from tests.conftest import FakeBot, FakeClock
 
 START = datetime(2030, 1, 1, 0, 0, tzinfo=timezone.utc)
@@ -422,7 +422,7 @@ def test_property_retention_windows(
         # answer message ids
         with store._lock:
             for i, a in enumerate(answer_ages):
-                store._record_message_ids("s-old", [3000 + i], to_wita_iso(ago(a)))
+                store._record_message_ids("s-old", [3000 + i], to_local_iso(ago(a)))
             store._conn.commit()
 
         repo.purge_housekeeping(now)

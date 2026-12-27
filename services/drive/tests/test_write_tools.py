@@ -23,8 +23,9 @@ from tests.mock_hindsight import MockHindsight
 
 READ_TOOLS = {
     "list_files", "get_file_info", "read_file", "search_files", "ingest_status", "trigger_ingest",
-    "lms_jadwal", "lms_tugas", "lms_cari_materi", "lms_status",
 }
+# Registered only when LMS_ENABLED=true (off by default).
+LMS_SNAPSHOT_TOOLS = {"lms_jadwal", "lms_tugas", "lms_cari_materi", "lms_status"}
 PREVIEW_TOOLS = {"create_preview_link"}
 WRITE_TOOLS = {"write_file", "append_file", "create_folder", "move_path", "delete_path"}
 
@@ -76,7 +77,7 @@ async def call_error(client: Client, name: str, **args: Any) -> str:
 @pytest.mark.anyio
 async def test_write_disabled_means_no_write_tools(ro_client: Client, ro_server) -> None:
     tools = {t.name for t in (await ro_client.list_tools()).tools}
-    assert tools == READ_TOOLS
+    assert tools == READ_TOOLS | LMS_SNAPSHOT_TOOLS
     result = await ro_client.call_tool("write_file", {"path": "notes/x.md", "content": "x"})
     assert result.is_error
     assert "nothing on the drive can be modified" in ro_server.instructions
@@ -85,7 +86,7 @@ async def test_write_disabled_means_no_write_tools(ro_client: Client, ro_server)
 @pytest.mark.anyio
 async def test_write_enabled_adds_five_tools_and_keeps_the_ten(rw_client: Client, rw_server) -> None:
     tools = {t.name: t for t in (await rw_client.list_tools()).tools}
-    assert set(tools) == READ_TOOLS | WRITE_TOOLS
+    assert set(tools) == READ_TOOLS | LMS_SNAPSHOT_TOOLS | WRITE_TOOLS
     for name in READ_TOOLS - {"trigger_ingest"}:
         assert tools[name].annotations.read_only_hint is True
     assert "Write mode is ENABLED" in rw_server.instructions

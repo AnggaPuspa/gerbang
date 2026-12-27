@@ -12,7 +12,7 @@ All tests run offline with mocks. The following has not been tested against real
 - LMS tools through the gateway with real clients: how ChatGPT and Claude handle a merged tool list, and how quickly they refresh a cached list after the drive settings change.
 - SSE passthrough of the drive response through a real Traefik. The gateway talks to Drive over the internal Docker network, so Traefik is not in that path, but the 421 host check and the SSE reply were observed only against the Drive code in tests.
 - Token expiry or rotation of `DRIVE_UPSTREAM_TOKEN`: a wrong or expired token shows up as the LMS tools disappearing, and was tested only with mocks.
-- Which Moodle web service functions the campus instance (`LMS_BASE_URL`, default `https://lms.example.ac.id`, version unknown) exposes to the user's token. The functions exist in Moodle 5.0 stable, but the live tools may fail on this instance.
+- Which Moodle web service functions the campus instance (`LMS_BASE_URL`, default `https://lms.example.com`, version unknown) exposes to the user's token. The functions exist in Moodle 5.0 stable, but the live tools may fail on this instance.
 - The Docker image build (no daemon was available during development, and compose was validated only by parsing the YAML). The test `test_image_carries_static_assets_and_runs_as_1000` checks files only, not a build result.
 - Real Moodle responses per function on the campus instance, for each of the nine stage 2 tools. The end-to-end script uses a mocked Moodle (`httpx.MockTransport`) with the real Drive app, so the gateway to Drive path is verified, the Moodle side is not.
 - The client tool-list cache: whether ChatGPT and Claude show the stage 2 tools after a refresh, or need the connector to be re-added.

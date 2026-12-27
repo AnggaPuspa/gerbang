@@ -22,7 +22,7 @@ from app.capture.service import CaptureQueue, CaptureService
 from app.config import Settings
 from app.memory.hindsight import Fact
 from app.routines.repo import RoutineRepo
-from app.store import WITA, to_wita_iso
+from app.store import LOCAL_TZ, to_local_iso
 from tests.test_ask import FakeReader
 
 USER_ID = 42
@@ -172,7 +172,7 @@ class Harness:
         return [d.get("text", "") for e, d in self.api if e in ("sendMessage", "editMessageText")]
 
     def open_session(self):
-        now = to_wita_iso(datetime.now(WITA))
+        now = to_local_iso(datetime.now(LOCAL_TZ))
         self.store.open_ask_session(
             None, "Apa itu ERD?", "ERD adalah diagram.", [ANSWER_ID], now,
             self.settings.followup_max_turns,
@@ -180,7 +180,7 @@ class Harness:
 
     def set_quiz(self):
         self.store.set_active_quiz(
-            QUIZ_ID, "Apa itu PK?", "Kunci utama", [], to_wita_iso(datetime.now(WITA))
+            QUIZ_ID, "Apa itu PK?", "Kunci utama", [], to_local_iso(datetime.now(LOCAL_TZ))
         )
 
     def captured(self, mid):
@@ -220,7 +220,7 @@ def test_reply_to_active_answer_goes_to_followup(h):
     assert any(FOLLOWUP_ANSWER in t for t in out)
     assert h.captured(2) is None
     assert h.notes() == []
-    session = h.store.get_ask_session(datetime.now(WITA), h.settings.followup_idle_minutes)
+    session = h.store.get_ask_session(datetime.now(LOCAL_TZ), h.settings.followup_idle_minutes)
     assert [t.question for t in h.store.get_turns(session.session_id)] == [
         "Apa itu ERD?",
         "kalau yang itu?",
@@ -260,7 +260,7 @@ def test_command_replying_to_active_answer_is_never_a_followup(h):
     h.send("/nopesuchcommand", 7, reply_to=ANSWER_ID)
     assert h.router.calls == []
     assert h.captured(6) is None and h.captured(7) is None
-    session = h.store.get_ask_session(datetime.now(WITA), h.settings.followup_idle_minutes)
+    session = h.store.get_ask_session(datetime.now(LOCAL_TZ), h.settings.followup_idle_minutes)
     assert len(h.store.get_turns(session.session_id)) == 1
 
 
@@ -293,7 +293,7 @@ def test_quiz_command_while_session_active_shows_picker(h):
         e == "sendMessage" and "mk:" in repr(d.get("reply_markup")) for e, d in h.api
     )
     assert h.router.calls == []
-    session = h.store.get_ask_session(datetime.now(WITA), h.settings.followup_idle_minutes)
+    session = h.store.get_ask_session(datetime.now(LOCAL_TZ), h.settings.followup_idle_minutes)
     assert session is not None
 
 

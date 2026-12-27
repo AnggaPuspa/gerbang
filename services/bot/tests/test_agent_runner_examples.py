@@ -24,8 +24,8 @@ from app.agent.runner import AgentRequest, AgentRunner, confirmation_html
 from app.agent.tools import Risk, Tool, ToolContext, ToolRegistry
 from app.store import Store
 
-WITA = timezone(timedelta(hours=8))
-NOW = datetime(2026, 1, 5, 8, 30, tzinfo=WITA)  # Monday
+LOCAL_TZ = timezone(timedelta(hours=8))
+NOW = datetime(2026, 1, 5, 8, 30, tzinfo=LOCAL_TZ)  # Monday
 
 
 # ------------------------------------------------------------------ doubles

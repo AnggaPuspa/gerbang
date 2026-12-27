@@ -157,6 +157,7 @@ def create_app(
         preview=preview,
         live=make_context(settings, live_client) if live_client is not None else None,
         live_grades=settings.lms_grades_enabled,
+        lms_snapshot=settings.lms_live_enabled,
     )
     security = TransportSecuritySettings(
         allowed_hosts=_host_allowlist(settings.allowed_hosts),

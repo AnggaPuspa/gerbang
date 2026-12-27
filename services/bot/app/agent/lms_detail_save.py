@@ -13,16 +13,22 @@ from typing import Any, AsyncIterator
 
 from app.agent.preview_auto import attach_saved
 from app.agent.tools_lms_files import clean_filename
+from app.config import COURSES_BANK
 from app.lms.materials import course_dir
-from app.naming import ALLOWED_EXTENSIONS, build_upload_filename, clean_timestamps, is_generic_filename
+from app.naming import (
+    ALLOWED_EXTENSIONS,
+    build_upload_filename,
+    clean_timestamps,
+    is_generic_filename,
+)
 from app.uploads.client import UploadError
 from app.uploads.fence import safe_name
 
 log = logging.getLogger(__name__)
 
 SLICE = 64 * 1024
-BASE = "courses/_materi"
-FORBIDDEN_PREFIX = "courses/_lms"
+BASE = f"{COURSES_BANK}/_materi"
+FORBIDDEN_PREFIX = f"{COURSES_BANK}/_lms"
 
 NO_UPLOADER = "Penyimpanan ke Drive belum aktif (DRIVE_MCP_BASE_URL/TOKEN kosong)."
 ROUTINE_NOTE = "Penyimpanan ke Drive tidak tersedia di rutinitas."

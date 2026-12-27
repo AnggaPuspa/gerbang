@@ -27,10 +27,11 @@ from app.routines.schedule import (
     next_occurrence,
     resolve_local,
 )
+from app.tz import ZONE_NAME
 
 log = logging.getLogger(__name__)
 
-DEFAULT_TZ = "Asia/Makassar"
+DEFAULT_TZ = ZONE_NAME
 LIST_LIMIT = 20
 _TIME_RE = re.compile(r"^(\d{1,2})[:.](\d{2})$")
 _STATUS_EMOJI = {"active": "🟢", "paused": "⏸", "done": "✅"}
@@ -46,7 +47,7 @@ _SCHEDULE_SCHEMA = {
             "items": {"type": "integer", "minimum": 1, "maximum": 7},
             "description": "Hari untuk weekly, Senin = 1 sampai Minggu = 7",
         },
-        "timezone": {"type": "string", "description": "Zona IANA, default Asia/Makassar"},
+        "timezone": {"type": "string", "description": "Zona IANA, default zona waktu bot"},
     },
     "required": ["type", "time"],
 }
@@ -337,7 +338,7 @@ def build_routine_tools(bot_data: dict | None = None) -> list[Tool]:
                 "Buat rutinitas. kind 'reminder' untuk teks pengingat tetap tanpa model, "
                 "'agent' untuk tugas yang butuh alat atau penalaran. Maksimal 20 rutinitas. "
                 "Buat/ubah/jeda/lanjut/jalankan/hapus langsung dari bahasa biasa tanpa menanyakan "
-                "field yang bisa disimpulkan (nama dari permintaan, zona Asia/Makassar (WITA))."
+                "field yang bisa disimpulkan (nama dari permintaan, zona waktu bot)."
             ),
             schema={
                 "type": "object",
