@@ -16,7 +16,11 @@ services:
     env_file:
       - .env
     environment:
-      TZ: Asia/Makassar
+      GERBANG_TIMEZONE: ${GERBANG_TIMEZONE:-UTC}
+      GERBANG_BANK_PROFILE: ${GERBANG_BANK_PROFILE:-profile}
+      GERBANG_BANK_NOTES: ${GERBANG_BANK_NOTES:-notes}
+      GERBANG_BANK_COURSES: ${GERBANG_BANK_COURSES:-courses}
+      GERBANG_COURSE_LABEL_PRESET: ${GERBANG_COURSE_LABEL_PRESET:-}
       # Vision/upload settings (DRIVE_MCP_BASE_URL, DRIVE_MCP_TOKEN, DRIVE_UPLOAD_MAX_MB,
       # DRIVE_UPLOAD_TIMEOUT_SECONDS, ATTACHMENT_TTL_MINUTES, SNIPPET_MAX_CHARS, SNIPPET_PDF_PAGES,
       # SNIPPET_PDF_MAX_MB) reach the container through env_file above. No new volume is needed:

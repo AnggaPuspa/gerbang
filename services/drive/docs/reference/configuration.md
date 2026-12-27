@@ -23,7 +23,9 @@ The token is never written to the log, and `/health` only replies `{"status": "o
 | `HINDSIGHT_API_URL` | empty in code. In compose, the Hindsight container hostname set in compose (`http://<hindsight-container-name>:8888`) | Hindsight API base URL |
 | `HINDSIGHT_API_TENANT_API_KEY` | empty | When empty, auto-ingest is off and the MCP server keeps running |
 | `INGEST_ENABLED` | `true` | |
-| `INGEST_PROJECT_BANKS` | `wiki-beta,quiz-gamma,app-delta,app-alpha` | Allowlist for `projects/<bank>/` |
+| `INGEST_PROJECT_BANKS` | empty | Allowlist for `projects/<bank>/` |
+| `GERBANG_TIMEZONE` | `UTC` | IANA zone for LMS schedule and deadline text (`TIMEZONE` and `TZ` are fallbacks) |
+| `GERBANG_BANK_PROFILE` / `GERBANG_BANK_NOTES` / `GERBANG_BANK_COURSES` | `profile` / `notes` / `courses` | Bank and folder names. The profile bank is never ingested |
 | `INGEST_EXCLUDE_PATHS` | empty | Comma-separated relative path prefixes excluded from auto-ingest, for example `notes/drafts,projects/app-alpha/archive` |
 | `INGEST_DEBOUNCE_SECONDS` | `30` | |
 | `INGEST_SCAN_INTERVAL_SECONDS` | `60` | Fallback scan (minimum 5) |
@@ -58,13 +60,13 @@ The token is never written to the log, and `/health` only replies `{"status": "o
 
 ## Live LMS tools
 
-The live tools read Moodle directly with a web service token. They are registered only when `LMS_LIVE_ENABLED=true` **and** `LMS_WS_TOKEN` is set. With the defaults the tool count stays 11 (16 in write mode). See [Live LMS tools](../explanation/lms-live-tools.md) for the design.
+The live tools read Moodle directly with a web service token. They are registered only when `LMS_ENABLED=true` **and** `LMS_WS_TOKEN` is set. With the defaults (LMS off) the server has 7 tools (12 in write mode); `LMS_ENABLED=true` adds the four snapshot tools (`lms_jadwal`, `lms_tugas`, `lms_cari_materi`, `lms_status`). See [Live LMS tools](../explanation/lms-live-tools.md) for the design.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `LMS_LIVE_ENABLED` | `false` | Master switch. `false`: no live tool is registered |
+| `LMS_ENABLED` | `false` | Master switch (`LMS_LIVE_ENABLED` is the old name). `false`: no LMS tool is registered. `true` requires `LMS_BASE_URL` |
 | `LMS_WS_TOKEN` | empty | Moodle web service token of the owner. Never logged or returned. Empty: no live tool is registered |
-| `LMS_BASE_URL` | `https://lms.example.ac.id` | Must be `https://host` with no path, query, or credentials. An invalid value stops startup and the message names the variable only |
+| `LMS_BASE_URL` | `https://lms.example.com` | Must be `https://host` with no path, query, or credentials. An invalid value stops startup and the message names the variable only |
 | `LMS_GRADES_ENABLED` | `false` | `true` also registers `lms_nilai` (personal grades) |
 | `LMS_LIVE_MAX_ATTACH` | `3` | Attachments read per `lms_tugas_detail` call |
 | `LMS_LIVE_MAX_MB` | `8` | Size limit of one attachment or material, enforced while streaming (minimum 0.001) |

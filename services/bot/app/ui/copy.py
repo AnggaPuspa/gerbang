@@ -4,6 +4,8 @@ Other tasks append their own constants here. Keep each label within the
 limits enforced by ``app.ui.kit`` (20 characters, 24 when alone in a row).
 """
 
+from app.tz import TZ_LABEL
+
 # --- Navigation labels ---
 BACK = "« Kembali"
 MENU = "🏠 Menu"
@@ -85,7 +87,7 @@ LMS_HUB_SYNC_LINE = "Sync terakhir: {when} · {status}"
 LMS_HUB_SYNC_NEVER = "Sync terakhir: belum pernah"
 LMS_HUB_COUNTS = "📝 {tasks} tugas pending · 📚 {courses} matkul · 🗂 {materials} materi"
 LMS_HUB_NOTIF_ON = "Notifikasi: aktif"
-LMS_HUB_NOTIF_SNOOZED = "Notifikasi: dijeda sampai {when} WITA"
+LMS_HUB_NOTIF_SNOOZED = f"Notifikasi: dijeda sampai {{when}} {TZ_LABEL}"
 LMS_SYNC_RUNNING = "⏳ Sinkronisasi masih berjalan, tunggu sebentar ya."
 LMS_JADWAL_EMPTY = "Belum ada jadwal. Coba sync dulu."
 LMS_SNOOZE_MENU = "<b>🔕 Jeda notifikasi</b>\nMau dijeda berapa lama?"
@@ -95,7 +97,7 @@ LMS_SEARCH_PLACEHOLDER = "kata kunci materi"
 LMS_NOTICE_BTN_TUGAS = "📝 Lihat Tugas"
 LMS_NOTICE_BTN_SNOOZE = "🔕 Jeda 3 Jam"
 LMS_NOTICE_SNOOZE_TOAST = "🔕 Notifikasi dijeda 3 jam."
-LMS_NOTICE_SNOOZE_LINE = "🔕 Jeda sampai {when} WITA"
+LMS_NOTICE_SNOOZE_LINE = f"🔕 Jeda sampai {{when}} {TZ_LABEL}"
 LMS_NOTICE_DISABLED = "LMS belum aktif."
 LMS_STATUS_FRIENDLY = {
     "ok": "ok",

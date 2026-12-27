@@ -19,7 +19,7 @@ from telegram import BotCommand, ForceReply
 
 from app import main, texts
 from app.capture.service import ST_ERROR, CaptureOutcome
-from app.store import WITA
+from app.store import LOCAL_TZ
 from app.ui import copy, prompts
 from app.ui.ask_ui import bank_token
 from tests.test_integration_wiring import ASK_ANSWER, AskRouter, WiringHarness
@@ -79,7 +79,7 @@ def reactions(h):
 
 
 def session(h):
-    return h.store.get_ask_session(datetime.now(WITA), h.settings.followup_idle_minutes)
+    return h.store.get_ask_session(datetime.now(LOCAL_TZ), h.settings.followup_idle_minutes)
 
 
 def turns(h):

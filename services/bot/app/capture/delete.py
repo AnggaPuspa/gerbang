@@ -22,7 +22,7 @@ from telegram.ext import ContextTypes
 from app import texts
 from app.capture.handlers import DELETE_CALLBACK_PREFIX, NOTES_PREFIX, make_preview
 from app.security import UnsafePathError, safe_path
-from app.store import WITA, to_wita_iso
+from app.store import LOCAL_TZ, to_local_iso
 from app.ui import capture_ui, copy
 
 logger = logging.getLogger(__name__)
@@ -88,8 +88,8 @@ def delete_capture(
         logger.exception("delete failed for tg_message_id=%s", tg_message_id)
         return DeleteResult(DeleteStatus.FAILED, rel_path)
 
-    moment = now or datetime.now(WITA)
-    store.mark_deleted(tg_message_id, to_wita_iso(moment))
+    moment = now or datetime.now(LOCAL_TZ)
+    store.mark_deleted(tg_message_id, to_local_iso(moment))
     return DeleteResult(DeleteStatus.DELETED, rel_path, existed)
 
 
@@ -113,9 +113,9 @@ async def undo_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await message.reply_text(texts.UNDO_NOTHING)
 
 
-def _format_wita(captured_at: str) -> str:
+def _format_local(captured_at: str) -> str:
     try:
-        moment = datetime.fromisoformat(captured_at).astimezone(WITA)
+        moment = datetime.fromisoformat(captured_at).astimezone(LOCAL_TZ)
     except ValueError:
         return captured_at
     return moment.strftime("%Y-%m-%d %H:%M")
@@ -128,7 +128,7 @@ def format_last(captures: list[Any]) -> str:
     items = [
         texts.LAST_ITEM.format(
             index=i,
-            time=_format_wita(c.captured_at),
+            time=_format_local(c.captured_at),
             path=c.rel_path,
             preview=make_preview(c.preview),
         )

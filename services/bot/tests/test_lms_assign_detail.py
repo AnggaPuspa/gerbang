@@ -13,7 +13,7 @@ from app.lms.assign_detail import (
 from app.lms.client import LmsTokenError, MoodleClient
 from tests.lms_helpers import TOKEN, FakeMoodle, fixture, make_config, no_sleep
 
-BASE = "https://lms.example.ac.id"
+BASE = "https://lms.example.com"
 
 
 def run(coro):
@@ -39,10 +39,10 @@ def test_parse_full_item():
     assert "Kerjakan UAS berikut & kumpulkan tepat waktu." in d.intro_text
     assert "- Buat business model canvas" in d.intro_text
     assert "alert" not in d.intro_text
-    assert "halaman panduan (https://lms.example.ac.id/mod/page/view.php?id=9)" in d.intro_text
+    assert "halaman panduan (https://lms.example.com/mod/page/view.php?id=9)" in d.intro_text
     assert [a.name for a in d.attachments] == ["soal-uas.pdf", "denah.png", "data.zip"]
     assert d.attachments[0].size == 204800 and d.attachments[0].mime == "application/pdf"
-    assert all(a.url.startswith("https://lms.example.ac.id/") for a in d.attachments)
+    assert all(a.url.startswith("https://lms.example.com/") for a in d.attachments)
     assert d.page_url == f"{BASE}/mod/assign/view.php?id=5501"
     assert d.has_content and d.status_text == STATUS_UNKNOWN
 
@@ -63,8 +63,8 @@ def test_foreign_and_insecure_urls_not_downloadable():
     item = dict(items()[101])
     item["introattachments"] = [
         {"filename": "a.pdf", "fileurl": "https://evil.example/a.pdf", "filesize": 1},
-        {"filename": "b.pdf", "fileurl": "http://lms.example.ac.id/b.pdf", "filesize": 1},
-        {"filename": "c.pdf", "fileurl": "https://lms.example.ac.id.evil.io/c.pdf", "filesize": 1},
+        {"filename": "b.pdf", "fileurl": "http://lms.example.com/b.pdf", "filesize": 1},
+        {"filename": "c.pdf", "fileurl": "https://lms.example.com.evil.io/c.pdf", "filesize": 1},
         {"filename": "d.pdf", "fileurl": f"{BASE}/d.pdf", "filesize": 1},
     ]
     d = parse_assignment_item(item, BASE, 4000)

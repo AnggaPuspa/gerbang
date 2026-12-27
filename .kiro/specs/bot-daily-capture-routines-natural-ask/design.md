@@ -2,7 +2,7 @@
 
 ## Overview
 
-This design extends `gerbang-bot` with three independent feature groups and one shared migration. It follows the existing layout (`app/` package, one SQLite file `bot.db`, `python-telegram-bot` v21/22 handlers, the OpenRouter `Router`, WITA as the default zone) and adds no Python dependency.
+This design extends `gerbang-bot` with three independent feature groups and one shared migration. It follows the existing layout (`app/` package, one SQLite file `bot.db`, `python-telegram-bot` v21/22 handlers, the OpenRouter `Router`, UTC as the default zone) and adds no Python dependency.
 
 | Group | What changes | Main new modules |
 |---|---|---|
@@ -549,8 +549,8 @@ Common rules: a manual run adds `· manual` to the first line (15.1) and a late 
 
 | Seed | Name | Kind | Schedule | Initial status |
 |---|---|---|---|---|
-| refresher | `Refresher pagi` | `study` | weekly Monday to Friday at `STUDY_REFRESHER_TIME` (default 08:00), WITA | `active` if `STUDY_REFRESHER_ENABLED` (default true) else `paused` |
-| brief | `Brief pagi` | `brief` | weekly Monday to Friday at `MORNING_BRIEF_TIME` (default 07:45), WITA | `active` if `MORNING_BRIEF_ENABLED` (default false) else `paused` |
+| refresher | `Refresher pagi` | `study` | weekly Monday to Friday at `STUDY_REFRESHER_TIME` (default 08:00), UTC | `active` if `STUDY_REFRESHER_ENABLED` (default true) else `paused` |
+| brief | `Brief pagi` | `brief` | weekly Monday to Friday at `MORNING_BRIEF_TIME` (default 07:45), UTC | `active` if `MORNING_BRIEF_ENABLED` (default false) else `paused` |
 
 The brief is created paused by default because the old job was off by default. It is created anyway so Budi can find it in `/routine` and switch it on. After the flag exists, the four variables are ignored. If one of them is still set in the environment, the bot logs one info line with the variable name (never the value) saying it is ignored and that `/routine` manages the schedule (Requirement 19.20). Deleting a seeded routine leaves its flag set, so it is never recreated (19.19); Budi can recreate one with `/routine baru ... refresher ...` or `... brief sistem ...` (10.13).
 
@@ -655,7 +655,7 @@ Draft payload (`routine_draft.payload`), also the shape returned by the parser:
 
 ```json
 {"name": "Briefing proyek aktif", "kind": "memory",
- "schedule": {"kind": "daily", "tz": "Asia/Makassar", "time": "08:00", "date": null, "weekdays": []},
+ "schedule": {"kind": "daily", "tz": "UTC", "time": "08:00", "date": null, "weekdays": []},
  "purpose": "kasih briefing proyek aktif",
  "scope": {"kind": "list", "banks": ["personal", "quiz-gamma"]}}
 ```
@@ -695,7 +695,7 @@ class MediaRef:          kind: Literal["voice","audio","photo"]; file_id: str; f
 
 | Item | Convention |
 |---|---|
-| Instants in SQLite | UTC epoch seconds (`INTEGER`). Existing tables keep their WITA ISO strings. |
+| Instants in SQLite | UTC epoch seconds (`INTEGER`). Existing tables keep their UTC ISO strings. |
 | Local wall time of a routine | `sched_time` and `sched_date` with `sched_tz`; never stored as a UTC instant, so a zone rule change cannot silently move a schedule. |
 | Weekdays | bitmask, bit 0 Monday, so `Senin–Jumat` is `0b0011111` (31). |
 | Routine id | `AUTOINCREMENT` integer. |
@@ -898,7 +898,7 @@ After the prework, the testable criteria were reviewed for redundancy. They were
 
 ### Property 24: Parser semantics for zones, relative days, banks and kinds
 
-*For any* time of day, zone token and current instant: the resulting zone is the mapped IANA zone (`Asia/Makassar` when no token is given); `hari ini`, `besok` and `lusa` resolve to the local date of the current instant in that zone plus 0, 1 and 2 days; a `once` time not later than the current instant returns `PastTime`; a bank list with an unknown name returns `UnknownBank` naming it; a `memory` text without a bank phrase has scope `all`; the whole word `refresher` selects `study` and the phrase `brief sistem` selects `brief`, while the word `briefing` alone selects neither; and the three PRD sentences parse to the drafts listed in Requirement 10.3.
+*For any* time of day, zone token and current instant: the resulting zone is the mapped IANA zone (`UTC` when no token is given); `hari ini`, `besok` and `lusa` resolve to the local date of the current instant in that zone plus 0, 1 and 2 days; a `once` time not later than the current instant returns `PastTime`; a bank list with an unknown name returns `UnknownBank` naming it; a `memory` text without a bank phrase has scope `all`; the whole word `refresher` selects `study` and the phrase `brief sistem` selects `brief`, while the word `briefing` alone selects neither; and the three PRD sentences parse to the drafts listed in Requirement 10.3.
 
 **Validates: Requirements 10.2, 10.3, 10.4, 10.5, 10.6, 10.8, 10.9, 10.13, 10.14**
 
@@ -1063,7 +1063,7 @@ All user-facing texts are constants in `app/texts.py`, in casual Indonesian. No 
 | `FakeResolver` | Maps host to a list of addresses, including IPv4-mapped and NAT64 forms. |
 | `httpx.MockTransport` | Serves pages and redirect chains and records every request (so tests can prove no request reached an unsafe hop). |
 | `Store(":memory:")` and file stores in a temp dir | Round trips, reopen tests, migration fixtures. |
-| Strategies | `st_message_facts`, `st_schedule_spec` (curated zones: Asia/Jakarta, Asia/Makassar, Asia/Jayapura, UTC, America/New_York, Europe/London, Australia/Lord_Howe, Asia/Kolkata; years 2024 to 2035 so exotic one-off calendar changes do not apply), `st_routine`, `st_html`, `st_redirect_chain`, `st_ip` (drawn from the blocked ranges and from public ranges), `st_v2_database`. |
+| Strategies | `st_message_facts`, `st_schedule_spec` (curated zones: Asia/Jakarta, UTC, Asia/Jayapura, UTC, America/New_York, Europe/London, Australia/Lord_Howe, Asia/Kolkata; years 2024 to 2035 so exotic one-off calendar changes do not apply), `st_routine`, `st_html`, `st_redirect_chain`, `st_ip` (drawn from the blocked ranges and from public ranges), `st_v2_database`. |
 
 **Property test files** (each covers the properties named):
 

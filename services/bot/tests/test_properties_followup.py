@@ -141,7 +141,7 @@ def test_stored_turns_are_newest_truncated_single_session(ops, max_turns):
     from zoneinfo import ZoneInfo
 
     from app.memory.history import MAX_ANSWER_CHARS
-    from app.store import Store, to_wita_iso
+    from app.store import Store, to_local_iso
 
     base = datetime(2025, 1, 1, 8, 0, tzinfo=ZoneInfo("Asia/Makassar"))
     with tempfile.TemporaryDirectory() as tmp:
@@ -151,7 +151,7 @@ def test_stored_turns_are_newest_truncated_single_session(ops, max_turns):
             model: list[tuple[str, str]] = []  # (question, original answer)
             last_iso = ""
             for i, (is_open, question, answer) in enumerate(ops):
-                last_iso = to_wita_iso(base + timedelta(seconds=i))
+                last_iso = to_local_iso(base + timedelta(seconds=i))
                 if is_open or session_id is None:
                     session = store.open_ask_session(
                         None, question, answer, [i + 1], last_iso, max_turns
@@ -198,7 +198,7 @@ def test_expiry_follows_idle_limit_and_deletes_text(idle, delta, question, answe
     from zoneinfo import ZoneInfo
 
     from app.memory.history import AnswerState, is_expired
-    from app.store import Store, to_wita_iso
+    from app.store import Store, to_local_iso
 
     start = datetime(2025, 1, 15, 12, 0, 0, tzinfo=ZoneInfo("Asia/Makassar"))
     now = start + timedelta(minutes=idle, seconds=delta)
@@ -208,7 +208,7 @@ def test_expiry_follows_idle_limit_and_deletes_text(idle, delta, question, answe
     store = Store(":memory:")
     try:
         session = store.open_ask_session(
-            None, question, answer, [101], to_wita_iso(start), 5
+            None, question, answer, [101], to_local_iso(start), 5
         )
         result = store.get_ask_session(now, idle)
         if expected:

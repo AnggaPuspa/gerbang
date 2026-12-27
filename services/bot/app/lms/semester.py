@@ -1,6 +1,7 @@
 """Academic semester identity: ``<year>-<ganjil|genap>``. Pure, no I/O, never raises.
 
-Sources, strongest first: a text label (``(2026 Ganjil)``, ``Ganjil 2026/2027``,
+Terms: ganjil/gasal/fall/autumn/odd are the odd (first) term, genap/spring/even the even term.
+Sources, strongest first: a text label (``(2026 Ganjil)``, ``Fall 2026``, ``Ganjil 2026/2027``,
 ``2026/2027 Genap``, ``Gasal``), a period code (``20261`` = 2026 ganjil, ``20262`` = 2026
 genap), the course start date, and finally the majority of the other active courses.
 
@@ -19,11 +20,13 @@ from typing import Iterable
 
 GANJIL = "ganjil"
 GENAP = "genap"
+_ODD = frozenset({GANJIL, "gasal", "fall", "autumn", "odd", "1"})
+_EVEN = frozenset({GENAP, "spring", "even", "2"})
 MIN_YEAR = 2000
 MAX_YEAR = 2100
 FALLBACK_SLUG = "tanpa-semester"
 
-_TERM = r"(ganjil|genap|gasal)"
+_TERM = r"(ganjil|genap|gasal|fall|autumn|odd|spring|even)"
 _YEARS = r"((?:19|20)\d{2})(?:\s*[/\-]\s*(?:(?:19|20)\d{2}|\d{2}))?"
 _LABEL_YEAR_FIRST = re.compile(rf"\b{_YEARS}\s*[ ,:\-]?\s*(?:semester\s+)?{_TERM}\b", re.I)
 _LABEL_TERM_FIRST = re.compile(rf"\b{_TERM}\s*[ ,:\-]?\s*(?:ta\.?\s*|tahun\s+)?{_YEARS}", re.I)
@@ -52,7 +55,7 @@ def _make(year: str | int, term: str) -> Semester | None:
     if not MIN_YEAR <= y <= MAX_YEAR:
         return None
     t = term.lower()
-    t = GANJIL if t in (GANJIL, "gasal", "1") else GENAP if t in (GENAP, "2") else ""
+    t = GANJIL if t in _ODD else GENAP if t in _EVEN else ""
     return Semester(y, t) if t else None
 
 

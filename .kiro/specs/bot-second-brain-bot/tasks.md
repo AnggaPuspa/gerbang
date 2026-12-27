@@ -17,7 +17,7 @@ This plan builds the MVP Telegram bot in dependency order: scaffold and config f
     - Add `.gitignore` (`.env`, `state/`, `__pycache__/`, `.venv/`) and `.dockerignore`.
     - _Requirements: 1.1, 1.2_
   - [x] 1.2 Add Dockerfile and docker-compose.yml
-    - `Dockerfile` based on `python:3.12-slim`, `TZ=Asia/Makassar`, runs as `USER 1000:1000`, entrypoint `python -m app.main`.
+    - `Dockerfile` based on `python:3.12-slim`, `TZ=UTC`, runs as `USER 1000:1000`, entrypoint `python -m app.main`.
     - `docker-compose.yml`: `user: "1000:1000"`, `mem_limit: 150m`, `read_only: true`, `tmpfs: /tmp`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, `restart: unless-stopped`, one replica, no `ports`, no Traefik labels.
     - Volumes: `/data/coolify/services/<service-uuid>/data/notes:/data/notes`, `${DRIVE_MCP_STATE_HOST_PATH:-/data/drive-mcp/state}/bridge.db:/data/drive-mcp-state/bridge.db:ro`, `./state:/state`.
     - External networks `gerbang-net` and `coolify`.
@@ -42,7 +42,7 @@ This plan builds the MVP Telegram bot in dependency order: scaffold and config f
 - [x] 3. Bot state store (`state/bot.db`)
   - [x] 3.1 Implement `app/store.py`
     - Create tables idempotently: `captured_messages`, `active_quiz`, `study_history`, `alert_state`, optional `key_cooldowns`; WAL mode; `user_version=1`.
-    - Provide typed helpers for captures (insert, exists, latest, last N, mark deleted, counts per WITA day).
+    - Provide typed helpers for captures (insert, exists, latest, last N, mark deleted, counts per UTC day).
     - _Requirements: 1.6, 4.7, 14.5_
   - [x] 3.2 Unit tests for store helpers
     - _Requirements: 4.7_
@@ -60,7 +60,7 @@ This plan builds the MVP Telegram bot in dependency order: scaffold and config f
 
 - [x] 5. Quick Capture
   - [x] 5.1 Implement filename, classification and frontmatter in `app/capture/writer.py`
-    - Convert `message.date` to WITA; build `YYYY/YYYY-MM-DD-HHMM-tg<message_id>.md`.
+    - Convert `message.date` to UTC; build `YYYY/YYYY-MM-DD-HHMM-tg<message_id>.md`.
     - Classify `forward` > `link` > `text`; build YAML frontmatter (`source`, `tg_message_id`, `captured_at` with `+08:00`, `kind`, `tags: [telegram, capture]`) and append raw text unchanged.
     - _Requirements: 3.4, 4.1, 4.2, 4.5, 4.6_
   - [x] 5.2 Implement atomic write
@@ -73,7 +73,7 @@ This plan builds the MVP Telegram bot in dependency order: scaffold and config f
     - Never call an LLM or a Hindsight write endpoint.
     - _Requirements: 4.1, 4.3, 4.7, 4.8, 4.9, 4.10, 8.8_
   - [x] 5.4 Unit tests for capture
-    - Filename/WITA conversion, classification, frontmatter, raw body preserved, atomicity on failure, duplicate `message_id` not written twice.
+    - Filename/the configured time zone conversion, classification, frontmatter, raw body preserved, atomicity on failure, duplicate `message_id` not written twice.
     - _Requirements: 4.1–4.9_
 
 - [x] 6. Delete, undo and last captures
@@ -82,7 +82,7 @@ This plan builds the MVP Telegram bot in dependency order: scaffold and config f
     - _Requirements: 5.1, 5.2, 5.6, 5.7_
   - [x] 6.2 Implement `/undo` and `/last`
     - `/undo` deletes the latest non-deleted capture or replies `Belum ada catatan yang bisa dihapus.`
-    - `/last` lists up to 5 recent non-deleted captures with WITA time, path and preview.
+    - `/last` lists up to 5 recent non-deleted captures with UTC time, path and preview.
     - _Requirements: 5.3, 5.4, 5.5_
   - [x] 6.3 Unit tests for delete/undo/last
     - _Requirements: 5.1–5.7_
@@ -160,7 +160,7 @@ This plan builds the MVP Telegram bot in dependency order: scaffold and config f
 
 - [x] 12. `/status` and morning brief (non-LLM)
   - [x] 12.1 Implement `/status`
-    - Today's captures and deletions (WITA), Hindsight and Drive-MCP health, pending/stuck/failed counts per bank, OpenRouter healthy key count and last model; mark failed sources `tidak terbaca`.
+    - Today's captures and deletions (UTC), Hindsight and Drive-MCP health, pending/stuck/failed counts per bank, OpenRouter healthy key count and last model; mark failed sources `tidak terbaca`.
     - _Requirements: 11.1–11.3_
   - [x] 12.2 Implement the morning brief
     - Enabled by `MORNING_BRIEF_ENABLED`; captures yesterday/today, ingest warning if any, under ~15 lines.
@@ -178,7 +178,7 @@ This plan builds the MVP Telegram bot in dependency order: scaffold and config f
     - Global error handler logs and replies `⚠️ Ada error internal. Coba lagi ya.`
     - _Requirements: 1.3, 2.2, 2.7, 13.1, 13.2, 14.3_
   - [x] 13.2 Wire APScheduler jobs
-    - `AsyncIOScheduler(timezone="Asia/Makassar")`; study refresher Mon–Fri at `STUDY_REFRESHER_TIME`; health monitor from `HEALTHCHECK_CRON`; morning brief Mon–Fri at `MORNING_BRIEF_TIME` when enabled; `coalesce=True`, `max_instances=1`, `misfire_grace_time=900`.
+    - `AsyncIOScheduler(timezone="UTC")`; study refresher Mon–Fri at `STUDY_REFRESHER_TIME`; health monitor from `HEALTHCHECK_CRON`; morning brief Mon–Fri at `MORNING_BRIEF_TIME` when enabled; `coalesce=True`, `max_instances=1`, `misfire_grace_time=900`.
     - Scheduled refresher logs and skips on AI failure without crashing.
     - _Requirements: 1.4, 9.1, 9.10, 10.1, 12.1, 14.4_
 
@@ -215,7 +215,7 @@ This plan builds the MVP Telegram bot in dependency order: scaffold and config f
 Conventions for every task:
 
 - Python 3.12, type hints, small modules as laid out in `design.md`.
-- All user-facing Telegram text lives in `app/texts.py`, is casual warm Indonesian, and shows times in WITA (`Asia/Makassar`).
+- All user-facing Telegram text lives in `app/texts.py`, is casual warm Indonesian, and shows times in UTC (`UTC`).
 - Never log secrets. Tests use fake keys only.
 - Each task lists the requirements it satisfies as `_Requirements: ..._`.
 - Tasks marked `*` are optional test tasks.

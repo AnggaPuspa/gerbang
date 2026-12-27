@@ -16,7 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 
 from app.capture import handlers as capture_handlers
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.store import LmsStore
 from app.routines import ui as routine_ui
 from app.routines.model import BankScope, Routine, RoutineDraft, ScheduleSpec
@@ -26,7 +26,7 @@ from tests.conftest import FakeBot, assert_keyboard_ok
 
 APP = Path(__file__).resolve().parent.parent / "app"
 KIT = APP / "ui" / "kit.py"
-NOW = datetime(2025, 6, 9, 9, 0, tzinfo=WITA)
+NOW = datetime(2025, 6, 9, 9, 0, tzinfo=LOCAL_TZ)
 
 
 # --- source scan ----------------------------------------------------------------

@@ -91,10 +91,6 @@ def test_valid_token_reaches_mcp(client: TestClient) -> None:
         "search_files",
         "ingest_status",
         "trigger_ingest",
-        "lms_jadwal",
-        "lms_tugas",
-        "lms_cari_materi",
-        "lms_status",
         "create_preview_link",
     }
 

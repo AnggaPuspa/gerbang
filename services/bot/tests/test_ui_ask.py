@@ -14,7 +14,7 @@ from hypothesis import given, reject, settings, strategies as st
 
 from app import texts
 from app.memory.session_ui import session_callback
-from app.store import WITA, Store, to_wita_iso
+from app.store import LOCAL_TZ, Store, to_local_iso
 from app.telegram_format import (
     SOURCES_TITLE,
     TELEGRAM_MAX_CHARS,
@@ -132,18 +132,18 @@ def test_stale_answer_buttons_change_nothing(
 ):
     store = Store(":memory:")
     try:
-        now = datetime.now(WITA)
+        now = datetime.now(LOCAL_TZ)
         opened_at = now - timedelta(hours=3) if state == "expired" else now
         old_sid8 = None
         if state != "never":
             session = store.open_ask_session(
-                bank, "Q", "A", [ANSWER_MESSAGE_ID], to_wita_iso(opened_at), MAX_TURNS,
+                bank, "Q", "A", [ANSWER_MESSAGE_ID], to_local_iso(opened_at), MAX_TURNS,
                 question_message_id=7,
             )
             for i in range(extra_turns):
                 store.append_turn(
                     session.session_id, f"Q{i}", f"A{i}", [ANSWER_MESSAGE_ID + 1 + i],
-                    to_wita_iso(opened_at), MAX_TURNS,
+                    to_local_iso(opened_at), MAX_TURNS,
                 )
             old_sid8 = session.session_id[:8]
         if state == "ended":

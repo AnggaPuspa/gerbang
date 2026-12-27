@@ -50,7 +50,7 @@ The `/drive` mount is `:rw` on purpose. While `DRIVE_WRITE_ENABLED=false`, write
 
 Deploy this server **before** the gateway (`gerbang-gateway`), because the gateway lists and calls the live LMS tools here. To turn the tools on, set these variables in the Coolify environment (the compose file passes them through):
 
-- `LMS_LIVE_ENABLED=true` and `LMS_WS_TOKEN=<moodle web service token>`. Both are needed. Keep the token only in the Coolify environment.
+- `LMS_ENABLED=true` and `LMS_WS_TOKEN=<moodle web service token>`. Both are needed. Keep the token only in the Coolify environment.
 - Optional: `LMS_BASE_URL`, `LMS_GRADES_ENABLED`, `LMS_LIVE_MAX_ATTACH`, `LMS_LIVE_MAX_MB`, `LMS_LIVE_TEXT_MAX_CHARS`, `LMS_LIVE_TIMEOUT_SECONDS`, `LMS_LIVE_CONCURRENCY`. Defaults and meaning are in the [configuration reference](../reference/configuration.md#live-lms-tools).
 - `MCP_ALLOWED_HOSTS`: add the internal service name, for example `drive-mcp.example.com,drive-mcp,localhost,127.0.0.1`. The gateway reaches this server as `drive-mcp:8000`. Without the internal name the Host check answers **HTTP 421** and every gateway call fails.
 - On the gateway, set `DRIVE_UPSTREAM_TOKEN` to the same value as this server's `DRIVE_MCP_TOKEN`. The gateway sends it as a Bearer token.

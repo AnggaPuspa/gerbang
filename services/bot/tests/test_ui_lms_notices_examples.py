@@ -13,7 +13,7 @@ import httpx
 from telegram import InlineKeyboardMarkup
 
 from app import main as app_main
-from app.lms.format import WITA, format_notice
+from app.lms.format import LOCAL_TZ, format_notice
 from app.lms.models import Assignment, Course
 from app.lms.notify import SNOOZE_KEY, notify_due, notice_markup
 from app.lms.store import LmsStore
@@ -23,7 +23,7 @@ from tests.lms_helpers import FakeMoodle, fixture, make_config
 from tests.test_lms_notify_sync import NOW as SYNC_NOW
 from tests.test_lms_notify_sync import Sink, build
 
-NOW = datetime(2025, 6, 9, 9, 0, tzinfo=WITA)  # Monday 09:00 WITA
+NOW = datetime(2025, 6, 9, 9, 0, tzinfo=LOCAL_TZ)  # Monday 09:00 WITA
 NOW_TS = int(NOW.timestamp())
 DEADLINE = NOW_TS + 30 * 3600
 

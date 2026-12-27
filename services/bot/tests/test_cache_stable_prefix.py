@@ -8,13 +8,13 @@ from datetime import datetime, timedelta
 import pytest
 
 from app.agent.config import AgentConfig
-from app.agent.prompts import WITA
+from app.agent.prompts import LOCAL_TZ
 from app.agent.runner import AgentRequest, AgentRunner
 from app.agent.tools import ToolContext, ToolRegistry
 from app.store import Store
 from tests.test_agent_runner_examples import FakeClock, ScriptedLlm, call, make_tool, reply
 
-T1 = datetime(2026, 1, 5, 8, 30, tzinfo=WITA)  # Senin
+T1 = datetime(2026, 1, 5, 8, 30, tzinfo=LOCAL_TZ)  # Senin
 T2 = T1 + timedelta(minutes=7)
 TAIL = "[Info saat ini]"
 
@@ -70,7 +70,7 @@ def test_prefix_is_byte_identical_two_turns_minutes_apart(store):
 
 
 def test_tail_has_weekday_so_relative_dates_resolve(store):
-    nxt = datetime(2026, 1, 6, 23, 59, tzinfo=WITA)  # Selasa
+    nxt = datetime(2026, 1, 6, 23, 59, tzinfo=LOCAL_TZ)  # Selasa
     llm = one_turn(registry("memory_recall"), store, nxt)
     assert "Sekarang: Selasa, 6 Januari 2026, 23:59 WITA." in llm.calls[0]["messages"][-1]["content"]
 

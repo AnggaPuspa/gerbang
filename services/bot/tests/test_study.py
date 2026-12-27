@@ -12,10 +12,10 @@ import pytest
 from app import texts
 from app.ai.openrouter import AIUnavailable
 from app.memory.hindsight import Fact
-from app.store import WITA, Store, to_wita_iso
+from app.store import LOCAL_TZ, Store, to_local_iso
 from app.study import refresher
 
-NOW = datetime(2025, 3, 10, 6, 0, tzinfo=WITA)
+NOW = datetime(2025, 3, 10, 6, 0, tzinfo=LOCAL_TZ)
 
 GOOD = json.dumps(
     {
@@ -99,7 +99,7 @@ def send(store, reader, router, **kw):
 
 def test_select_excludes_recent_ids(store):
     reader = FakeReader(10)
-    store.record_study_use("courses", ["m0", "m1", "m2", "m3"], to_wita_iso(NOW))
+    store.record_study_use("courses", ["m0", "m1", "m2", "m3"], to_local_iso(NOW))
     picked = run(refresher.select_concepts(reader, store, now=NOW, rng=random.Random(0)))
     assert len(picked) == 6
     assert not {f.id for f in picked} & {"m0", "m1", "m2", "m3"}
@@ -107,7 +107,7 @@ def test_select_excludes_recent_ids(store):
 
 def test_select_ignores_old_history(store):
     reader = FakeReader(6)
-    old = to_wita_iso(NOW - timedelta(days=40))
+    old = to_local_iso(NOW - timedelta(days=40))
     store.record_study_use("courses", [f"m{i}" for i in range(6)], old)
     picked = run(refresher.select_concepts(reader, store, now=NOW))
     assert len(picked) == 6
@@ -115,7 +115,7 @@ def test_select_ignores_old_history(store):
 
 def test_select_resets_when_exhausted(store):
     reader = FakeReader(8)
-    store.record_study_use("courses", [f"m{i}" for i in range(7)], to_wita_iso(NOW))
+    store.record_study_use("courses", [f"m{i}" for i in range(7)], to_local_iso(NOW))
     picked = run(refresher.select_concepts(reader, store, now=NOW))
     assert len(picked) == 6
     assert store.recent_study_ids("courses") == set()
@@ -127,7 +127,7 @@ def test_select_empty_bank(store):
 
 def test_select_small_pool_resets_and_returns_whole_pool(store):
     reader = FakeReader(2)
-    store.record_study_use("courses", ["m0"], to_wita_iso(NOW))
+    store.record_study_use("courses", ["m0"], to_local_iso(NOW))
     picked = run(refresher.select_concepts(reader, store, now=NOW))
     assert {f.id for f in picked} == {"m0", "m1"}
     assert store.recent_study_ids("courses") == set()
@@ -197,7 +197,7 @@ def test_quiz_only_sends_just_question(store):
 
 def test_new_quiz_replaces_answered_one(store):
     send(store, FakeReader(8), FakeRouter(GOOD))
-    store.mark_quiz_answered(to_wita_iso(NOW))
+    store.mark_quiz_answered(to_local_iso(NOW))
     send(store, FakeReader(8), FakeRouter(GOOD))
     q = store.get_active_quiz()
     assert q.answered_at is None and q.quiz_message_id == 101

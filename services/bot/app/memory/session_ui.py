@@ -23,7 +23,7 @@ from typing import Any
 
 from app import texts
 from app.routines.ui import session_save_row, to_inline_markup
-from app.store import WITA
+from app.store import LOCAL_TZ
 from app.ui import ask_ui
 
 logger = logging.getLogger(__name__)
@@ -126,7 +126,7 @@ async def session_callback(update: Any, context: Any) -> None:
     store = bot_data["store"]
     settings = bot_data["settings"]
     idle = settings.followup_idle_minutes
-    now = datetime.now(WITA)
+    now = datetime.now(LOCAL_TZ)
     message = getattr(query, "message", None)
     message_id = getattr(message, "message_id", None)
     chat_id = _chat_id(update, query)

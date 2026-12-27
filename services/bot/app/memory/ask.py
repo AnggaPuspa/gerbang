@@ -23,7 +23,7 @@ from app.memory.hindsight import (
     HindsightReader,
     is_valid_bank_id,
 )
-from app.store import WITA, to_wita_iso
+from app.store import LOCAL_TZ, to_local_iso
 from app.telegram_format import (
     escape_html,
     render_ask_html,
@@ -460,7 +460,7 @@ def lms_context_provider(bot_data) -> Callable[[str], str] | None:
         if not views.is_lms_question(question):
             return ""
         try:
-            now = clock.now() if clock is not None else datetime.now(WITA)
+            now = clock.now() if clock is not None else datetime.now(LOCAL_TZ)
             return views.build_ask_context(sync.store, now)
         except Exception as exc:  # noqa: BLE001 - LMS context is optional
             logger.error("lms ask context failed (%s)", type(exc).__name__)
@@ -561,7 +561,7 @@ async def ask_question(update, context, text: str) -> None:
     if store is not None and settings is not None:
         try:
             previous = store.get_ask_session(
-                datetime.now(WITA), settings.followup_idle_minutes
+                datetime.now(LOCAL_TZ), settings.followup_idle_minutes
             )
             if previous is not None:
                 previous_last = store.last_answer_message_id(previous.session_id)
@@ -578,7 +578,7 @@ async def ask_question(update, context, text: str) -> None:
             result.question,
             result.answer_markdown,
             message_ids,
-            to_wita_iso(datetime.now(WITA)),
+            to_local_iso(datetime.now(LOCAL_TZ)),
             settings.followup_max_turns,
             question_message_id=qid if isinstance(qid, int) else None,
         )

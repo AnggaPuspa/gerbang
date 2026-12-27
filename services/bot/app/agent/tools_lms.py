@@ -1,7 +1,7 @@
 ﻿"""Native LMS tools for the personal agent.
 
 They read the local ``LmsStore`` that the sync already fills. They never call Moodle and
-never start a sync. Output is plain text, dates are absolute with weekday and WITA.
+never start a sync. Output is plain text, dates are absolute with weekday and the configured time zone.
 """
 
 from __future__ import annotations
@@ -13,9 +13,10 @@ from app import texts
 from app.agent import copy as agent_copy
 from app.agent.tools import Risk, Tool, ToolContext
 from app.lms import views
-from app.lms.format import WITA, format_date, format_deadline, to_local
+from app.lms.format import LOCAL_TZ, format_date, format_deadline, to_local
 from app.lms.materials import search_materials
 from app.lms.notify import SNOOZE_KEY
+from app.tz import tz_label
 from app.ui import copy as ui_copy
 
 DISABLED = "LMS belum diaktifkan."
@@ -35,7 +36,7 @@ def _now_ts(ctx: ToolContext) -> int:
 
 
 def _local(ctx: ToolContext) -> datetime:
-    return ctx.now.astimezone(WITA)
+    return ctx.now.astimezone(LOCAL_TZ)
 
 
 def _has_data(sync: Any) -> bool:
@@ -54,7 +55,7 @@ def _gate(ctx: ToolContext) -> tuple[Any, str | None]:
 
 def _stamp(ts: int) -> str:
     local = to_local(ts)
-    return f"{format_date(local)} {local:%H:%M} WITA"
+    return f"{format_date(local)} {local:%H:%M} {tz_label(local)}"
 
 
 def _arg_text(args: dict, key: str) -> str:
@@ -76,11 +77,11 @@ async def _jadwal(ctx: ToolContext, args: dict) -> str:
     body = views.format_jadwal(sync.store, arg, local)
     kind, day = parsed
     if kind == "week":
-        head = f"Sekarang: {format_date(local)} (WITA). Jadwal berulang tiap minggu."
+        head = f"Sekarang: {format_date(local)} ({tz_label(local)}). Jadwal berulang tiap minggu."
     else:
         assert day is not None
         target = local + timedelta(days=(day - local.weekday()) % 7)
-        head = f"Tanggal: {format_date(target)} (WITA)"
+        head = f"Tanggal: {format_date(target)} ({tz_label(target)})"
     return f"{head}\n{body}"
 
 
@@ -185,7 +186,7 @@ def build_lms_tools() -> list[Tool]:
         Tool(
             name="lms_jadwal",
             description=(
-                "Jadwal kuliah beserta ruang dan dosen dari data LMS lokal (tanpa sync). Tanggal memakai WITA. "
+                "Jadwal kuliah beserta ruang dan dosen dari data LMS lokal (tanpa sync). Tanggal memakai zona waktu bot. "
                 "Pilih hari ini, besok, minggu (satu pekan), atau nama hari."
             ),
             schema={
@@ -210,7 +211,7 @@ def build_lms_tools() -> list[Tool]:
             name="lms_tugas",
             description=(
                 "Daftar tugas kuliah yang belum lewat deadline, lengkap dengan deadline "
-                "absolut (WITA) dan sisa waktu. Data dari LMS lokal."
+                "absolut (zona waktu bot) dan sisa waktu. Data dari LMS lokal."
             ),
             schema={
                 "type": "object",

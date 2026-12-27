@@ -10,6 +10,7 @@ from app.agent.tools import Risk, Tool, ToolContext
 from app.lms.client import LmsError, LmsTokenError
 from app.lms.format import format_date, to_local
 from app.lms.parse import normalize, parse_site_info, strip_html
+from app.tz import tz_label
 
 log = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ def _stamp(ts: int) -> str:
     if not ts:
         return "-"
     local = to_local(int(ts))
-    return f"{format_date(local)} {local:%H:%M} WITA"
+    return f"{format_date(local)} {local:%H:%M} {tz_label(local)}"
 
 
 def _int(value: Any) -> int:
@@ -176,7 +177,8 @@ _COURSE_PROP = {
 }
 
 
-def build_lms_academic_tools() -> list[Tool]:
+def build_lms_academic_tools(*, grades: bool = False) -> list[Tool]:
+    """Announcements and quizzes; the grades tool only when ``grades`` is true."""
     def tool(name: str, description: str, handler: Any) -> Tool:
         return Tool(
             name=name,
@@ -189,7 +191,7 @@ def build_lms_academic_tools() -> list[Tool]:
             timeout=60.0,
         )
 
-    return [
+    tools = [
         tool(
             "lms_pengumuman",
             "Pengumuman dosen: pengumuman dan diskusi terbaru di forum LMS (live dari LMS), "
@@ -198,12 +200,16 @@ def build_lms_academic_tools() -> list[Tool]:
         ),
         tool(
             "lms_quiz",
-            "Quiz LMS yang sedang dibuka atau akan datang: judul, matkul, waktu buka dan tutup (WITA).",
+            "Quiz LMS yang sedang dibuka atau akan datang: judul, matkul, waktu buka dan tutup (zona waktu bot).",
             _quiz,
         ),
-        tool(
-            "lms_nilai",
-            "Nilai yang sudah keluar per matkul dari LMS (item nilai dan persentase).",
-            _nilai,
-        ),
     ]
+    if grades:
+        tools.append(
+            tool(
+                "lms_nilai",
+                "Nilai yang sudah keluar per matkul dari LMS (item nilai dan persentase).",
+                _nilai,
+            )
+        )
+    return tools

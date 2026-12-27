@@ -1,7 +1,7 @@
 """The dynamic tail: what changes every turn, added to the end of the user message.
 
 The system message and the tool list stay byte-identical between turns so the provider
-prefix cache keeps working. The current time (WITA, with weekday) and the one-line
+prefix cache keeps working. The current time (configured zone, with weekday) and the one-line
 service status go here instead. The tail is added once, to the request text of the
 first user message of a turn. It is never stored in the chat context and never
 repeated inside the agent loop. The session attachment list is already part of the
@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from app.agent.prompts import format_wita
+from app.agent.prompts import format_local
 
 TAIL_HEADER = "[Info saat ini]"
 
@@ -37,7 +37,7 @@ def services_line(bot_data: Any, registry: Any) -> str:
 
 def build_tail(now: datetime, bot_data: Any, registry: Any) -> str:
     """Text appended to the first user message: current time and service status."""
-    lines = [TAIL_HEADER, f"Sekarang: {format_wita(now)}."]
+    lines = [TAIL_HEADER, f"Sekarang: {format_local(now)}."]
     status = services_line(bot_data, registry)
     if status:
         lines.append(status)

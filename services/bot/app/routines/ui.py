@@ -193,7 +193,7 @@ def _aware(value: datetime) -> datetime:
 
 
 def format_when(target: datetime | None, now: datetime, tz: str) -> str:
-    """``Besok 08:00 WITA`` style text; ``-`` when there is no occurrence."""
+    """``Besok 08:00 UTC`` style text; ``-`` when there is no occurrence."""
     if target is None:
         return texts.ROUTINE_NEXT_NONE
     from app.routines.schedule import zone_label

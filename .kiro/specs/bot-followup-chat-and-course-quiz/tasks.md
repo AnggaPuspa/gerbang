@@ -193,7 +193,7 @@ Python 3.12 changes to the existing `gerbang-bot`. Pure logic goes into small te
 Conventions for every task:
 
 - Python 3.12, type hints, small modules as laid out in `design.md`.
-- All user-facing Telegram text lives in `app/texts.py`, in casual Indonesian, with times in WITA.
+- All user-facing Telegram text lives in `app/texts.py`, in casual Indonesian, with times in UTC.
 - Never log secrets, question text, answer text or folder content.
 - Tasks marked `*` are optional property-based tests.
 - Several tasks append to the same test file or to `app/texts.py`. Re-read the file and use targeted edits so parallel work does not overwrite each other.

@@ -62,7 +62,7 @@ Checked on 2026-12-23 against official sources.
 
 #### Acceptance Criteria
 
-1. THE Agent SHALL send the system prompt, the context, the current time in WITA and the tool list to the provider, run the tools the model requests, send their results back, and repeat until the model answers without tool calls.
+1. THE Agent SHALL send the system prompt, the context, the current time in UTC and the tool list to the provider, run the tools the model requests, send their results back, and repeat until the model answers without tool calls.
 2. THE loop SHALL stop after `AGENT_MAX_STEPS` model calls (default 6), `AGENT_MAX_TOOL_CALLS` tool calls (default 8) or `AGENT_TIMEOUT_SECONDS` (default 90), whichever comes first, and SHALL then answer with what it has plus a short note of why it stopped.
 3. EACH tool call SHALL have its own timeout (`AGENT_TOOL_TIMEOUT_SECONDS`, default 20) and SHALL be cut to the time left for the whole request.
 4. A tool failure, an unknown tool name, invalid JSON arguments or invalid arguments SHALL be returned to the model as an error result and SHALL NOT crash the loop.
@@ -107,7 +107,7 @@ Checked on 2026-12-23 against official sources.
 1. THE Agent SHALL have the native tools `lms_jadwal` (day: today, tomorrow, week, or a weekday name), `lms_tugas` (pending assignments, optional `within_days`), `lms_materi` (search by keywords) and `lms_status`.
 2. THESE tools SHALL read the local LMS store that the sync already fills. They SHALL NOT call Moodle and SHALL NOT start a sync.
 3. WHEN LMS is disabled or has no data, THE tools SHALL return a short explanation as the result.
-4. DATES in tool results SHALL be absolute with weekday and WITA.
+4. DATES in tool results SHALL be absolute with weekday and UTC.
 
 ### Requirement 7: Notes tool
 
@@ -121,7 +121,7 @@ Checked on 2026-12-23 against official sources.
 #### Acceptance Criteria
 
 1. THE Agent SHALL have `routine_list`, `routine_create`, `routine_update`, `routine_pause`, `routine_resume`, `routine_run_now` and `routine_delete`.
-2. `routine_create` SHALL take structured arguments: `name`, `kind` (`agent` or `reminder`), `schedule` (`type` once, daily or weekly; `time` as HH:MM; `date` for once; `weekdays` for weekly; `timezone` default `Asia/Makassar`) and `prompt`. THE code SHALL validate them with the same rules as `/routine` and SHALL return the saved routine with its next run time, or a clear validation error for the model to fix.
+2. `routine_create` SHALL take structured arguments: `name`, `kind` (`agent` or `reminder`), `schedule` (`type` once, daily or weekly; `time` as HH:MM; `date` for once; `weekdays` for weekly; `timezone` default `UTC`) and `prompt`. THE code SHALL validate them with the same rules as `/routine` and SHALL return the saved routine with its next run time, or a clear validation error for the model to fix.
 3. A routine for a fixed reminder text SHALL use kind `reminder` (no model call when it fires). A routine that needs tools or reasoning SHALL use kind `agent`.
 4. `routine_update` SHALL change name, schedule or prompt of one routine by id. `routine_pause`, `routine_resume` and `routine_run_now` SHALL act by id and keep the semantics of `/routine`.
 5. `routine_delete` is destructive and SHALL need a confirmation tap (Requirement 11).
@@ -190,7 +190,7 @@ Checked on 2026-12-23 against official sources.
 5. WHEN every provider fails, THE run SHALL be recorded as `failed` and Budi SHALL get one short notice with the routine name, as for other kinds.
 6. `run now` SHALL work for agent routines, show the result even when it is quiet (`Tidak ada yang perlu dilaporkan.`) and SHALL NOT change the schedule.
 7. THE list, card, edit menu (Jadwal, Prompt, Nama) and delete confirmation of `/routine` SHALL support the kind `agent`. THE created routines SHALL survive a restart (stored in `bot.db`).
-8. THE default timezone for agent-created routines SHALL be WITA (`Asia/Makassar`).
+8. THE default timezone for agent-created routines SHALL be UTC (`UTC`).
 
 ### Requirement 15: Security and privacy
 

@@ -1,20 +1,25 @@
 """Clean LMS course names: strip class labels, codes and semester text. Pure, never raises.
 
-"CS23A0101 - Entrepreneur PAGI1 (2026 Ganjil)" becomes "Entrepreneur" with code
-"cs23a0101" and semester 2026-ganjil. Rules are generic regex families, no course names:
+"CS23A0101 - Intro to Programming PAGI1 (2026 Ganjil)" becomes "Intro to Programming" with
+code "cs23a0101" and semester 2026-ganjil (PAGI1 only with GERBANG_COURSE_LABEL_PRESET=id).
+Rules are generic regex families, no course names:
 
-* semester text: "(2026 Ganjil)", "2026/2027 Genap", "Ganjil 2026", "semester 5", period code 20261
-* class labels: "Kelas <x>", shift words with an optional number (pagi, siang, sore, malam,
-  reguler, karyawan, eksekutif), a trailing class code such as "A1" or "B2"
+* semester text: "(2026 Ganjil)", "2026/2027 Genap", "Ganjil 2026", "Fall 2026", "semester 5",
+  period code 20261
+* class labels: "Class <x>", "Section <x>", a trailing class code such as "A1" or "B2";
+  preset id adds "Kelas <x>" and shift words with an optional number (pagi, siang, sore,
+  malam, reguler, karyawan, eksekutif)
 * leading course code with a separator ("CS23A0101 - ") and any code like CS23A0101
 * kept on purpose: numbers and roman numerals that belong to the name ("Algoritma 2",
   "Basis Data II", "Pemrograman Web Lanjut"), lone trailing letters without a digit.
 """
 from __future__ import annotations
 
+import os
 import re
 import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 
 from app.lms.semester import Semester, detect_semester
 from app.naming import slugify
@@ -22,13 +27,14 @@ from app.naming import slugify
 SLUG_WORDS = 5
 MAX_RAW = 300
 
-_SHIFT = r"(?:pagi|siang|sore|malam|reguler|karyawan|eksekutif|non[ -]?reguler)"
+_SEM_WORDS = r"(?:ganjil|genap|gasal|fall|spring|autumn|summer|winter|odd|even)"
 _BRACKET_SEMESTER = re.compile(
-    r"[\(\[][^\)\]]*(?:(?:19|20)\d{2}|ganjil|genap|gasal)[^\)\]]*[\)\]]", re.I
+    rf"[\(\[][^\)\]]*(?:(?:19|20)\d{{2}}|{_SEM_WORDS})[^\)\]]*[\)\]]", re.I
 )
 _YEAR_TERM = re.compile(
     r"\b(?:ta\.?\s*)?(?:19|20)\d{2}\s*[/\-]\s*(?:(?:19|20)\d{2}|\d{2})\b"
-    r"|\b(?:19|20)\d{2}\s*(?:semester\s+)?(?:ganjil|genap|gasal)\b"
+    r"|\b(?:19|20)\d{2}\s*(?:semester\s+)?(?:ganjil|genap|gasal|fall|spring|autumn|odd|even)\b"
+    r"|\b(?:fall|spring|autumn|odd|even)\s+(?:term\s+)?(?:19|20)\d{2}(?:\s*[/\-]\s*(?:19|20)?\d{2})?\b"
     r"|\b(?:ganjil|genap|gasal)\s*(?:ta\.?\s*)?(?:(?:19|20)\d{2}(?:\s*[/\-]\s*(?:19|20)?\d{2})?)?\b"
     r"|\b(?:semester|smt)\s*(?:\d+|ganjil|genap|gasal)\b"
     r"|(?<![0-9])(?:19|20)\d{2}[12](?![0-9])",
@@ -36,13 +42,50 @@ _YEAR_TERM = re.compile(
 )
 _CODE = re.compile(r"\b[a-z]{2,4}\d{2,3}[a-z]{0,2}\d{3,4}\b", re.I)
 _LEADING_CODE = re.compile(r"^\s*[A-Za-z]{2,4}[ -]?\d{3,4}\s*[-:|/\u2013\u2014]\s*")
-_KELAS_END = re.compile(r"\bkelas\s+\S+\s*$", re.I)
-_KELAS_LABEL = re.compile(rf"\bkelas\s+(?:{_SHIFT}\s*\d*|[a-z]\d?|\d{{1,2}}|[a-z]{{2}}\d)(?![a-z0-9])", re.I)
-_SHIFT_WORD = re.compile(rf"\b{_SHIFT}\s*\d*\b", re.I)
 _TRAILING_CLASS = re.compile(r"(?:^|\s)(?:[A-Z]{1,2}\d)\s*$")
 _TRAILING_DASH_LETTER = re.compile(r"\s[-\u2013\u2014]\s*[A-Z]\d?\s*$")
 _PAREN_LETTER = re.compile(r"\(\s*[A-Za-z]\d?\s*\)\s*$")
 _EMPTY_BRACKETS = re.compile(r"[\(\[]\s*[\)\]]")
+# Indonesian campus label words, only used by the "id" preset.
+_ID_SHIFT = r"(?:pagi|siang|sore|malam|reguler|karyawan|eksekutif|non[ -]?reguler)"
+PRESETS = ("", "id")
+
+
+def resolve_preset(raw: str | None) -> str:
+    """Normalize GERBANG_COURSE_LABEL_PRESET. Unknown values raise ValueError."""
+    value = (raw or "").strip().lower()
+    if value in ("", "none", "generic"):
+        return ""
+    if value in PRESETS:
+        return value
+    raise ValueError("GERBANG_COURSE_LABEL_PRESET: unknown preset (use 'id' or leave empty)")
+
+
+@dataclass(frozen=True)
+class _ClassRules:
+    label: re.Pattern[str]  # "Class B" / "Kelas Pagi 1" anywhere
+    label_end: re.Pattern[str]  # "Class B" at the end
+    shift: re.Pattern[str] | None  # bare shift words, id preset only
+
+
+@lru_cache(maxsize=4)
+def _class_rules(preset: str) -> _ClassRules:
+    if preset == "id":
+        word = r"(?:class|section|group|kelas)"
+        inner = rf"(?:{_ID_SHIFT}\s*\d*|[a-z]\d?|\d{{1,2}}|[a-z]{{2}}\d)"
+        shift = re.compile(rf"\b{_ID_SHIFT}\s*\d*\b", re.I)
+    else:
+        word = r"(?:class|section|group)"
+        inner = r"(?:[a-z]\d?|\d{1,2}|[a-z]{2}\d)"
+        shift = None
+    return _ClassRules(
+        label=re.compile(rf"\b{word}\s+{inner}(?![a-z0-9])", re.I),
+        label_end=re.compile(rf"\b{word}\s+\S+\s*$", re.I),
+        shift=shift,
+    )
+
+
+DEFAULT_PRESET = resolve_preset(os.environ.get("GERBANG_COURSE_LABEL_PRESET"))
 _EDGE = " -\u2013\u2014:|/,.;_()[]"
 
 
@@ -82,8 +125,13 @@ def _retitle(name: str) -> str:
     return name
 
 
-def clean_course_name(raw: object) -> str:
-    """Display name without code, semester text or class label ('' when nothing is left)."""
+def clean_course_name(raw: object, preset: str | None = None) -> str:
+    """Display name without code, semester text or class label ('' when nothing is left).
+
+    ``preset`` defaults to GERBANG_COURSE_LABEL_PRESET: ``id`` also strips Indonesian
+    class labels ("Kelas A", shift words such as PAGI or SORE).
+    """
+    rules = _class_rules(DEFAULT_PRESET if preset is None else preset)
     text = _prep(raw)
     if not text:
         return ""
@@ -91,11 +139,12 @@ def clean_course_name(raw: object) -> str:
     text = _BRACKET_SEMESTER.sub(" ", text)
     text = _YEAR_TERM.sub(" ", text)
     text = _CODE.sub(" ", text)
-    text = _KELAS_LABEL.sub(" ", text)
+    text = rules.label.sub(" ", text)
     text = _PAREN_LETTER.sub("", text.rstrip())
     text = _tidy(text)
-    text = _KELAS_END.sub("", text)
-    text = _SHIFT_WORD.sub(" ", text)
+    text = rules.label_end.sub("", text)
+    if rules.shift is not None:
+        text = rules.shift.sub(" ", text)
     text = _tidy(text)
     text = _TRAILING_DASH_LETTER.sub("", text)
     text = _tidy(text)

@@ -55,6 +55,7 @@ class Wired:
         }
         if keys:
             env["NVIDIA_API_KEY"] = "nv-test-key-123"
+            env["NVIDIA_MODEL"] = "nim-test-model"
         if mcp is not None:
             env["MCP_SERVER_URL"] = MCP_URL
             real_build = main.build_agent

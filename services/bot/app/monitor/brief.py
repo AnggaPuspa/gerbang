@@ -6,17 +6,17 @@ import asyncio
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 
 import httpx
 
 from app import texts
 from app.monitor.bridge import BridgeReport, read_bridge
 from app.store import DayCounts
+from app.tz import LOCAL_TZ
 
 logger = logging.getLogger(__name__)
 
-WITA = ZoneInfo("Asia/Makassar")
+
 GITHUB_API = "https://api.github.com"
 GITHUB_TIMEOUT_SECONDS = 10.0
 MAX_LINES = 15
@@ -80,7 +80,7 @@ def format_brief(
     github: list[RepoPRs] | None = None,
     header_suffix: str = "",
 ) -> str:
-    local = now.astimezone(WITA)
+    local = now.astimezone(LOCAL_TZ)
     lines = [texts.BRIEF_HEADER.format(date=f"{local.day} {texts.STATUS_MONTHS[local.month - 1]} {local.year}") + header_suffix]
 
     if today is None or yesterday is None:
@@ -125,7 +125,7 @@ async def build_morning_brief(
     header_suffix: str = "",
 ) -> str:
     """Collect every source independently and format the brief."""
-    current = (now or datetime.now(WITA)).astimezone(WITA)
+    current = (now or datetime.now(LOCAL_TZ)).astimezone(LOCAL_TZ)
 
     try:
         today = store.count_captures_on(current.date())
@@ -135,9 +135,12 @@ async def build_morning_brief(
         today = yesterday = None
 
     try:
-        bridge = await asyncio.to_thread(
-            read_bridge, settings.bridge_db_path, settings.ingest_stuck_minutes
-        )
+        if settings.bridge_db_path:
+            bridge = await asyncio.to_thread(
+                read_bridge, settings.bridge_db_path, settings.ingest_stuck_minutes
+            )
+        else:  # gerbang-drive not deployed: nothing to report
+            bridge = BridgeReport()
     except Exception as exc:
         logger.warning("brief bridge failed: %s", type(exc).__name__)
         bridge = None

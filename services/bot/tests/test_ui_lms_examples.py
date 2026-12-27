@@ -14,7 +14,7 @@ from telegram import ForceReply
 
 from app import texts
 from app.lms import commands
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.models import Assignment, Course, ScheduleEntry
 from app.lms.notify import SNOOZE_KEY
 from app.lms.parse import parse_contents
@@ -25,7 +25,7 @@ from app.ui import copy, kit, lms_hub, nav, prompts
 from tests.conftest import FakeBot, FakeClock, FakeMessage, FakeQuery, assert_keyboard_ok
 from tests.lms_helpers import fixture
 
-NOW = datetime(2025, 6, 9, 9, 0, tzinfo=WITA)  # Monday 09:00 WITA
+NOW = datetime(2025, 6, 9, 9, 0, tzinfo=LOCAL_TZ)  # Monday 09:00 WITA
 NOW_TS = int(NOW.timestamp())
 
 

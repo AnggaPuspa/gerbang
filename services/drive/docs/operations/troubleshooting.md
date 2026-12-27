@@ -11,7 +11,7 @@ Each item lists the symptom, the cause, and the fix.
 - **LMS tool answers `stale`.** The bot sync stopped for more than 3 hours (the LMS token was rejected, the network, or the `_lms` folder is not writable). Check `/lms`.
 - **Live LMS tool says the token is invalid or expired.** The Moodle web service token in `LMS_WS_TOKEN` was rejected. Ask the owner for a new token and set it in the Coolify environment.
 - **Live LMS tool says the LMS cannot be reached.** Network failure, timeout, or a Moodle error. Check `LMS_BASE_URL`, and that Moodle exposes the function to the token. Raise `LMS_LIVE_TIMEOUT_SECONDS` if the LMS is slow.
-- **No live LMS tools in the tool list.** Both `LMS_LIVE_ENABLED=true` and a non-empty `LMS_WS_TOKEN` are required. `lms_nilai` also needs `LMS_GRADES_ENABLED=true`.
+- **No live LMS tools in the tool list.** Both `LMS_ENABLED=true` and a non-empty `LMS_WS_TOKEN` are required. `lms_nilai` also needs `LMS_GRADES_ENABLED=true`.
 - **A file stays in `error` after the problem is fixed.** Call `trigger_ingest` for that path, or change the file.
 - **`permission denied` when reading a file.** The container runs as uid 1000 and can only read Drive files that uid 1000 (or "others") may read. Check with `ls -ln` in the FileBrowser data folder.
 - **Log says `Cannot open the state database ...`.** The `./state` folder is not writable by uid 1000. See [Deploy to Coolify](../guides/deploy-coolify.md), step 4.

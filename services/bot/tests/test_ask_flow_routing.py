@@ -16,7 +16,7 @@ from telegram.ext import CallbackQueryHandler
 
 from app import texts
 from app.memory.session_ui import AQ_PATTERN, session_callback
-from app.store import WITA
+from app.store import LOCAL_TZ
 from tests.test_routing_followup import (
     ANSWER_ID,
     CHAT_ID,
@@ -63,7 +63,7 @@ def h(tmp_path, monkeypatch):
 
 
 def _session(h):
-    return h.store.get_ask_session(datetime.now(WITA), h.settings.followup_idle_minutes)
+    return h.store.get_ask_session(datetime.now(LOCAL_TZ), h.settings.followup_idle_minutes)
 
 
 def _turns(h):

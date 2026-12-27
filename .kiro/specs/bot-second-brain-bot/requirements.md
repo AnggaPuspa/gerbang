@@ -35,7 +35,7 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 
 - Spec and code language: English.
 - All user-facing Telegram copy is **casual, warm Indonesian**. Examples are given in this document and are normative in tone.
-- All times shown to the user and all schedules use **WITA (`Asia/Makassar`, UTC+08:00)**.
+- All times shown to the user and all schedules use **the configured time zone (`UTC`, UTC+08:00)**.
 - "User" means the single allowed Telegram user (`TELEGRAM_ALLOWED_USER_ID`).
 
 ---
@@ -51,7 +51,7 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 1. THE system SHALL be a new repository `AnggaPuspa/gerbang` and SHALL NOT require any code, config or mount change in `gerbang-drive`.
 2. THE system SHALL run on Python 3.12 (`python:3.12-slim` base image).
 3. THE system SHALL use `python-telegram-bot` (async) with **long polling** (`run_polling`) and SHALL NOT open any listening port or require a domain or reverse-proxy route.
-4. THE system SHALL use `APScheduler` `AsyncIOScheduler` with timezone `Asia/Makassar` for scheduled jobs.
+4. THE system SHALL use `APScheduler` `AsyncIOScheduler` with timezone `UTC` for scheduled jobs.
 5. THE system SHALL use `httpx.AsyncClient` for all outbound HTTP (OpenRouter, Hindsight, gerbang-drive, GitHub).
 6. THE system SHALL persist its own state in SQLite at `state/bot.db` (container path `/state/bot.db`), on a writable volume owned by uid/gid 1000.
 7. THE `docker-compose.yml` SHALL set `user: "1000:1000"`, `mem_limit: 150m`, `cap_drop: [ALL]`, `security_opt: ["no-new-privileges:true"]`, `restart: unless-stopped`, and SHALL set `read_only: true` for the root filesystem with a small `tmpfs` at `/tmp`.
@@ -98,7 +98,7 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 2. WHEN the message contains at least one URL, THE system SHALL store it with `kind: link`. WHEN the message is forwarded, THE system SHALL store it with `kind: forward` (forward takes precedence over link). Otherwise THE system SHALL store it with `kind: text`.
 3. WHEN a message has a caption (for example a photo with caption) in MVP, THE system SHALL save the caption as text. WHEN a message has no text or caption (sticker, photo without caption, voice), THE system SHALL reply `Jenis pesan ini belum didukung di versi ini. Kirim teks, link, atau forward ya.`
 4. THE system SHALL write the file atomically: write to a hidden temp file in the same target directory, `fsync`, then `os.replace` it to the final name.
-5. THE file path SHALL be `/data/notes/YYYY/YYYY-MM-DD-HHMM-tg<message_id>.md`, with date and time taken from the Telegram message date converted to WITA. The year folder SHALL be created if missing.
+5. THE file path SHALL be `/data/notes/YYYY/YYYY-MM-DD-HHMM-tg<message_id>.md`, with date and time taken from the Telegram message date converted to UTC. The year folder SHALL be created if missing.
 6. THE file SHALL start with YAML frontmatter containing exactly these keys: `source: telegram`, `tg_message_id: <int>`, `captured_at: <ISO-8601 with +08:00>`, `kind: text|link|forward`, `tags: [telegram, capture]`, followed by the raw message text.
 7. THE system SHALL be idempotent: it SHALL record each saved `tg_message_id` in the SQLite table `captured_messages`, and IF the same `tg_message_id` is received again (for example after a restart replays updates), THEN THE system SHALL NOT create a second file.
 8. WHEN a capture is saved, THE system SHALL reply `✅ Tersimpan: notes/YYYY/YYYY-MM-DD-HHMM-tg<message_id>.md` with an inline button **Hapus**.
@@ -115,7 +115,7 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 2. WHEN a capture file is deleted, gerbang-drive SHALL detect the removal and delete the matching document (`drive:<rel_path>`) from bank `notes`. The bot SHALL NOT delete from Hindsight itself.
 3. WHEN The user sends `/undo`, THE system SHALL delete the most recent capture that is not already deleted and reply `↩️ Catatan terakhir dihapus: notes/...`.
 4. IF there is no capture to undo, THEN THE system SHALL reply `Belum ada catatan yang bisa dihapus.`
-5. WHEN The user sends `/last`, THE system SHALL list up to the 5 most recent non-deleted captures, each with its WITA time, path and a short preview (first ~60 characters), or reply `Belum ada catatan tersimpan.`
+5. WHEN The user sends `/last`, THE system SHALL list up to the 5 most recent non-deleted captures, each with its UTC time, path and a short preview (first ~60 characters), or reply `Belum ada catatan tersimpan.`
 6. WHEN a delete is requested for a file that is already gone, THE system SHALL treat it as deleted and reply that it is already gone, without error.
 7. THE delete operation SHALL apply the same path and symlink checks as Requirement 3.
 
@@ -174,7 +174,7 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 
 #### Acceptance Criteria
 
-1. THE system SHALL run a scheduled study job on weekdays at `STUDY_REFRESHER_TIME` (default `08:00` WITA), enabled by `STUDY_REFRESHER_ENABLED` (default `true`).
+1. THE system SHALL run a scheduled study job on weekdays at `STUDY_REFRESHER_TIME` (default `08:00` UTC), enabled by `STUDY_REFRESHER_ENABLED` (default `true`).
 2. WHEN The user sends `/refresher`, THE system SHALL run the same flow on demand.
 3. THE system SHALL fetch varied concepts from bank `courses` and SHALL record recently used memory IDs in SQLite so the same concepts are not repeated until the pool is exhausted.
 4. THE system SHALL use the OpenRouter AI Router to format **3 Konsep Singkat + 1 Kuis Cepat** in casual Indonesian, and SHALL NOT reveal the quiz answer in that message.
@@ -191,13 +191,13 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 
 #### Acceptance Criteria
 
-1. THE system SHALL run a scheduled health check without any LLM call, on the cron schedule `HEALTHCHECK_CRON` (default `0 9,14,19 * * 1-5`, WITA), enabled by `HEALTHCHECK_ENABLED` (default `true`).
+1. THE system SHALL run a scheduled health check without any LLM call, on the cron schedule `HEALTHCHECK_CRON` (default `0 9,14,19 * * 1-5`, UTC), enabled by `HEALTHCHECK_ENABLED` (default `true`).
 2. THE check SHALL call `GET /health` on Hindsight and on gerbang-drive (`DRIVE_MCP_HEALTH_URL`) and SHALL expect HTTP 200.
 3. THE check SHALL open `bridge.db` strictly read-only and count rows per `bank_id` and `status` (`pending`, `synced`, `error`, `deleting`) for banks `courses` and `notes`. Rows with status `error` SHALL count as failed.
 4. THE check SHALL treat a `bridge.db` row as stuck when it is `pending` and has been waiting longer than `INGEST_STUCK_MINUTES` (default `60`), measured from `queued_at` (falling back to `updated_at`).
 5. THE check SHALL query the Hindsight operations API for banks `courses` and `notes` and detect operations with status `failed`, and operations `pending`/`processing` older than `INGEST_STUCK_MINUTES`.
 6. WHILE every check is healthy, THE system SHALL send **no** Telegram message.
-7. WHEN a check finds a failure or a state transition from healthy to unhealthy, THE system SHALL send an alert in Indonesian that names the problem, for example `🚨 Pipeline memori bermasalah (19:00 WITA)` followed by the failing items.
+7. WHEN a check finds a failure or a state transition from healthy to unhealthy, THE system SHALL send an alert in Indonesian that names the problem, for example `🚨 Pipeline memori bermasalah (19:00 UTC)` followed by the failing items.
 8. THE system SHALL deduplicate alerts: the same ongoing failure SHALL NOT be re-sent more often than `ALERT_COOLDOWN_MINUTES` (default `360`), and a changed failure SHALL be sent immediately.
 9. WHEN a previously failing check becomes healthy again, THE system SHALL send one recovery message, for example `✅ Pipeline memori sudah normal lagi.`
 10. IF `bridge.db` cannot be read, THEN THE system SHALL report that as a monitor problem rather than crash.
@@ -209,11 +209,11 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 #### Acceptance Criteria
 
 1. WHEN The user sends `/status`, THE system SHALL reply without calling any LLM with:
-   - number of captures saved today (WITA) and deleted today,
+   - number of captures saved today (UTC) and deleted today,
    - Hindsight health and gerbang-drive health,
    - pending, stuck and failed/error ingest counts for `courses` and `notes`,
    - OpenRouter healthy key count out of configured keys, and the last successful model.
-2. THE reply SHALL be in Indonesian and show the check time in WITA.
+2. THE reply SHALL be in Indonesian and show the check time in UTC.
 3. IF one data source fails, THEN THE system SHALL still show the others and mark the failed source as `tidak terbaca`.
 
 ### Requirement 12: Concise Morning Brief (Non-LLM, Optional)
@@ -222,7 +222,7 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 
 #### Acceptance Criteria
 
-1. WHERE `MORNING_BRIEF_ENABLED=true` (default `false`), THE system SHALL send a brief on weekdays at `MORNING_BRIEF_TIME` (default `07:45` WITA).
+1. WHERE `MORNING_BRIEF_ENABLED=true` (default `false`), THE system SHALL send a brief on weekdays at `MORNING_BRIEF_TIME` (default `07:45` UTC).
 2. THE brief SHALL be built without an LLM and SHALL contain: captures yesterday and today, and a warning if any ingest is failed or stuck.
 3. WHERE `GITHUB_TOKEN` and `GITHUB_REPOS` (comma-separated `owner/repo`) are set, THE brief SHALL add a read-only summary of open pull requests per repository (count and titles, max 5 per repo) using `GET /repos/{owner}/{repo}/pulls?state=open`.
 4. IF GitHub fails, THEN THE brief SHALL still be sent with the GitHub section marked unavailable.
@@ -267,7 +267,7 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 |---|---|---|---|
 | `TELEGRAM_BOT_TOKEN` | yes | — | Bot token from @BotFather |
 | `TELEGRAM_ALLOWED_USER_ID` | yes | — | the user's numeric Telegram user ID |
-| `TZ` | no | `Asia/Makassar` | Timezone |
+| `TZ` | no | `UTC` | Timezone |
 | `NOTES_DIR` | no | `/data/notes` | Writable capture folder |
 | `BRIDGE_DB_PATH` | no | `/data/drive-mcp-state/bridge.db` | Read-only gerbang-drive state |
 | `STATE_DB_PATH` | no | `/state/bot.db` | Bot SQLite |
@@ -282,13 +282,13 @@ The bot is one lightweight Python container. It uses Telegram long polling, so i
 | `HINDSIGHT_READ_BANKS` | no | `notes,courses` | Read allowlist (never `personal`) |
 | `DRIVE_MCP_HEALTH_URL` | no | `http://drive-mcp:8000/health` | gerbang-drive health |
 | `HEALTHCHECK_ENABLED` | no | `true` | Monitor toggle |
-| `HEALTHCHECK_CRON` | no | `0 9,14,19 * * 1-5` | Monitor schedule (WITA) |
+| `HEALTHCHECK_CRON` | no | `0 9,14,19 * * 1-5` | Monitor schedule (UTC) |
 | `INGEST_STUCK_MINUTES` | no | `60` | Stuck threshold |
 | `ALERT_COOLDOWN_MINUTES` | no | `360` | Alert dedupe window |
 | `STUDY_REFRESHER_ENABLED` | no | `true` | Study job toggle |
-| `STUDY_REFRESHER_TIME` | no | `08:00` | Study job time (WITA, Mon–Fri) |
+| `STUDY_REFRESHER_TIME` | no | `08:00` | Study job time (the configured time zone, Mon–Fri) |
 | `MORNING_BRIEF_ENABLED` | no | `false` | Brief toggle |
-| `MORNING_BRIEF_TIME` | no | `07:45` | Brief time (WITA, Mon–Fri) |
+| `MORNING_BRIEF_TIME` | no | `07:45` | Brief time (the configured time zone, Mon–Fri) |
 | `GITHUB_TOKEN` | no | — | Optional read-only PR summary |
 | `GITHUB_REPOS` | no | — | `owner/repo,owner/repo` |
 | `LOG_LEVEL` | no | `INFO` | Log verbosity |

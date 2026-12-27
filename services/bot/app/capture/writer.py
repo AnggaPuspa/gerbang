@@ -12,11 +12,9 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import datetime, timezone
 from typing import Any, Iterable, Iterator
-from zoneinfo import ZoneInfo
 
 from app.security import open_nofollow, safe_path
-
-WITA = ZoneInfo("Asia/Makassar")
+from app.tz import LOCAL_TZ
 
 KIND_FORWARD = "forward"
 KIND_LINK = "link"
@@ -44,28 +42,28 @@ _URL_RE = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 _URL_ENTITY_TYPES = frozenset({"url", "text_link"})
 
 
-def to_wita(dt: datetime) -> datetime:
-    """Convert a datetime to WITA. Naive datetimes are assumed to be UTC."""
+def to_zone(dt: datetime) -> datetime:
+    """Convert a datetime to the configured zone. Naive datetimes are assumed to be UTC."""
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(WITA)
+    return dt.astimezone(LOCAL_TZ)
 
 
 def build_rel_path(dt: datetime, message_id: int) -> str:
     """Return ``YYYY/YYYY-MM-DD-HHMM-tg<message_id>.md`` (relative to notes)."""
-    local = to_wita(dt)
+    local = to_zone(dt)
     mid = int(message_id)
     return f"{local:%Y}/{local:%Y-%m-%d-%H%M}-tg{mid}.md"
 
 
 def note_slug_rel(dt: datetime, slug: str) -> str:
-    """Return ``YYYY/<slug>.md`` (year folder from the WITA year of ``dt``)."""
-    return f"{to_wita(dt):%Y}/{slug}.md"
+    """Return ``YYYY/<slug>.md`` (year folder from the local year of ``dt``)."""
+    return f"{to_zone(dt):%Y}/{slug}.md"
 
 
 def format_captured_at(dt: datetime) -> str:
-    """ISO-8601 timestamp in WITA with a ``+08:00`` offset."""
-    return to_wita(dt).isoformat(timespec="seconds")
+    """ISO-8601 timestamp in the configured zone, with its UTC offset."""
+    return to_zone(dt).isoformat(timespec="seconds")
 
 
 def classify(

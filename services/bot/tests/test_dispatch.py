@@ -11,9 +11,9 @@ import pytest
 from app import dispatch as d
 from app.memory.history import AnswerState
 from app.routing import MessageKind, ReplyTarget, Route
-from app.store import WITA
+from app.store import LOCAL_TZ
 
-NOW = datetime(2025, 1, 1, 9, 0, tzinfo=WITA)
+NOW = datetime(2025, 1, 1, 9, 0, tzinfo=LOCAL_TZ)
 FRESH = int(NOW.timestamp()) - 60  # 1 minute old
 EXPIRED = int(NOW.timestamp()) - 3600  # past the 15 minute validity, still stored
 

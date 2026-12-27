@@ -26,11 +26,11 @@ from app.lms.format import format_deadline, to_local
 from app.lms.models import DAY_NAMES, Assignment, Course, ScheduleEntry
 from app.lms.store import LmsStore
 from app.security import UnsafePathError, open_nofollow, safe_path
+from app.tz import ZONE_NAME, tz_label
 
 logger = logging.getLogger(__name__)
 
 SNAPSHOT_SCHEMA_VERSION = 1
-TIMEZONE_NAME = "Asia/Makassar"
 FILE_JADWAL = "jadwal.md"
 FILE_MATKUL = "matkul-aktif.md"
 FILE_TUGAS = "tugas-status.md"
@@ -67,7 +67,7 @@ def render_jadwal(entries: Sequence[ScheduleEntry]) -> str:
         for e in items:
             room = f", {e.room}" if e.room else ""
             teacher = f" (dosen: {e.teacher})" if e.teacher else ""
-            lines.append(f"- {_entry_time(e)} WITA: {e.course_name}{room}{teacher}")
+            lines.append(f"- {_entry_time(e)} {tz_label()}: {e.course_name}{room}{teacher}")
         lines.append("")
     return "\n".join(lines).rstrip("\n") + "\n"
 
@@ -84,7 +84,7 @@ def render_matkul(courses: Sequence[Course], entries: Sequence[ScheduleEntry]) -
         slots = [e for e in _schedule_sort(entries) if e.course_id == c.id]
         for e in slots:
             room = f", {e.room}" if e.room else ""
-            lines.append(f"- Jadwal: {DAY_NAMES[e.day].capitalize()} {_entry_time(e)} WITA{room}")
+            lines.append(f"- Jadwal: {DAY_NAMES[e.day].capitalize()} {_entry_time(e)} {tz_label()}{room}")
         if not slots:
             lines.append("- Jadwal: belum tercatat")
         lines.append("")
@@ -113,7 +113,7 @@ def build_snapshot(store: LmsStore) -> dict[str, Any]:
     )
     return {
         "schema_version": SNAPSHOT_SCHEMA_VERSION,
-        "timezone": TIMEZONE_NAME,
+        "timezone": ZONE_NAME,
         "courses": [{"id": c.id, "shortname": c.shortname, "name": c.fullname} for c in courses],
         "schedule": [
             {

@@ -437,7 +437,7 @@ def _acad_ctx():
 
 
 def test_academic_tools():
-    tools = {t.name: t for t in build_lms_academic_tools()}
+    tools = {t.name: t for t in build_lms_academic_tools(grades=True)}
     ctx = _acad_ctx()
     ann = run(tools["lms_pengumuman"].handler(ctx, {}))
     assert "UTS dimajukan" in ann and "Rabu" in ann and "<b>" not in ann

@@ -9,7 +9,7 @@ from app.lms.client import LmsDownloadRefused, LmsNetworkError, LmsTokenError
 from tests.media_helpers import ScriptedProvider, fail, jpeg_entry, make_image_pdf, make_worker
 from tests.upload_helpers import JPEG, make_docx, make_pdf
 
-URL = "https://lms.example.ac.id/webservice/pluginfile.php/1/f"
+URL = "https://lms.example.com/webservice/pluginfile.php/1/f"
 PNG = b"\x89PNG\r\n\x1a\n" + b"p" * 200
 
 

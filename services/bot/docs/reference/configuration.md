@@ -12,9 +12,13 @@ Required to start the bot. Missing or invalid required variables make it exit at
 |---|---|---|---|
 | `TELEGRAM_BOT_TOKEN` | yes | none | Bot token from @BotFather |
 | `TELEGRAM_ALLOWED_USER_ID` | yes | none | Your numeric Telegram user ID |
-| `TZ` | no | `Asia/Makassar` | Container timezone. `docker-compose.yml` sets it to `Asia/Makassar` under `environment:`, which wins over `.env`. Schedules in the code use a fixed WITA zone (`Asia/Makassar`) and do not read `TZ` |
+| `GERBANG_TIMEZONE` | no | `UTC` | IANA zone for schedules, quiet hours, note dates and shown times. `TIMEZONE` and `TZ` are accepted as fallbacks. Invalid values stop the bot at start |
+| `GERBANG_BANK_PROFILE` / `GERBANG_BANK_NOTES` / `GERBANG_BANK_COURSES` | no | `profile` / `notes` / `courses` | Bank and top-level folder names. Keep them identical in gerbang-drive and gerbang-gateway |
+| `GERBANG_COURSE_LABEL_PRESET` | no | empty | Course label cleanup. Empty is generic. `id` also strips Indonesian labels (Kelas A, PAGI, SORE) |
+| `AI_ENABLED` | no | auto | Unset or `auto`: agent on when a provider has a key and a model. `true`: refuse to start with no provider. `false`: agent off |
+| `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL` / `LLM_VISION` | no | empty / empty / empty / `false` | Generic OpenAI-compatible provider (preset `llm`, first in `AGENT_PROVIDER_ORDER`). `LLM_BASE_URL` is required when a key or model is set |
 | `NOTES_DIR` | no | `/data/notes` | Writable capture folder (container path) |
-| `BRIDGE_DB_PATH` | no | `/data/drive-mcp-state/bridge.db` | Read-only gerbang-drive state (container path) |
+| `BRIDGE_DB_PATH` | no | empty | Read-only gerbang-drive state (container path). Empty: no Drive, ingest checks are skipped |
 | `STATE_DB_PATH` | no | `/state/bot.db` | Bot SQLite database |
 | `LOG_LEVEL` | no | `INFO` | Log verbosity |
 | `ASK_STREAMING_ENABLED` | no | `true` | Show `/ask` answers as a live draft (`sendMessageDraft`) while they are generated. Falls back to a normal reply |
@@ -25,9 +29,9 @@ Required to start the bot. Missing or invalid required variables make it exit at
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `DRIVE_MCP_HEALTH_URL` | no | `http://drive-mcp:8000/health` | gerbang-drive health URL |
+| `DRIVE_MCP_HEALTH_URL` | no | empty | gerbang-drive health URL. Empty: no Drive health check |
 | `HEALTHCHECK_ENABLED` | no | `true` | Monitor toggle |
-| `HEALTHCHECK_CRON` | no | `0 9,14,19 * * 1-5` | Monitor schedule (WITA) |
+| `HEALTHCHECK_CRON` | no | `0 9,14,19 * * 1-5` | Monitor schedule (UTC) |
 | `INGEST_STUCK_MINUTES` | no | `60` | Stuck-ingest threshold |
 | `ALERT_COOLDOWN_MINUTES` | no | `360` | Alert dedupe window |
 
@@ -68,9 +72,9 @@ Required to start the bot. Missing or invalid required variables make it exit at
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
 | `STUDY_REFRESHER_ENABLED` | no | `true` | Read once to set the initial status of `Refresher pagi`, then ignored. Use `/routine` |
-| `STUDY_REFRESHER_TIME` | no | `08:00` | Read once for the time of `Refresher pagi` (WITA, Mon-Fri), then ignored. Use `/routine` |
+| `STUDY_REFRESHER_TIME` | no | `08:00` | Read once for the time of `Refresher pagi` (the configured time zone, Mon-Fri), then ignored. Use `/routine` |
 | `MORNING_BRIEF_ENABLED` | no | `false` | Read once to set the initial status of `Brief pagi`, then ignored. Use `/routine` |
-| `MORNING_BRIEF_TIME` | no | `07:45` | Read once for the time of `Brief pagi` (WITA, Mon-Fri), then ignored. Use `/routine` |
+| `MORNING_BRIEF_TIME` | no | `07:45` | Read once for the time of `Brief pagi` (the configured time zone, Mon-Fri), then ignored. Use `/routine` |
 | `GITHUB_TOKEN` | no | none | Optional read-only PR summary, data source of the `brief` routine kind |
 | `GITHUB_REPOS` | no | none | `owner/repo,owner/repo`, data source of the `brief` routine kind |
 
@@ -78,13 +82,15 @@ Required to start the bot. Missing or invalid required variables make it exit at
 
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `LMS_WS_TOKEN` | no | none | Moodle mobile web-service token. Empty disables LMS. Secret, never logged |
-| `LMS_BASE_URL` | no | `https://lms.example.ac.id` | Moodle base URL (https, no credentials) |
+| `LMS_ENABLED` | no | `false` | Master switch for every LMS feature. `true` requires `LMS_BASE_URL` and `LMS_WS_TOKEN` |
+| `LMS_WS_TOKEN` | with `LMS_ENABLED` | none | Moodle mobile web-service token. Secret, never logged |
+| `LMS_GRADES_ENABLED` / `LMS_SUBMIT_ENABLED` | no | `false` / `false` | Opt-in for the grades tool and for assignment submission. Both need `LMS_ENABLED=true` |
+| `LMS_BASE_URL` | no | `https://lms.example.com` | Moodle base URL (https, no credentials) |
 | `LMS_SYNC_INTERVAL_MINUTES` | no | `60` | Sync interval (5-1440) |
 | `LMS_KEEPALIVE_ENABLED` | no | `true` | Run the token keepalive job (only when `LMS_WS_TOKEN` is set) |
 | `LMS_KEEPALIVE_INTERVAL_HOURS` | no | `6` | Keepalive interval in hours (1-168) |
 | `LMS_REMINDER_STAGES_HOURS` | no | `72,24` | Reminder stages in hours before the deadline. `off` disables |
-| `LMS_QUIET_START` / `LMS_QUIET_END` | no | `22:00` / `06:00` | Quiet hours (WITA). Notices are deferred |
+| `LMS_QUIET_START` / `LMS_QUIET_END` | no | `22:00` / `06:00` | Quiet hours (UTC). Notices are deferred |
 | `LMS_SCHEDULE_FILE` | no | none | Optional JSON schedule file (container path) |
 | `LMS_DB_PATH` | no | `/state/lms.db` | LMS SQLite database |
 | `LMS_REQUEST_TIMEOUT_SECONDS` | no | `20` | Per-request timeout (1-120) |
@@ -103,7 +109,7 @@ The personal agent is on when at least one of NIM, Gemini or Groq has a key and 
 |---|---|---|---|
 | `NVIDIA_API_KEY` | no | none | NVIDIA NIM key, provider 1 of the personal agent. **Secret**, never logged. Empty skips NIM |
 | `NVIDIA_BASE_URL` | no | `https://integrate.api.nvidia.com/v1` | NIM base URL |
-| `NVIDIA_MODEL` | no | `nvidia/nemotron-3.5-super-vl-120b-a12b` | NIM model. It reads images |
+| `NVIDIA_MODEL` | no | empty | NIM model (no default; a key without a model disables the preset). It reads images |
 | `GEMINI_API_KEY` | no | none | Gemini key, provider 2 (fallback). **Secret**, never logged |
 | `GEMINI_MODEL` | no | empty | Gemini model. No default: a key without a model disables Gemini. Reads images |
 | `GEMINI_BASE_URL` | no | `https://generativelanguage.googleapis.com/v1beta/openai` | Gemini OpenAI-compatible base URL |
@@ -217,7 +223,7 @@ The previous README table was compared with `app/config.py`, `app/lms/config.py`
 - **Missing from the previous README table, present in code and `.env.example`:** `AGENT_TOOL_FILTER`, `AGENT_ROUTINE_MAX_DOWNLOADS`, `DRIVE_ROOT_DIR`, `DRIVE_SEND_MAX_MB`, `DRIVE_SCAN_MAX_ENTRIES`, and `LMS_ONDEMAND_MAX_MB` (only mentioned inside another row).
 - **Missing from the previous README, present in `docker-compose.yml`:** `DRIVE_HOST_PATH` (host folder of the whole Drive, mounted read-only at `/data/drive`).
 - **`AGENT_TOOL_FILTER` default.** The previous Media Perception Worker text said the Main Agent keeps `AGENT_TOOL_FILTER` at its default `false`. The code and `.env.example` default is `true`.
-- **`TZ`.** The previous row said all schedules use WITA through `TZ`. Compose sets `TZ: Asia/Makassar` under `environment:`, which overrides `.env`, and the code uses a fixed `Asia/Makassar` zone.
+- **`TZ`.** The previous row said all schedules use UTC through `TZ`. Compose sets `TZ: UTC` under `environment:`, which overrides `.env`, and the code uses a fixed `UTC` zone.
 - **`HINDSIGHT_API_BASE_URL` default.** The code default is a hostname with a random suffix. It is written here as the Hindsight container hostname set in config/compose, to avoid publishing the suffix.
 - **`DRIVE_MCP_STATE_HOST_PATH`.** `.env.example` sets `/data/drive-mcp/state/bridge.db` (a file path). Compose appends `/bridge.db` itself, so the value must be the directory, as the previous README and the compose default (`/data/drive-mcp/state`) say.
 - **`LMS_REQUEST_TIMEOUT_SECONDS`.** It exists in the code and in the previous README table, but not in `.env.example`.

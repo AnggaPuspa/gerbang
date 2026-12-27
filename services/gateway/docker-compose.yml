@@ -24,8 +24,8 @@ services:
       # Opsional: key statis untuk klien non-OAuth (Cursor, Claude, bot Telegram). Pisahkan dengan koma, min 24 karakter.
       STATIC_API_KEYS: ${STATIC_API_KEYS:-}
       UPSTREAM_MCP_URL: ${UPSTREAM_MCP_URL:-http://hindsight:8888/mcp/}
-      STATIC_KEY_TOOL_POLICY: ${STATIC_KEY_TOOL_POLICY:-full}
-      TOOL_ALLOWLIST: ${TOOL_ALLOWLIST:-list_banks,recall,reflect,retain}
+      STATIC_KEY_TOOL_POLICY: ${STATIC_KEY_TOOL_POLICY:-allowlist}
+      TOOL_ALLOWLIST: ${TOOL_ALLOWLIST:-list_banks,recall,reflect}
       TOOL_DENYLIST: ${TOOL_DENYLIST:-delete,clear,drop,remove,purge,reset,wipe}
       WRITE_TOOLS: ${WRITE_TOOLS:-retain,sync_retain}
       WRITE_BANK_DENYLIST: ${WRITE_BANK_DENYLIST:-}
@@ -38,6 +38,9 @@ services:
       DRIVE_UPSTREAM_ENABLED: ${DRIVE_UPSTREAM_ENABLED:-false}
       DRIVE_UPSTREAM_MCP_URL: ${DRIVE_UPSTREAM_MCP_URL:-}
       DRIVE_UPSTREAM_TOKEN: ${DRIVE_UPSTREAM_TOKEN:-}
+      LMS_ENABLED: ${LMS_ENABLED:-false}
+      LMS_GRADES_ENABLED: ${LMS_GRADES_ENABLED:-false}
+      GERBANG_BANK_PROFILE: ${GERBANG_BANK_PROFILE:-profile}
       LMS_TOOL_ALLOWLIST: ${LMS_TOOL_ALLOWLIST:-lms_jadwal,lms_tugas,lms_cari_materi,lms_status}
       LMS_TOOL_LIVE: ${LMS_TOOL_LIVE:-lms_tugas_detail,lms_baca_materi,lms_materi_baru,lms_pengumuman,lms_quiz,lms_nilai}
       LMS_RATE_LIMIT_PER_MINUTE: ${LMS_RATE_LIMIT_PER_MINUTE:-30}

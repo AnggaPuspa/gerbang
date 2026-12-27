@@ -1,6 +1,9 @@
 """LMS_* environment parsing.
 
-A missing ``LMS_WS_TOKEN`` disables the integration (the bot still starts).
+LMS is off unless ``LMS_ENABLED=true``. When enabled, ``LMS_BASE_URL`` (https) and
+``LMS_WS_TOKEN`` are required. Grades and assignment submission are separate opt-ins
+(``LMS_GRADES_ENABLED``, ``LMS_SUBMIT_ENABLED``, both default off). A disabled
+integration never stops the bot from starting.
 Invalid values raise ``ConfigError`` naming the variable, never the value.
 """
 
@@ -13,7 +16,7 @@ from urllib.parse import urlsplit
 
 from app.config import ConfigError, _get, _get_bool, _get_int, _get_time
 
-DEFAULT_BASE_URL = "https://lms.example.ac.id"
+DEFAULT_BASE_URL = "https://lms.example.com"
 DEFAULT_DB_PATH = "/state/lms.db"
 DEFAULT_MATERI_DIR = "/data/courses-materi"
 DEFAULT_DOCS_DIR = "/data/courses-lms"
@@ -45,6 +48,9 @@ class LmsConfig:
     # Keepalive: cheap read-only call so an idle token does not lapse.
     keepalive_enabled: bool = True
     keepalive_interval_hours: int = 6
+    # Sensitive features, each a separate opt-in on top of LMS_ENABLED.
+    grades_enabled: bool = False
+    submit_enabled: bool = False
 
     @property
     def keepalive_active(self) -> bool:
@@ -60,8 +66,15 @@ class LmsConfig:
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> "LmsConfig":
+        if not _get_bool(env, "LMS_ENABLED", False):
+            return cls()
         token = _get(env, "LMS_WS_TOKEN")
-        base_url = _get(env, "LMS_BASE_URL", DEFAULT_BASE_URL).rstrip("/")
+        if not token:
+            raise ConfigError("LMS_WS_TOKEN", "is required when LMS_ENABLED=true")
+        raw_url = _get(env, "LMS_BASE_URL")
+        if not raw_url:
+            raise ConfigError("LMS_BASE_URL", "is required when LMS_ENABLED=true")
+        base_url = raw_url.rstrip("/")
         parts = urlsplit(base_url)
         if parts.scheme != "https" or not parts.hostname or parts.username or parts.query:
             raise ConfigError("LMS_BASE_URL", "must be an https URL without credentials")
@@ -90,6 +103,8 @@ class LmsConfig:
             keepalive_interval_hours=_get_int(
                 env, "LMS_KEEPALIVE_INTERVAL_HOURS", 6, minimum=1, maximum=168
             ),
+            grades_enabled=_get_bool(env, "LMS_GRADES_ENABLED", False),
+            submit_enabled=_get_bool(env, "LMS_SUBMIT_ENABLED", False),
         )
 
 

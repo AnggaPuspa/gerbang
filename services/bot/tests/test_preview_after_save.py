@@ -26,8 +26,8 @@ from app.store import Store
 from app.uploads.recent import RecentAttachments
 from tests.upload_helpers import JPEG, FakeDrive, arun, settings, tool_ctx
 
-WITA = timezone(timedelta(hours=8))
-NOW = datetime(2026, 1, 5, 8, 30, tzinfo=WITA)
+LOCAL_TZ = timezone(timedelta(hours=8))
+NOW = datetime(2026, 1, 5, 8, 30, tzinfo=LOCAL_TZ)
 URL = "https://drive-mcp.example.id/p/AbCdEf0123456789xyz"
 OK = json.dumps({"ok": True, "url": URL, "type": "", "filename": "x"})
 

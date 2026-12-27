@@ -8,7 +8,7 @@ from telegram.ext import CommandHandler
 from app import texts
 from app.config import Settings
 from app.lms import commands, views
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.models import Assignment, Course, ScheduleEntry
 from app.lms.notify import SNOOZE_KEY
 from app.lms.parse import parse_contents
@@ -21,7 +21,7 @@ from tests.conftest import FakeClock
 from tests.lms_helpers import fixture
 from tests.test_ask import FakeReader, FakeRouter
 
-NOW = datetime(2025, 6, 9, 9, 0, tzinfo=WITA)  # Monday
+NOW = datetime(2025, 6, 9, 9, 0, tzinfo=LOCAL_TZ)  # Monday
 NOW_TS = int(NOW.timestamp())
 
 
@@ -246,8 +246,8 @@ def test_ask_injects_lms_block_for_lms_question():
     res, router = _ask("/ask apa tugas yang harus kukumpulkan?", data)
     assert res.ok
     user = router.messages[-1]["content"]
-    assert "Data LMS kampus" in user and "Tugas 1 API" in user and "Nama saya Budi" in user
-    assert "Data LMS kampus" in router.messages[0]["content"]  # rule in the system prompt
+    assert "Data LMS (resmi" in user and "Tugas 1 API" in user and "Nama saya Budi" in user
+    assert "Data LMS" in router.messages[0]["content"]  # rule in the system prompt
 
 
 def test_ask_no_injection_for_other_question_or_disabled():
@@ -279,18 +279,18 @@ def test_ask_context_failure_does_not_break_ask():
 
 
 def test_followup_messages_keep_lms_block():
-    msgs = ask._build_messages("lanjut tugasnya?", [], history=[ask.Turn(1, "q", "a")], standalone="tugas apa", extra_context="Data LMS kampus: x")
-    assert "Data LMS kampus" in msgs[0]["content"] + msgs[-1]["content"]
+    msgs = ask._build_messages("lanjut tugasnya?", [], history=[ask.Turn(1, "q", "a")], standalone="tugas apa", extra_context="Data LMS (resmi: x")
+    assert "Data LMS (resmi" in msgs[0]["content"] + msgs[-1]["content"]
     assert msgs[-1]["content"].startswith("Pertanyaan lanjutan")
 
 
 def test_followup_handler_injects_lms_block(tmp_path):
     from app.memory import followup
-    from app.store import Store, to_wita_iso, WITA as SWITA
+    from app.store import Store, to_local_iso, LOCAL_TZ as SWITA
     from tests.test_followup import FakeMessage, ScriptedRouter
 
     store = Store(str(tmp_path / "bot.db"))
-    store.open_ask_session(None, "Apa tugas saya?", "Ada tugas.", [100], to_wita_iso(datetime.now(SWITA)), 5)
+    store.open_ask_session(None, "Apa tugas saya?", "Ada tugas.", [100], to_local_iso(datetime.now(SWITA)), 5)
     router = ScriptedRouter(rewrite="deadline tugas pemrograman web")
     reader = FakeReader(discovered=("personal",), data={"personal": [Fact("1", "Fakta")]})
     settings = NS(followup_max_turns=5, followup_idle_minutes=30)
@@ -300,18 +300,18 @@ def test_followup_handler_injects_lms_block(tmp_path):
     run(followup.followup_handler(NS(effective_message=msg), NS(application=NS(bot_data=bot_data))))
     assert msg.sent  # follow-up still answers
     assert len(router.answer_calls) == 1
-    assert "Data LMS kampus" in router.answer_calls[0][-1]["content"]
+    assert "Data LMS (resmi" in router.answer_calls[0][-1]["content"]
     assert "Tugas 1 API" in router.answer_calls[0][-1]["content"]
     store.close()
 
 
 def test_followup_handler_without_lms_unchanged(tmp_path):
     from app.memory import followup
-    from app.store import Store, to_wita_iso, WITA as SWITA
+    from app.store import Store, to_local_iso, LOCAL_TZ as SWITA
     from tests.test_followup import FakeMessage, ScriptedRouter
 
     store = Store(str(tmp_path / "bot.db"))
-    store.open_ask_session(None, "Apa tugas saya?", "Ada tugas.", [100], to_wita_iso(datetime.now(SWITA)), 5)
+    store.open_ask_session(None, "Apa tugas saya?", "Ada tugas.", [100], to_local_iso(datetime.now(SWITA)), 5)
     router = ScriptedRouter(rewrite="deadline tugas")
     reader = FakeReader(discovered=("personal",), data={"personal": [Fact("1", "Fakta")]})
     bot_data = {"store": store, "settings": NS(followup_max_turns=5, followup_idle_minutes=30),

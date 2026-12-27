@@ -12,14 +12,15 @@ import pytest
 from mcp import Client
 
 from app.ingest import IngestService
-from app.lms import WITA, load_snapshot
+from app.lms import load_snapshot
+from app.tz import LOCAL_TZ
 from app.mcp_server import build_mcp_server
 from app.paths import Drive
 
 pytestmark = pytest.mark.anyio
 
 # Wednesday 2025-06-11 10:00 WITA
-NOW = datetime(2025, 6, 11, 10, 0, tzinfo=WITA).timestamp()
+NOW = datetime(2025, 6, 11, 10, 0, tzinfo=LOCAL_TZ).timestamp()
 HOUR = 3600
 
 

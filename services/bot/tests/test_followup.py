@@ -17,7 +17,7 @@ from app import main, texts
 from app.ai.openrouter import AIUnavailable
 from app.memory import followup
 from app.memory.hindsight import Fact, HindsightError
-from app.store import WITA, Store, to_wita_iso
+from app.store import LOCAL_TZ, Store, to_local_iso
 from tests.test_ask import FakeReader
 
 IDLE = 30
@@ -75,7 +75,7 @@ def store(tmp_path):
 
 
 def _now_iso():
-    return to_wita_iso(datetime.now(WITA))
+    return to_local_iso(datetime.now(LOCAL_TZ))
 
 
 def _open(store, bank=None, question="Apa itu ERD?", answer="ERD adalah diagram.", ids=(100,)):
@@ -100,7 +100,7 @@ def _reply(store, text, reader, router, reply_to=100):
 
 
 def _session(store):
-    return store.get_ask_session(datetime.now(WITA), IDLE)
+    return store.get_ask_session(datetime.now(LOCAL_TZ), IDLE)
 
 
 def _snapshot(store):
@@ -145,7 +145,7 @@ def test_new_turn_stored_and_extends_window(store):
     turns = store.get_turns(session.session_id)
     assert [t.question for t in turns] == ["Apa itu ERD?", "lanjutkan"]
     assert turns[1].answer == "Jawaban kedua."
-    now = datetime.now(WITA)
+    now = datetime.now(LOCAL_TZ)
     assert store.answer_message_state(300, now, IDLE).name == "ACTIVE"
     assert len(msg.sent) >= 1
     # The next reply sees both turns in the window.
@@ -190,7 +190,7 @@ def test_failures_leave_session_unchanged(store, reader, router, notice):
     msg = _reply(store, "lanjut", reader, router)
     assert msg.sent == [notice]
     assert _snapshot(store) == before
-    assert store.answer_message_state(300, datetime.now(WITA), IDLE).name == "UNKNOWN"
+    assert store.answer_message_state(300, datetime.now(LOCAL_TZ), IDLE).name == "UNKNOWN"
 
 
 def test_failed_rewrite_falls_back_to_raw_message(store):

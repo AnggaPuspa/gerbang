@@ -6,13 +6,12 @@ the provider prefix cache can reuse them. The current time moves to the dynamic 
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
 from app.agent import behavior_rules
+from app.tz import LOCAL_TZ, tz_label
 
 QUIET = "[[DIAM]]"
-
-WITA = timezone(timedelta(hours=8), "WITA")  # Asia/Makassar has no DST
 
 _DAYS = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
 _MONTHS = (
@@ -29,12 +28,12 @@ def is_quiet_reply(text: str | None) -> bool:
     return text.strip(_STRIP_CHARS).casefold() == QUIET.casefold()
 
 
-def format_wita(now: datetime) -> str:
-    """e.g. 'Senin, 5 Januari 2026, 08:30 WITA'. Naive datetimes are taken as WITA."""
-    local = now.replace(tzinfo=WITA) if now.tzinfo is None else now.astimezone(WITA)
+def format_local(now: datetime) -> str:
+    """e.g. 'Senin, 5 Januari 2026, 08:30 UTC'. Naive datetimes are taken as the configured zone."""
+    local = now.replace(tzinfo=LOCAL_TZ) if now.tzinfo is None else now.astimezone(LOCAL_TZ)
     return (
         f"{_DAYS[local.weekday()]}, {local.day} {_MONTHS[local.month - 1]} "
-        f"{local.year}, {local:%H:%M} WITA"
+        f"{local.year}, {local:%H:%M} {tz_label(local)}"
     )
 
 
@@ -64,7 +63,7 @@ Prinsip kerja:
 - Laporkan hasil NYATA dari tool (berhasil/gagal, nama file, lokasi, bank tujuan). Jangan mengklaim file tersimpan, terkirim, atau terhapus tanpa hasil sukses dari tool pada permintaan yang sama. Jangan mengarang nama file, path, isi memori, deadline, atau materi.
 - Pencarian kosong: kata kunci lebih luas, bank lain (memory_banks), memory_overview, cek Drive (mcp_*) atau LMS, baru katakan jujur apa yang tidak ketemu.
 - Tool gagal: baca petunjuk di hasilnya, coba sekali lagi dengan perbaikan itu, jangan ulangi panggilan yang sama.
-- Bagian "Konteks sistem" berisi bank yang ada, dan bagian "Info saat ini" di akhir pesan pengguna berisi waktu sekarang (WITA) serta layanan yang aktif; pakai itu sebelum mencari sendiri. Tanggal relatif ("hari ini", "besok", "lusa", "minggu depan") dihitung dari waktu di "Info saat ini". Gabungkan beberapa tool bila perlu beberapa sumber.
+- Bagian "Konteks sistem" berisi bank yang ada, dan bagian "Info saat ini" di akhir pesan pengguna berisi waktu sekarang (zona waktu bot) serta layanan yang aktif; pakai itu sebelum mencari sendiri. Tanggal relatif ("hari ini", "besok", "lusa", "minggu depan") dihitung dari waktu di "Info saat ini". Gabungkan beberapa tool bila perlu beberapa sumber.
 - Tombol Buka muncul otomatis pada file yang disimpan atau dibuka; jangan tulis URL.
 
 Hapus, timpa, pindah:

@@ -38,7 +38,7 @@ from gateway.oauth.store import hash_token  # noqa: E402
 BASE = "https://mcp.example.com"
 DRIVE_TOKEN = "drive-e2e-token-0123456789abcdef"
 HINDSIGHT_KEY = "upstream-secret-key-value"
-LMS_BASE = "https://lms.example.ac.id"
+LMS_BASE = "https://lms.example.com"
 WS_TOKEN = "ws-secret-token-1234567890abcdef"
 H = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
 STAGE2 = ("lms_jadwal,lms_tugas,lms_cari_materi,lms_status,lms_tugas_detail,lms_baca_materi,"
@@ -79,7 +79,7 @@ def write_snapshot(root: Path) -> None:
     folder = root / "courses" / "_lms"
     folder.mkdir(parents=True)
     data = {
-        "schema_version": 1, "timezone": "Asia/Makassar",
+        "schema_version": 1, "timezone": "UTC",
         "courses": [{"id": 11, "shortname": "WEB", "name": "Pemrograman Web"}],
         "schedule": [],
         "assignments": [{"id": "assign:1", "course_id": 11, "course": "Pemrograman Web", "name": "Tugas E2E",

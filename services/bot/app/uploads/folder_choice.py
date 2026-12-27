@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Iterable
 
+from app.config import COURSES_BANK
 from app.lms.course_names import course_slug, normalize_course
 from app.lms.course_plan import plan_courses
 from app.lms.parse import normalize
@@ -24,7 +25,7 @@ __all__ = [
     "match_course", "pick_folder", "refs_for_courses", "route",
 ]
 
-BANK = "courses"
+BANK = COURSES_BANK
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 SEMESTER_DIR = re.compile(r"^(?:\d{4}-(?:ganjil|genap)|tanpa-semester)$")
 

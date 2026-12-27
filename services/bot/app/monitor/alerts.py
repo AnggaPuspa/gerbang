@@ -16,7 +16,7 @@ from typing import Awaitable, Callable, Sequence
 
 from app import texts
 from app.monitor.health import CheckResult
-from app.store import WITA, Store, to_wita_iso
+from app.store import LOCAL_TZ, Store, to_local_iso
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +46,7 @@ def _cooldown_elapsed(last_sent_at: str | None, now: datetime, cooldown_minutes:
 
 
 def format_alert(failing: Sequence[CheckResult], now: datetime) -> str:
-    lines = [texts.ALERT_HEADER.format(time=now.astimezone(WITA).strftime("%H:%M"))]
+    lines = [texts.ALERT_HEADER.format(time=now.astimezone(LOCAL_TZ).strftime("%H:%M"))]
     for r in failing[:MAX_ITEMS_SHOWN]:
         lines.append(texts.ALERT_ITEM.format(details=r.details or r.check_key))
     if len(failing) > MAX_ITEMS_SHOWN:
@@ -70,7 +70,7 @@ def evaluate(
     previous state so the next run retries them.
     """
     states = store.all_alert_states()
-    now_iso = to_wita_iso(now)
+    now_iso = to_local_iso(now)
     failing = [r for r in results if not r.ok]
     needs_alert = False
     recovered: list[str] = []

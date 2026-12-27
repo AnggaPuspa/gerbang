@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+import os
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
+
+# Fixtures assume a fixed UTC+8 zone and a profile bank named "personal". Pin them before
+# any ``app`` import reads the environment. tests/test_generalization.py covers the
+# generic defaults in a clean subprocess.
+os.environ["GERBANG_TIMEZONE"] = "Asia/Makassar"
+os.environ["GERBANG_BANK_PROFILE"] = "personal"
 
 from app.config import Settings
 from app.ingest import IngestService
@@ -34,6 +41,7 @@ def settings(tmp_path: Path, drive_root: Path) -> Settings:
         allowed_hosts=("testserver", "localhost", "127.0.0.1"),
         hindsight_api_url="",
         hindsight_api_key="",
+        project_banks=("wiki-beta", "quiz-gamma", "app-delta", "app-alpha"),
     )
 
 

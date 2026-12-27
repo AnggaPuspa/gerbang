@@ -7,7 +7,7 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from app.store import SCHEMA_VERSION, Store, to_wita_iso
+from app.store import SCHEMA_VERSION, Store, to_local_iso
 
 
 @pytest.fixture
@@ -77,9 +77,9 @@ def test_counts_per_wita_day(store):
 
 def test_to_wita_iso():
     utc = datetime(2025, 1, 10, 16, 30, 45, tzinfo=timezone.utc)
-    assert to_wita_iso(utc) == "2025-01-11T00:30:45+08:00"
+    assert to_local_iso(utc) == "2025-01-11T00:30:45+08:00"
     with pytest.raises(ValueError):
-        to_wita_iso(datetime(2025, 1, 10))
+        to_local_iso(datetime(2025, 1, 10))
 
 
 def test_schema_idempotent_and_data_kept(tmp_path):

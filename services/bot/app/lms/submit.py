@@ -14,7 +14,8 @@ from dataclasses import dataclass, field
 from typing import Any, Awaitable, BinaryIO, Callable
 
 from app.lms.client import LmsApiError, LmsError
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
+from app.tz import tz_label
 
 STEP_UPLOAD = "unggah_draft"
 STEP_SAVE = "simpan_pengumpulan"
@@ -274,7 +275,7 @@ def describe_state(state: SubmissionState) -> str:
 def fmt_ts(ts: int) -> str:
     from datetime import datetime
 
-    return datetime.fromtimestamp(ts, WITA).strftime("%d/%m/%Y %H:%M WITA") if ts else "-"
+    return datetime.fromtimestamp(ts, LOCAL_TZ).strftime(f"%d/%m/%Y %H:%M {tz_label()}") if ts else "-"
 
 
 def safe_detail(text: Any, limit: int = 160) -> str:

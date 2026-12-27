@@ -63,14 +63,14 @@ LMS_MATERI_HISTORY = (
 
 LMS_TUGAS_HISTORY = (
     {"role": "user", "content": "tugas apa yang deadline minggu ini?"},
-    {"role": "assistant", "content": "Ada UAS Entrepreneur, deadline Jumat 20 Des 2026 23:59 WITA."},
+    {"role": "assistant", "content": "Ada UAS Entrepreneur, deadline Jumat 20 Des 2026 23:59 UTC."},
 )
 
 UAS_OFFER = "Mau bantu susun outline laporan atau cek deadline lain?"
 
 UAS_HISTORY = (
     {"role": "user", "content": "rangkum soal UAS Entrepreneur"},
-    {"role": "assistant", "content": "UAS Entrepreneur: buat proposal bisnis 5 halaman, deadline Jumat 20 Des 2026 23:59 WITA.\n" + UAS_OFFER},
+    {"role": "assistant", "content": "UAS Entrepreneur: buat proposal bisnis 5 halaman, deadline Jumat 20 Des 2026 23:59 UTC.\n" + UAS_OFFER},
 )
 
 DELETE_OFFER_HISTORY = (

@@ -13,16 +13,17 @@ from __future__ import annotations
 import json
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from typing import Any
 
+from app.config import COURSES_BANK
 from app.paths import Drive, DrivePathError, iso_time
+from app.tz import LOCAL_TZ
 
-SNAPSHOT_PATH = "courses/_lms/snapshot.json"
+SNAPSHOT_PATH = f"{COURSES_BANK}/_lms/snapshot.json"
 SUPPORTED_SCHEMA_VERSION = 1
 STALE_AFTER_SECONDS = 3 * 3600  # bot syncs every 60 minutes by default
 MAX_SNAPSHOT_BYTES = 4 * 1024 * 1024
-WITA = timezone(timedelta(hours=8), "WITA")
 DAY_NAMES = ("senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu")
 
 MSG_MISSING = (
@@ -118,7 +119,7 @@ def fold(text: str) -> str:
 def parse_day(hari: str, now: float) -> tuple[list[int], str]:
     """Days (0=Monday) selected by ``hari`` and a label. Raises ValueError on bad input."""
     key = fold(hari).strip().replace("'", "")
-    today = datetime.fromtimestamp(now, WITA).weekday()
+    today = datetime.fromtimestamp(now, LOCAL_TZ).weekday()
     if key in ("", "minggu", "minggu ini", "pekan", "pekan ini", "seminggu", "week"):
         return list(range(7)), "minggu ini"
     if key in ("hari ini", "today", "sekarang"):
@@ -210,7 +211,7 @@ def counts(data: dict[str, Any]) -> dict[str, int]:
 
 
 def now_ts() -> float:
-    return datetime.now(WITA).timestamp()
+    return datetime.now(LOCAL_TZ).timestamp()
 
 
 __all__ = [

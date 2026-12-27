@@ -34,7 +34,7 @@ BANKS = ("personal", "drive-hindsight-bridge", "app-alpha", "wiki-beta", "quiz-g
 
 DEFAULT_RESULTS: dict[str, str] = {
     "memory_banks": "personal, drive-hindsight-bridge, app-alpha, wiki-beta, quiz-gamma, courses, notes",
-    "memory_overview": 'Mental model "Status proyek" (segar, diperbarui 2026-12-20 18:00 WITA):\nFase 6 selesai.\n\nDokumen terbaru (urut waktu update):\n- 2026-12-23 17:00 WITA | pr9',
+    "memory_overview": 'Mental model "Status proyek" (segar, diperbarui 2026-12-20 18:00 UTC):\nFase 6 selesai.\n\nDokumen terbaru (urut waktu update):\n- 2026-12-23 17:00 UTC | pr9',
     "memory_recall": "- Keputusan: login memakai token sesi.\n- Fitur export laporan ditambahkan.",
     "memory_reflect": "Ringkasan singkat dari refleksi bank.",
     "memory_retain": "Tersimpan di bank personal.",
@@ -44,11 +44,11 @@ DEFAULT_RESULTS: dict[str, str] = {
     "lms_materi": "Materi: Modul Laravel (Pemrograman Web)",
     "lms_materi_baru": "Materi baru (1):\n1. Pemrograman Web · Modul Laravel",
     "lms_materi_ambil": "Materi Modul Laravel.pdf disimpan di Drive: courses/_materi/pemrograman-web/Modul Laravel.pdf. Juga dikirim ke Telegram.",
-    "lms_tugas_detail": "Tugas: UAS Entrepreneur\nMatkul: Entrepreneur\nDeadline: Jumat, 20 Des 2026 23:59 WITA\nStatus pengumpulan: belum dikumpulkan\nInstruksi tugas:\n<isi-tugas>\nBuat proposal bisnis 5 halaman.\n</isi-tugas>\nLampiran (1):\n1. soal-uas.pdf (pdf, 120 KB)",
+    "lms_tugas_detail": "Tugas: UAS Entrepreneur\nMatkul: Entrepreneur\nDeadline: Jumat, 20 Des 2026 23:59 UTC\nStatus pengumpulan: belum dikumpulkan\nInstruksi tugas:\n<isi-tugas>\nBuat proposal bisnis 5 halaman.\n</isi-tugas>\nLampiran (1):\n1. soal-uas.pdf (pdf, 120 KB)",
     "lms_pengumuman": "Pengumuman terbaru:\n- 2026-12-22 | UTS dimajukan",
     "lms_quiz": "Quiz aktif/mendatang:\n- Quiz 1 | Pemrograman Web | sedang dibuka",
     "lms_nilai": "Nilai:\nPemrograman Web:\n  - Tugas 1: 85,00",
-    "lms_status": "LMS: sync terakhir 08:00 WITA.",
+    "lms_status": "LMS: sync terakhir 08:00 UTC.",
     "lms_tugas_cek": "Siap dikumpulkan. plan_id=PLAN12345; sistem akan meminta konfirmasi pengguna.",
     "lms_tugas_kumpul": "Berhasil. Tercatat di LMS: status submitted.",
     "drive_send": "Terkirim: uas-web.pdf (1.0 MB).",
@@ -110,7 +110,7 @@ def base_tools() -> list[Tool]:
             build_memory_tools(reader, HindsightWriter(reader))
             + build_lms_tools()
             + build_lms_file_tools()
-            + build_lms_academic_tools()
+            + build_lms_academic_tools(grades=True)
             + build_submit_tools(None)
             + build_lms_detail_tools(None)
             + build_note_tools()

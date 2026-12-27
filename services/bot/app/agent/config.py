@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 
 from app.config import Settings
 
-PROVIDER_ORDER: tuple[str, ...] = ("nim", "openrouter", "deepseek", "gemini", "groq")
+PROVIDER_ORDER: tuple[str, ...] = ("llm", "nim", "openrouter", "deepseek", "gemini", "groq")
 DEFAULT_TIMEOUT = 45.0
 
 
@@ -72,6 +72,9 @@ class AgentConfig:
         fb = float(s.agent_fallback_timeout_seconds)
         openrouter_key = s.openrouter_api_keys[0] if s.openrouter_api_keys else ""
         available = {
+            "llm": ProviderSpec(
+                "llm", s.llm_base_url, s.llm_api_key, s.llm_model, s.llm_vision, fb
+            ),
             "nim": ProviderSpec(
                 "nim", s.nvidia_base_url, s.nvidia_api_key, s.nvidia_model, True,
                 float(s.agent_nim_timeout_seconds),
@@ -91,7 +94,11 @@ class AgentConfig:
                 "groq", s.groq_base_url, s.groq_api_key, s.groq_model, s.groq_vision, fb
             ),
         }
-        specs = tuple(available[n] for n in s.agent_provider_order)
+        specs = (
+            ()
+            if s.ai_enabled is False
+            else tuple(available[n] for n in s.agent_provider_order)
+        )
         return cls(
             provider_specs=specs,
             max_steps=s.agent_max_steps,

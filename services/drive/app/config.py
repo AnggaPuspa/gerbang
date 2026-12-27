@@ -9,11 +9,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
-DEFAULT_PROJECT_BANKS = ("wiki-beta", "quiz-gamma", "app-delta", "app-alpha")
+DEFAULT_PROJECT_BANKS: tuple[str, ...] = ()
 DEFAULT_ALLOWED_HOSTS = ("drive-mcp.example.com", "localhost", "127.0.0.1")
 
-# Banks that must never receive ingested documents, whatever the configuration says.
-FORBIDDEN_BANKS = frozenset({"personal"})
 # Tags that must never be attached to ingested documents.
 FORBIDDEN_TAGS = frozenset({"seed"})
 
@@ -22,13 +20,30 @@ DEFAULT_PUBLIC_BASE_URL = "https://drive-mcp.example.com"
 PREVIEW_TTL_MAX_MINUTES = 1440
 # Text-like previews (text, code, csv, markdown) are loaded whole into the viewer page.
 PREVIEW_TEXT_MAX_MB = 5
-DEFAULT_LMS_BASE_URL = "https://lms.example.ac.id"
+DEFAULT_LMS_BASE_URL = "https://lms.example.com"
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
 _BANK_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
 
 
 class ConfigError(ValueError):
     """Required configuration is missing or invalid."""
+
+
+def _bank_env(variable: str, default: str) -> str:
+    """Bank/folder name from the process environment, validated at import (fail fast)."""
+    value = (os.environ.get(variable) or "").strip() or default
+    if not _BANK_ID_RE.match(value):
+        raise ConfigError(f"{variable} must be lowercase letters, digits, '-' or '_'")
+    return value
+
+
+# Generic names, override with GERBANG_BANK_*. Folder and bank share the name.
+PROFILE_BANK = _bank_env("GERBANG_BANK_PROFILE", "profile")
+NOTES_BANK = _bank_env("GERBANG_BANK_NOTES", "notes")
+COURSES_BANK = _bank_env("GERBANG_BANK_COURSES", "courses")
+
+# Banks that must never receive ingested documents, whatever the configuration says.
+FORBIDDEN_BANKS = frozenset({PROFILE_BANK})
 
 
 def _csv(env: Mapping[str, str], name: str, default: tuple[str, ...]) -> tuple[str, ...]:
@@ -94,8 +109,12 @@ def _public_base_url(env: Mapping[str, str]) -> str:
     return raw.rstrip("/")
 
 
-def _lms_base_url(env: Mapping[str, str]) -> str:
-    raw = env.get("LMS_BASE_URL", "").strip() or DEFAULT_LMS_BASE_URL
+def _lms_base_url(env: Mapping[str, str], enabled: bool) -> str:
+    raw = env.get("LMS_BASE_URL", "").strip()
+    if not raw:
+        if enabled:
+            raise ConfigError("LMS_BASE_URL is required when LMS_ENABLED=true")
+        return DEFAULT_LMS_BASE_URL
     # The value is never echoed in errors: it could carry credentials by mistake.
     msg = "LMS_BASE_URL must be an https URL like https://host (no credentials, path or query)"
     try:
@@ -109,6 +128,13 @@ def _lms_base_url(env: Mapping[str, str]) -> str:
     if parts.query or parts.fragment or parts.path not in ("", "/"):
         raise ConfigError(msg)
     return raw.rstrip("/")
+
+
+def _lms_enabled(env: Mapping[str, str]) -> bool:
+    """LMS_ENABLED is the master switch (default false). LMS_LIVE_ENABLED is the old name."""
+    if env.get("LMS_ENABLED", "").strip():
+        return _bool(env, "LMS_ENABLED", False)
+    return _bool(env, "LMS_LIVE_ENABLED", False)
 
 
 def _preview_ttl(env: Mapping[str, str]) -> int:
@@ -217,7 +243,8 @@ class Settings:
     preview_signing_key: str = field(default="", repr=False)
     preview_max_mb: float = 100.0
 
-    # Live LMS lookups (read-only Moodle REST). Off unless enabled AND a token is set.
+    # LMS tools (snapshot and live read-only Moodle REST). Off unless LMS_ENABLED=true;
+    # the live tools also need a token.
     lms_live_enabled: bool = False
     lms_ws_token: str = field(default="", repr=False)
     lms_base_url: str = DEFAULT_LMS_BASE_URL
@@ -274,6 +301,7 @@ class Settings:
             raise ConfigError(
                 f"DRIVE_MCP_TOKEN is required and must be at least {MIN_TOKEN_LENGTH} characters"
             )
+        lms_on = _lms_enabled(env)
         return cls(
             drive_mcp_token=token,
             drive_root=Path(env.get("DRIVE_ROOT", "/drive")),
@@ -309,9 +337,9 @@ class Settings:
             preview_ttl_minutes=_preview_ttl(env),
             preview_signing_key=_signing_key(env),
             preview_max_mb=_float(env, "PREVIEW_MAX_MB", 100.0, minimum=0.001),
-            lms_live_enabled=_bool(env, "LMS_LIVE_ENABLED", False),
+            lms_live_enabled=lms_on,
             lms_ws_token=env.get("LMS_WS_TOKEN", "").strip(),
-            lms_base_url=_lms_base_url(env),
+            lms_base_url=_lms_base_url(env, lms_on),
             lms_grades_enabled=_bool(env, "LMS_GRADES_ENABLED", False),
             lms_live_max_attach=_int(env, "LMS_LIVE_MAX_ATTACH", 3),
             lms_live_max_mb=_float(env, "LMS_LIVE_MAX_MB", 8.0, minimum=0.001),

@@ -24,12 +24,6 @@ MONTH_SHORT = (
     "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
     "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
 )
-ZONE_ABBREVIATIONS = {
-    "Asia/Jakarta": "WIB",
-    "Asia/Makassar": "WITA",
-    "Asia/Jayapura": "WIT",
-}
-
 _SCAN_DAYS = 8
 
 
@@ -111,8 +105,14 @@ def classify_lateness(
     return "skip"
 
 
+# Abbreviations a user may type after a time ("jam 8 WITA"), accepted by the routine parser
+# and shown back for the same zones. Any other zone is shown by its IANA name.
+ZONE_ALIASES = {"WIB": "Asia/Jakarta", "WITA": "Asia/Makassar", "WIT": "Asia/Jayapura"}
+_ALIAS_OF = {tz: abbr for abbr, tz in ZONE_ALIASES.items()}
+
+
 def zone_label(tz: str) -> str:
-    return ZONE_ABBREVIATIONS.get(tz, tz)
+    return _ALIAS_OF.get(tz, tz)
 
 
 def _format_weekdays(weekdays: frozenset[int]) -> str:
@@ -131,7 +131,7 @@ def _format_date(day: date, with_year: bool) -> str:
 
 
 def format_schedule(spec: ScheduleSpec, now: datetime) -> str:
-    """Indonesian text for a schedule, e.g. ``Tiap hari jam 08:00 WITA``."""
+    """Indonesian text for a schedule, e.g. ``Tiap hari jam 08:00 UTC``."""
     clock = f"{spec.time.hour:02d}:{spec.time.minute:02d}"
     zone = zone_label(spec.tz)
     if spec.kind == "daily":

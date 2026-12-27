@@ -14,15 +14,15 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from app import __version__
+from app import __version__, lms
 from app.extract import ExtractionError, detect_kind, read_slice
-from app import lms
 from app.ingest import IngestService
 from app.lms_live.tools import LIVE_INSTRUCTIONS, register_live_tools
 from app.lms_live.tools_common import LiveContext
 from app.paths import Drive, DriveNotFound, DrivePathError, iso_time
 from app.preview.files import PreviewError
 from app.preview.service import PreviewService, log_path
+from app.tz import ZONE_NAME
 from app.writer import DriveWriter
 
 LMS_LIMIT_MAX = 200
@@ -55,7 +55,7 @@ WRITE_INSTRUCTIONS = (
     "parameter. Only text files can be written, but move_path and delete_path work on any file "
     "type (PDF, DOCX, images, not only .md/.txt). delete_path is permanent (no trash, no undo), "
     "removes one file or one empty folder, and the Hindsight document of a deleted or moved-away "
-    "file is removed afterwards. courses/_lms and internal database files are protected."
+    "file is removed afterwards. the LMS sync folder and internal database files are protected."
 )
 
 PREVIEW_INSTRUCTIONS = (
@@ -100,6 +100,9 @@ def _clamp(value: int, low: int, high: int) -> int:
     return max(low, min(high, value))
 
 
+SNAPSHOT_TOOLS = ("lms_jadwal", "lms_tugas", "lms_cari_materi", "lms_status")
+
+
 def build_mcp_server(
     drive: Drive,
     ingest: IngestService,
@@ -109,12 +112,15 @@ def build_mcp_server(
     preview: PreviewService | None = None,
     live: LiveContext | None = None,
     live_grades: bool = False,
+    lms_snapshot: bool = True,
 ) -> MCPServer:
     """Build the MCP server.
 
     The write tools exist only when a ``writer`` is given, ``create_preview_link`` only
     when a ``preview`` service is given, the live LMS tools only when a ``live`` context is
-    given (``lms_nilai`` additionally needs ``live_grades``).
+    given (``lms_nilai`` additionally needs ``live_grades``). The snapshot tools
+    (``lms_jadwal``, ``lms_tugas``, ``lms_cari_materi``, ``lms_status``) are removed unless
+    ``lms_snapshot`` is true (LMS_ENABLED).
     """
     instructions = INSTRUCTIONS if writer is None else _write_instructions(writer)
     mcp = MCPServer(
@@ -287,7 +293,7 @@ def build_mcp_server(
 
     @mcp.tool(annotations=READ_ONLY)
     def lms_jadwal(hari: str = "hari ini") -> dict[str, Any]:
-        """Jadwal kuliah dari LMS (waktu WITA).
+        """Jadwal kuliah dari LMS (zona waktu server).
 
         Args:
             hari: "hari ini", "besok", "minggu" atau "minggu ini" (satu minggu penuh), atau nama hari
@@ -303,7 +309,7 @@ def build_mcp_server(
         if snap.data is None:
             return out
         items = lms.schedule_for(snap.data, days)
-        out.update(hari=label, timezone="Asia/Makassar", count=len(items), schedule=items)
+        out.update(hari=label, timezone=ZONE_NAME, count=len(items), schedule=items)
         if not items:
             out["info"] = f"Tidak ada jadwal kuliah untuk {label}."
         return out
@@ -329,7 +335,7 @@ def build_mcp_server(
         items = lms.assignments_for(snap.data, now, only_pending=mode == "pending")
         out.update(
             filter="pending" if mode == "pending" else "semua",
-            timezone="Asia/Makassar",
+            timezone=ZONE_NAME,
             total=len(items),
             count=min(len(items), limit),
             truncated=len(items) > limit,
@@ -378,6 +384,9 @@ def build_mcp_server(
             out["schema_version"] = snap.data.get("schema_version")
         return out
 
+    if not lms_snapshot:
+        for name in SNAPSHOT_TOOLS:
+            mcp.remove_tool(name)
     if live is not None:
         register_live_tools(mcp, live, drive, live_grades)
     if writer is not None:

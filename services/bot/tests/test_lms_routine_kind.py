@@ -8,7 +8,7 @@ import pytest
 
 from app import texts
 from app.lms.config import LmsConfig
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.models import Assignment, ScheduleEntry
 from app.lms.store import LmsStore
 from app.routines import ui

@@ -87,7 +87,7 @@ Notes for the implementer:
     - Example tests in `tests/test_agent_tools_memory_examples.py` with a mock Hindsight transport.
     - _Requirements: 5.1 to 5.6_
   - [x] 5.2 LMS tools
-    - Create `app/agent/tools_lms.py` with `lms_jadwal`, `lms_tugas`, `lms_materi` and `lms_status` reading the LMS store through the existing view helpers, with absolute WITA dates and the disabled and empty explanations.
+    - Create `app/agent/tools_lms.py` with `lms_jadwal`, `lms_tugas`, `lms_materi` and `lms_status` reading the LMS store through the existing view helpers, with absolute UTC dates and the disabled and empty explanations.
     - Example tests in `tests/test_agent_tools_lms_examples.py` using the LMS test helpers.
     - _Requirements: 6.1 to 6.4_
   - [x] 5.3 Note tool
@@ -110,7 +110,7 @@ Notes for the implementer:
 
 - [x] 7. The agent loop
   - [x] 7.1 Implement `app/agent/prompts.py` and `app/agent/runner.py`
-    - System prompts for chat and routine mode (Indonesian, casual and short, WITA time, bank rules, injection rule, tool use rules, quiet marker rule for routine mode), `AgentRequest`, `AgentResult`, `AgentRunner.run` with the loop of `design.md` (limits, one result per call, summary call, pending action, routine mode without destructive tools), and `is_quiet_reply` / `QUIET`.
+    - System prompts for chat and routine mode (Indonesian, casual and short, UTC time, bank rules, injection rule, tool use rules, quiet marker rule for routine mode), `AgentRequest`, `AgentResult`, `AgentRunner.run` with the loop of `design.md` (limits, one result per call, summary call, pending action, routine mode without destructive tools), and `is_quiet_reply` / `QUIET`.
     - Example tests in `tests/test_agent_runner_examples.py` with a scripted `LlmClient` double (plain answer, one tool, several tools, combined LMS plus file plus retain request, limits, provider failure, pending action, image part in the message).
     - _Requirements: 3.1 to 3.9, 10.1, 10.2, 11.1, 11.5, 13.1, 14.2, 14.3_
   - [x] 7.2 Write property tests for the loop
@@ -122,7 +122,7 @@ Notes for the implementer:
     - Tests in `tests/test_agent_runner.py`.
     - **Validates: Requirements 3.2, 3.4, 10.2, 11.1, 11.5, 14.3, 14.4**
   - [x] 7.3 Routine tools
-    - Create `app/agent/tools_routines.py` with the `routine_*` tools of `design.md` using `RoutineRepo`, `RoutineEngine`, `RoutineRunner` and `validate_routine`, structured schedule arguments, readable validation errors, WITA default and the 20 routine limit. `routine_delete` is destructive.
+    - Create `app/agent/tools_routines.py` with the `routine_*` tools of `design.md` using `RoutineRepo`, `RoutineEngine`, `RoutineRunner` and `validate_routine`, structured schedule arguments, readable validation errors, UTC default and the 20 routine limit. `routine_delete` is destructive.
     - Example tests in `tests/test_agent_tools_routines_examples.py` (create daily, weekly, once, reminder kind, update, pause, resume, run now, delete needs confirmation, past time error).
     - _Requirements: 8.1 to 8.7_
   - [x] 7.4 Write property test for routine tool validation

@@ -2,7 +2,7 @@
  {"id": 1, "name": "Umum", "modules": [
    {"id": 501, "name": "Silabus", "modname": "resource", "visible": 1, "contents": [
      {"type": "file", "filename": "Silabus PW.pdf", "filepath": "/", "filesize": 1000,
-      "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/1/mod_resource/content/1/Silabus%20PW.pdf",
+      "fileurl": "https://lms.example.com/webservice/pluginfile.php/1/mod_resource/content/1/Silabus%20PW.pdf",
       "mimetype": "application/pdf", "timemodified": 1740000000}]},
    {"id": 502, "name": "Forum Diskusi", "modname": "forum", "visible": 1},
    {"id": 503, "name": "Tugas 1 API", "modname": "assign", "visible": 1}
@@ -10,13 +10,13 @@
  {"id": 2, "name": "Minggu 1", "modules": [
    {"id": 510, "name": "Slide Pengenalan HTTP", "modname": "resource", "visible": 1, "contents": [
      {"type": "file", "filename": "http-intro.pptx", "filepath": "/", "filesize": 2000,
-      "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/2/mod_resource/content/1/http-intro.pptx",
+      "fileurl": "https://lms.example.com/webservice/pluginfile.php/2/mod_resource/content/1/http-intro.pptx",
       "mimetype": "application/vnd.ms-powerpoint", "timemodified": 1740000100}]},
    {"id": 511, "name": "Referensi MDN", "modname": "url", "visible": 1, "contents": [
      {"type": "url", "filename": "MDN", "fileurl": "https://developer.mozilla.org"}]},
    {"id": 512, "name": "Modul REST", "modname": "folder", "visible": 1, "contents": [
      {"type": "file", "filename": "rest.pdf", "filepath": "/bab1/", "filesize": 3000,
-      "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/3/mod_folder/content/1/bab1/rest.pdf",
+      "fileurl": "https://lms.example.com/webservice/pluginfile.php/3/mod_folder/content/1/bab1/rest.pdf",
       "mimetype": "application/pdf", "timemodified": 1740000200}]},
    {"id": 513, "name": "Tersembunyi", "modname": "resource", "visible": 0}
  ]}

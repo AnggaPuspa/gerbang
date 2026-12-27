@@ -19,7 +19,7 @@ from telegram import Bot
 from app import texts
 from app.ai.openrouter import RouterStatus
 from app.lms.client import MoodleClient
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.models import Assignment, Course, ScheduleEntry
 from app.lms.notify import SNOOZE_KEY
 from app.lms.parse import parse_contents
@@ -36,7 +36,7 @@ from tests.lms_helpers import FakeMoodle, fixture, make_config, no_sleep
 from tests.test_integration_wiring import WiringHarness
 from tests.test_routing_followup import USER_ID, RecordingRouter
 
-NOW = datetime(2025, 6, 10, 9, 0, tzinfo=WITA).astimezone(timezone.utc)  # Tuesday 09:00 WITA
+NOW = datetime(2025, 6, 10, 9, 0, tzinfo=LOCAL_TZ).astimezone(timezone.utc)  # Tuesday 09:00 WITA
 NOW_TS = int(NOW.timestamp())
 QUIZ_QUESTION = "Apa itu PK?"
 QUIZ_ANSWER = "Kunci <utama> & unik"

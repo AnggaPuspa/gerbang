@@ -17,7 +17,7 @@ from app.lms.docs import (
     render_all,
     sync_docs,
 )
-from app.lms.format import WITA
+from app.lms.format import LOCAL_TZ
 from app.lms.models import Assignment, Course, Material, ScheduleEntry
 from app.lms.store import LmsStore
 from app.memory.hindsight import Fact
@@ -26,7 +26,7 @@ from app.study.courses import load_course_list
 from app.study.refresher import load_candidates
 from tests.test_courses_discovery import BANK, FakeReader, make_bridge, settings_for
 
-DEADLINE = int(datetime(2025, 6, 15, 23, 59, tzinfo=WITA).astimezone(timezone.utc).timestamp())
+DEADLINE = int(datetime(2025, 6, 15, 23, 59, tzinfo=LOCAL_TZ).astimezone(timezone.utc).timestamp())
 
 
 def make_store() -> LmsStore:

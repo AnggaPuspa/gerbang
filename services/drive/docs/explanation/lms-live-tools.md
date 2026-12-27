@@ -8,7 +8,7 @@ The snapshot tools (`lms_jadwal`, `lms_tugas`, `lms_cari_materi`) only show what
 
 ## Token handling
 
-- The Moodle web service token is read once from `LMS_WS_TOKEN`. The tools register only when `LMS_LIVE_ENABLED=true` and the token is not empty.
+- The Moodle web service token is read once from `LMS_WS_TOKEN`. The tools register only when `LMS_ENABLED=true` and the token is not empty.
 - The token travels only in the body of a POST request over HTTPS. It is never put in a URL or query string, a log line, a tool result or an error message.
 - A logging filter, installed at startup when live is active, replaces the token and any `wstoken=` or `token=` pattern with `[redacted]` in every log record, including HTTP client logs.
 - Exceptions carry a fixed Indonesian message, not the request, the URL or the response body. Unexpected errors are reduced to a generic message.

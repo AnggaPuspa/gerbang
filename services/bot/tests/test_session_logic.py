@@ -45,7 +45,7 @@ from app import texts  # noqa: E402
 from app.ai.openrouter import AIUnavailable  # noqa: E402
 from app.memory import followup, session_ui  # noqa: E402
 from app.memory.hindsight import Fact, HindsightError  # noqa: E402
-from app.store import WITA, Store, to_wita_iso  # noqa: E402
+from app.store import LOCAL_TZ, Store, to_local_iso  # noqa: E402
 from tests.test_ask import FakeReader  # noqa: E402
 
 _REOPEN_IDLE = 30
@@ -103,8 +103,8 @@ def _reopen_snapshot(store, now):
 def test_reopen_carries_bank_and_leaves_one_session(prior, stored_bank, context, failure):
     store = Store(":memory:")
     try:
-        now = datetime.now(WITA)
-        now_iso = to_wita_iso(now)
+        now = datetime.now(LOCAL_TZ)
+        now_iso = to_local_iso(now)
         # An earlier session whose answer message is the one replied to.
         store.open_ask_session(stored_bank, "Q lama", "A lama", [_REPLIED_ID], now_iso, _REOPEN_MAX_TURNS)
         if prior == "none" or prior == "ended":
@@ -131,7 +131,7 @@ def test_reopen_carries_bank_and_leaves_one_session(prior, stored_bank, context,
         msg = _ReopenMessage("lanjutkan", context)
         asyncio.run(followup.reopen_handler(SimpleNamespace(effective_message=msg), ctx))
 
-        after = _reopen_snapshot(store, datetime.now(WITA))
+        after = _reopen_snapshot(store, datetime.now(LOCAL_TZ))
         if failure is not None:
             assert after == before
         else:
@@ -179,8 +179,8 @@ class _StaleBot:
 def test_stale_buttons_change_nothing(action, old_prefix):
     store = Store(":memory:")
     try:
-        now = datetime.now(WITA)
-        store.open_ask_session("personal", "Q", "A", [101], to_wita_iso(now), _REOPEN_MAX_TURNS)
+        now = datetime.now(LOCAL_TZ)
+        store.open_ask_session("personal", "Q", "A", [101], to_local_iso(now), _REOPEN_MAX_TURNS)
         current = store.get_ask_session(now, _REOPEN_IDLE)
         if old_prefix == session_ui.sid8(current.session_id):
             old_prefix = ("0" if old_prefix[0] != "0" else "1") + old_prefix[1:]

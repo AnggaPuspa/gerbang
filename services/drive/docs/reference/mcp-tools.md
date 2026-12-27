@@ -1,6 +1,6 @@
 # MCP tools (read and LMS)
 
-The read tools are always registered. The five [write tools](write-tools.md) are only registered when `DRIVE_WRITE_ENABLED=true`. The [live LMS tools](#live-lms-tools-read-only) are only registered when `LMS_LIVE_ENABLED=true` and `LMS_WS_TOKEN` is set.
+The read tools are always registered. The five [write tools](write-tools.md) are only registered when `DRIVE_WRITE_ENABLED=true`. The [live LMS tools](#live-lms-tools-read-only) are only registered when `LMS_ENABLED=true` and `LMS_WS_TOKEN` is set.
 
 ## Drive tools
 
@@ -18,7 +18,7 @@ The existing MCP tools are unchanged. The tool count is now 11 in read mode and 
 
 ## LMS tools (read-only)
 
-These tools read `courses/_lms/snapshot.json`, which the `gerbang-bot` bot writes after every LMS sync. They use the same safe path layer as the other tools. All of them are marked `read_only`. Times are in WITA (Asia/Makassar).
+These tools read `courses/_lms/snapshot.json`, which the `gerbang-bot` bot writes after every LMS sync. They use the same safe path layer as the other tools. All of them are marked `read_only`. Times are in UTC (UTC).
 
 | Tool | Purpose |
 |---|---|
@@ -33,7 +33,7 @@ Every answer has a `status`: `ok`, `stale`, `missing`, `corrupt`, `unsupported` 
 
 ## Live LMS tools (read-only)
 
-These tools call Moodle directly (no snapshot). They exist only when `LMS_LIVE_ENABLED=true` and `LMS_WS_TOKEN` is set, and `lms_nilai` additionally needs `LMS_GRADES_ENABLED=true`. With live on and grades off the tool count is 16 (21 in write mode). With grades on it is 17 (22 in write mode). Times are in WITA (Asia/Makassar). Setup is in [Configuration](configuration.md#live-lms-tools), the design in [Live LMS tools](../explanation/lms-live-tools.md).
+These tools call Moodle directly (no snapshot). They exist only when `LMS_ENABLED=true` and `LMS_WS_TOKEN` is set, and `lms_nilai` additionally needs `LMS_GRADES_ENABLED=true`. With live on and grades off the tool count is 16 (21 in write mode). With grades on it is 17 (22 in write mode). Times are in UTC (UTC). Setup is in [Configuration](configuration.md#live-lms-tools), the design in [Live LMS tools](../explanation/lms-live-tools.md).
 
 | Tool | Purpose |
 |---|---|

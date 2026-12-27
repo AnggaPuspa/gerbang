@@ -14,7 +14,7 @@ from app.logging_setup import RedactionFilter, collect_secrets
 from app.routing import MessageFacts, MessageKind as K, ReplyTarget as T, Route, decide_route
 
 BASE = {"TELEGRAM_BOT_TOKEN": "tg-token-xyz", "TELEGRAM_ALLOWED_USER_ID": "42"}
-KEYS = {"NVIDIA_API_KEY": "nv-key-1"}
+KEYS = {"NVIDIA_API_KEY": "nv-key-1", "NVIDIA_MODEL": "nim-test-model"}
 
 
 def env(**extra):

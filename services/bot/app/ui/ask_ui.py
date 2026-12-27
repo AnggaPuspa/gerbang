@@ -28,7 +28,7 @@ from telegram import InlineKeyboardMarkup
 from telegram.constants import InlineKeyboardButtonLimit
 
 from app import texts
-from app.store import WITA
+from app.store import LOCAL_TZ
 from app.telegram_format import (
     markdown_to_telegram_html,
     strip_sumber_lines,
@@ -294,7 +294,7 @@ async def followup_prompt_handler(update: Any, context: Any, ref: str) -> None:
     bot_data = context.application.bot_data
     store = bot_data["store"]
     settings = bot_data["settings"]
-    session = store.get_ask_session(datetime.now(WITA), settings.followup_idle_minutes)
+    session = store.get_ask_session(datetime.now(LOCAL_TZ), settings.followup_idle_minutes)
     if session is None or sid8(session.session_id) != ref:
         await followup._send_plain(message, texts.FOLLOWUP_ENDED)
         return

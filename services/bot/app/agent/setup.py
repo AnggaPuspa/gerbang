@@ -193,9 +193,11 @@ def build_agent(
     registry = AgentToolRegistry()
     tools: list[Tool] = []
     tools += build_memory_tools(hindsight, HindsightWriter(hindsight))
-    tools += build_lms_tools()
-    tools += build_lms_file_tools()
-    tools += build_lms_academic_tools()
+    lms = settings.lms
+    if lms.enabled:
+        tools += build_lms_tools()
+        tools += build_lms_file_tools()
+        tools += build_lms_academic_tools(grades=lms.grades_enabled)
     reader = None
     if settings.drive_root_dir:
         reader = DriveReader(
@@ -204,8 +206,10 @@ def build_agent(
             scan_max=settings.drive_scan_max_entries,
         )
         tools += build_drive_tools(reader)
-    tools += build_preview_tools(reader)
-    tools += build_submit_tools(reader)
+    if reader is not None or settings.mcp_server_url:  # previews need Drive files or the Drive MCP
+        tools += build_preview_tools(reader)
+    if lms.enabled and lms.submit_enabled:
+        tools += build_submit_tools(reader)
     tools += build_note_tools()
     tools += build_routine_tools(bot_data)
     uploader: DriveUploader | None = None
@@ -224,7 +228,8 @@ def build_agent(
                 rows=_attachment_rows(bot_data),
             ),
         )
-    tools += build_lms_detail_tools(uploader)
+    if lms.enabled:
+        tools += build_lms_detail_tools(uploader)
     for tool in tools:
         registry.register(tool)
 

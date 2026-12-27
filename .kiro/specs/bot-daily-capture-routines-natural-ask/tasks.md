@@ -266,7 +266,7 @@ Notes for the implementer:
     - Test in `tests/test_routine_engine.py`.
     - **Validates: Requirements 19.8, 19.15**
   - [x] 13.9 Implement `app/routines/seed.py` and update the scheduler
-    - Implement `seed_default_routines` that, per seed, creates the routine and its `routine_seed_*_done` setting in one transaction: `Refresher pagi` (`study`, Monday to Friday at `STUDY_REFRESHER_TIME`, WITA) and `Brief pagi` (`brief`, Monday to Friday at `MORNING_BRIEF_TIME`, WITA), each `active` or `paused` from its enabled flag at the first start only. Log one info line naming a still-set env variable as ignored, never its value. A deleted seed is never recreated.
+    - Implement `seed_default_routines` that, per seed, creates the routine and its `routine_seed_*_done` setting in one transaction: `Refresher pagi` (`study`, Monday to Friday at `STUDY_REFRESHER_TIME`, UTC) and `Brief pagi` (`brief`, Monday to Friday at `MORNING_BRIEF_TIME`, UTC), each `active` or `paused` from its enabled flag at the first start only. Log one info line naming a still-set env variable as ignored, never its value. A deleted seed is never recreated.
     - Change `app/scheduler.py` to register only the health monitor and `routine_tick` (`IntervalTrigger(seconds=30)`, `max_instances=1`, `coalesce=True`) and remove the old refresher and brief jobs and ids.
     - _Requirements: 17.5, 19.17, 19.18, 19.19, 19.20, 19.21, 19.22, 32.7_
   - [x] 13.10 Write property test for seeding

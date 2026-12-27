@@ -9,6 +9,8 @@ import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Mapping
 
+from app.tz import ZONE_NAME, resolve_zone_name
+
 if TYPE_CHECKING:  # app.lms.config imports this module; avoid a cycle
     from app.lms.config import LmsConfig
     from app.media.config import MediaSettings
@@ -16,13 +18,27 @@ if TYPE_CHECKING:  # app.lms.config imports this module; avoid a cycle
 logger = logging.getLogger(__name__)
 
 EXIT_CONFIG_ERROR = 2
-TIMEZONE = "Asia/Makassar"
+TIMEZONE = ZONE_NAME
 # Empty / unset / "auto" means discover banks dynamically from Hindsight.
 DEFAULT_READ_BANKS: tuple[str, ...] = ()
 AUTO_READ_BANKS = "auto"
 # Kept for backwards compatibility; reads of ``personal`` are allowed.
 FORBIDDEN_BANKS: frozenset[str] = frozenset()
-PROFILE_BANK = "personal"
+_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
+
+
+def _name_env(variable: str, default: str) -> str:
+    """Bank/folder name from the process environment, validated (import time, fail fast)."""
+    value = (os.environ.get(variable) or "").strip() or default
+    if not _NAME_RE.match(value):
+        raise ConfigError(variable, "must be lowercase letters, digits, '-' or '_'")
+    return value
+
+
+# Bank and top-level folder names. Generic defaults, override with GERBANG_BANK_*.
+PROFILE_BANK = _name_env("GERBANG_BANK_PROFILE", "profile")
+NOTES_BANK = _name_env("GERBANG_BANK_NOTES", "notes")
+COURSES_BANK = _name_env("GERBANG_BANK_COURSES", "courses")
 REDACTED = "[REDACTED]"
 DEFAULT_CAPTURE_AUDIO_MODELS: tuple[str, ...] = (
     "openai/whisper-large-v3-turbo",
@@ -93,7 +109,7 @@ def _get_int(
     return value
 
 
-AGENT_PROVIDER_NAMES = ("nim", "openrouter", "deepseek", "gemini", "groq")
+AGENT_PROVIDER_NAMES = ("llm", "nim", "openrouter", "deepseek", "gemini", "groq")
 
 
 def _get_provider_order(env: Mapping[str, str]) -> tuple[str, ...]:
@@ -152,6 +168,20 @@ def _http_origin(name: str, raw: str) -> str:
     return raw.rstrip("/")
 
 
+def _http_origin_url(name: str, raw: str) -> str:
+    """Like ``_http_origin`` but keeps a path (API base URLs end in ``/v1``)."""
+    from urllib.parse import urlsplit
+
+    try:
+        parts = urlsplit(raw)
+        host = parts.hostname
+    except ValueError:
+        raise ConfigError(name, "must be an http(s) URL") from None
+    if parts.scheme not in ("http", "https") or not host or parts.username or parts.password:
+        raise ConfigError(name, "must be an http(s) URL with a host and no credentials")
+    return raw
+
+
 def _get_drive_mcp_base_url(env: Mapping[str, str]) -> str:
     """DRIVE_MCP_BASE_URL, else the origin of MCP_SERVER_URL, else empty (upload off)."""
     from urllib.parse import urlsplit
@@ -201,7 +231,7 @@ class Settings:
 
     tz: str = TIMEZONE
     notes_dir: str = "/data/notes"
-    bridge_db_path: str = "/data/drive-mcp-state/bridge.db"
+    bridge_db_path: str = ""  # empty: gerbang-drive is not deployed, ingest checks are skipped
     state_db_path: str = "/state/bot.db"
 
     openrouter_api_keys: tuple[str, ...] = field(default=(), repr=False)
@@ -216,7 +246,7 @@ class Settings:
     hindsight_read_banks: tuple[str, ...] = DEFAULT_READ_BANKS
     hindsight_auto_banks: bool = True
 
-    drive_mcp_health_url: str = "http://drive-mcp:8000/health"
+    drive_mcp_health_url: str = ""  # empty: skip the Drive health check
     healthcheck_enabled: bool = True
     healthcheck_cron: str = "0 9,14,19 * * 1-5"
     ingest_stuck_minutes: int = 60
@@ -247,7 +277,7 @@ class Settings:
     media: MediaSettings = field(default_factory=_default_media)
     nvidia_api_key: str = field(default="", repr=False)
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
-    nvidia_model: str = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    nvidia_model: str = ""
     gemini_api_key: str = field(default="", repr=False)
     gemini_model: str = ""
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
@@ -267,9 +297,14 @@ class Settings:
     agent_tool_filter: bool = True
     agent_nim_timeout_seconds: int = 120
     agent_fallback_timeout_seconds: int = 45
-    agent_provider_order: tuple[str, ...] = (
-        "nim", "openrouter", "deepseek", "gemini", "groq",
-    )
+    agent_provider_order: tuple[str, ...] = AGENT_PROVIDER_NAMES
+    # Generic OpenAI-compatible provider ("llm"): any base URL, key and model.
+    llm_base_url: str = ""
+    llm_api_key: str = field(default="", repr=False)
+    llm_model: str = ""
+    llm_vision: bool = False
+    # None = auto (on when a provider is configured), True = required, False = off.
+    ai_enabled: bool | None = None
     agent_openrouter_model: str = ""
     deepseek_api_key: str = field(default="", repr=False)
     deepseek_base_url: str = "https://api.deepseek.com"
@@ -316,6 +351,7 @@ class Settings:
             "nvidia_api_key": bool(self.nvidia_api_key),
             "gemini_api_key": bool(self.gemini_api_key),
             "groq_api_key": bool(self.groq_api_key),
+            "llm_api_key": bool(self.llm_api_key),
             "deepseek_api_key": bool(self.deepseek_api_key),
             "mcp_auth_token": bool(self.mcp_auth_token),
             "drive_mcp_token": bool(self.drive_mcp_token),
@@ -329,6 +365,20 @@ class Settings:
         return f"Settings({', '.join(parts)})"
 
     __str__ = __repr__
+
+    @property
+    def ai_provider_ready(self) -> bool:
+        """True when a provider in AGENT_PROVIDER_ORDER has both a key and a model."""
+        first_or = self.openrouter_api_keys[0] if self.openrouter_api_keys else ""
+        pairs = {
+            "llm": (self.llm_api_key, self.llm_model),
+            "nim": (self.nvidia_api_key, self.nvidia_model),
+            "openrouter": (first_or, self.agent_openrouter_model),
+            "deepseek": (self.deepseek_api_key, self.deepseek_model),
+            "gemini": (self.gemini_api_key, self.gemini_model),
+            "groq": (self.groq_api_key, self.groq_model),
+        }
+        return any(all(pairs[n]) for n in self.agent_provider_order)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -380,12 +430,29 @@ class Settings:
             "HEALTHCHECK_CRON", _get(env, "HEALTHCHECK_CRON", "0 9,14,19 * * 1-5")
         )
 
-        return cls(
+        llm_key = _get(env, "LLM_API_KEY")
+        llm_model = _get(env, "LLM_MODEL")
+        llm_url = _get(env, "LLM_BASE_URL").rstrip("/")
+        if (llm_key or llm_model) and not llm_url:
+            raise ConfigError("LLM_BASE_URL", "is required when LLM_API_KEY or LLM_MODEL is set")
+        if llm_url:
+            _http_origin_url("LLM_BASE_URL", llm_url)
+        ai_raw = _get(env, "AI_ENABLED").lower()
+        if ai_raw in ("", "auto"):
+            ai_enabled: bool | None = None
+        else:
+            ai_enabled = _get_bool(env, "AI_ENABLED", True)
+        try:
+            tz_name = resolve_zone_name(env)
+        except ValueError as exc:
+            raise ConfigError(str(exc).split(":")[0], "is not a valid IANA time zone") from None
+
+        settings = cls(
             telegram_bot_token=token,
             allowed_user_id=user_id,
-            tz=_get(env, "TZ", TIMEZONE),
+            tz=tz_name,
             notes_dir=_get(env, "NOTES_DIR", "/data/notes"),
-            bridge_db_path=_get(env, "BRIDGE_DB_PATH", "/data/drive-mcp-state/bridge.db"),
+            bridge_db_path=_get(env, "BRIDGE_DB_PATH"),
             state_db_path=_get(env, "STATE_DB_PATH", "/state/bot.db"),
             openrouter_api_keys=_split_list(env.get("OPENROUTER_API_KEYS")),
             openrouter_models=_split_list(env.get("OPENROUTER_MODELS")),
@@ -407,9 +474,7 @@ class Settings:
             hindsight_api_tenant_api_key=_get(env, "HINDSIGHT_API_TENANT_API_KEY"),
             hindsight_read_banks=banks,
             hindsight_auto_banks=auto_banks,
-            drive_mcp_health_url=_get(
-                env, "DRIVE_MCP_HEALTH_URL", "http://drive-mcp:8000/health"
-            ),
+            drive_mcp_health_url=_get(env, "DRIVE_MCP_HEALTH_URL"),
             healthcheck_enabled=_get_bool(env, "HEALTHCHECK_ENABLED", True),
             healthcheck_cron=cron,
             ingest_stuck_minutes=_get_int(env, "INGEST_STUCK_MINUTES", 60),
@@ -457,9 +522,7 @@ class Settings:
             nvidia_base_url=_get(
                 env, "NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1"
             ).rstrip("/"),
-            nvidia_model=_get(
-                env, "NVIDIA_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b"
-            ),
+            nvidia_model=_get(env, "NVIDIA_MODEL"),
             gemini_api_key=_get(env, "GEMINI_API_KEY"),
             gemini_model=_get(env, "GEMINI_MODEL"),
             gemini_base_url=_get(
@@ -500,6 +563,11 @@ class Settings:
             ),
             agent_provider_order=_get_provider_order(env),
             agent_openrouter_model=_get(env, "AGENT_OPENROUTER_MODEL"),
+            llm_base_url=llm_url,
+            llm_api_key=llm_key,
+            llm_model=llm_model,
+            llm_vision=_get_bool(env, "LLM_VISION", False),
+            ai_enabled=ai_enabled,
             deepseek_api_key=_get(env, "DEEPSEEK_API_KEY"),
             deepseek_base_url=_get(
                 env, "DEEPSEEK_BASE_URL", "https://api.deepseek.com"
@@ -572,6 +640,13 @@ class Settings:
             ),
             log_level=log_level,
         )
+        if ai_enabled and not settings.ai_provider_ready:
+            raise ConfigError(
+                "AI_ENABLED",
+                "is true but no AI provider is configured: set LLM_BASE_URL, LLM_API_KEY and "
+                "LLM_MODEL (or leave AI_ENABLED unset to run capture-only)",
+            )
+        return settings
 
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:

@@ -34,7 +34,8 @@ def upstream_for(tmp_path: Path, mock: DriveMock, clock: Clock, **env: str) -> D
 def test_defaults_keep_today_behavior(tmp_path: Path) -> None:
     s = Settings.from_env(make_env(tmp_path))
     assert s.drive_upstream_enabled is False and s.drive_upstream_token == ""
-    assert s.lms_tool_allowlist == tuple(SNAPSHOT) and s.scopes == ("mcp",)
+    assert s.lms_tool_allowlist == () and s.lms_enabled is False and s.scopes == ("mcp",)
+    assert settings_for(tmp_path).lms_tool_allowlist == tuple(SNAPSHOT)  # LMS_ENABLED=true
     assert (s.lms_rate_limit_per_minute, s.lms_live_rate_limit_per_minute) == (30, 10)
     assert (s.drive_upstream_timeout, s.drive_list_cache_ttl) == (30, 60)
     assert (s.drive_upstream_breaker_failures, s.drive_upstream_breaker_seconds) == (5, 30)

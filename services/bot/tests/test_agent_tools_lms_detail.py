@@ -23,7 +23,7 @@ from tests.media_helpers import ScriptedProvider, jpeg_entry, make_image_pdf, ma
 from tests.upload_helpers import make_docx, make_pdf
 
 NOW = datetime(2025, 6, 1, 0, 0, tzinfo=timezone.utc)
-BASE = "https://lms.example.ac.id"
+BASE = "https://lms.example.com"
 FILE = BASE + "/webservice/pluginfile.php/55/mod_assign/introattachment/0/"
 PNG = b"\x89PNG\r\n\x1a\n" + b"p" * 200
 PREVIEW_URL = "https://drive-mcp.example.id/p/AbCdEf0123456789xyz"

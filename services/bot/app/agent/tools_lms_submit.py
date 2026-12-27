@@ -18,6 +18,7 @@ from typing import Any
 from app.agent import copy as agent_copy
 from app.agent.hints import did_you_mean
 from app.agent.tools import Risk, Tool, ToolContext
+from app.config import COURSES_BANK
 from app.drive.reader import DriveError, DriveReader
 from app.lms import submit as sub
 from app.lms.assign_detail import find_assignment_item
@@ -37,7 +38,7 @@ MAX_TEXT = 20_000
 MAX_FILES = 10
 DISCOVER_MAX = 5
 DISCOVER_DIRS = 60
-BANK_FOLDER = "courses"
+BANK_FOLDER = COURSES_BANK
 
 DISABLED = "LMS belum diaktifkan."
 NO_CLIENT = "LMS tidak bisa dihubungi sekarang (token belum diset)."

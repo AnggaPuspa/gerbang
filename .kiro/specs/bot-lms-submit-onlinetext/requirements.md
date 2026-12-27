@@ -1,7 +1,7 @@
 # Requirements: LMS file submit to assignments with online text
 
 ## Problem
-Submitting 2 PDFs to the Entrepreneur assignment "SOAL UAS" (26/12/2026 15.04 WITA, file and online text both enabled, max 20 files) failed with "Error writing to database" and the submission stayed empty.
+Submitting 2 PDFs to the Entrepreneur assignment "SOAL UAS" (26/12/2026 15.04 UTC, file and online text both enabled, max 20 files) failed with "Error writing to database" and the submission stayed empty.
 
 ## Requirements
 1. Saving a file submission to an assignment with online text enabled (`text_enabled`) also sends a valid `onlinetext_editor` (empty text when the user sends none).

@@ -46,7 +46,7 @@ CHAT_ID = 4242
 MCP_URL = "http://drive.test/mcp"
 HINDSIGHT_URL = "http://hs.test"
 NIM_KEY = "nv-test-key-123"
-WITA = timezone(timedelta(hours=8))
+LOCAL_TZ = timezone(timedelta(hours=8))
 
 START = datetime(2025, 6, 9, 1, 0, tzinfo=timezone.utc)  # Monday 09:00 WITA
 DUE = datetime(2025, 6, 9, 1, 30, 30, tzinfo=timezone.utc)  # just after 09:30 WITA
@@ -291,10 +291,19 @@ class AgentHarness:
         if keys:
             env.update(
                 NVIDIA_API_KEY=NIM_KEY,
+                NVIDIA_MODEL="nim-test-model",
                 NVIDIA_BASE_URL="https://nim.test/v1",
                 GEMINI_API_KEY="gem-key-456",
                 GEMINI_MODEL="gem-model",
                 GEMINI_BASE_URL="https://gem.test/v1",
+            )
+        if lms:
+            env.update(
+                LMS_ENABLED="true",
+                LMS_BASE_URL="https://lms.example.com",
+                LMS_WS_TOKEN="lms-test-token",
+                LMS_DB_PATH=str(tmp_path / "lms.db"),
+                LMS_DOCS_DIR="off",
             )
         if mcp is not None:
             env["MCP_SERVER_URL"] = MCP_URL

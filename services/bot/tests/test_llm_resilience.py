@@ -73,7 +73,7 @@ HISTORY = [{"role": "system", "content": "sys"}] + [
 def test_defaults_and_bounds():
     s = Settings.from_env(env())
     assert (s.agent_nim_timeout_seconds, s.agent_fallback_timeout_seconds) == (120, 45)
-    assert s.agent_provider_order == ("nim", "openrouter", "deepseek", "gemini", "groq")
+    assert s.agent_provider_order == ("llm", "nim", "openrouter", "deepseek", "gemini", "groq")
     assert s.deepseek_base_url == "https://api.deepseek.com"
     for var, val in (("AGENT_NIM_TIMEOUT_SECONDS", "5"), ("AGENT_NIM_TIMEOUT_SECONDS", "601"),
                      ("AGENT_FALLBACK_TIMEOUT_SECONDS", "4")):
@@ -84,7 +84,7 @@ def test_defaults_and_bounds():
 
 def test_nim_timeout_configurable_not_capped_at_45():
     cfg = AgentConfig.from_settings(Settings.from_env(env(
-        NVIDIA_API_KEY="k", AGENT_NIM_TIMEOUT_SECONDS="200", AGENT_FALLBACK_TIMEOUT_SECONDS="30")))
+        NVIDIA_API_KEY="k", NVIDIA_MODEL="nim-test-model", AGENT_NIM_TIMEOUT_SECONDS="200", AGENT_FALLBACK_TIMEOUT_SECONDS="30")))
     by = {p.name: p for p in cfg.providers()}
     assert by["nim"].timeout == 200 and by["groq"].timeout == 30
 
@@ -99,21 +99,21 @@ def test_invalid_provider_order_names_only_variable(bad):
 
 def test_order_and_optional_providers_skipped_when_unconfigured():
     s = Settings.from_env(env(
-        NVIDIA_API_KEY="k", GROQ_API_KEY="g", GROQ_MODEL="gm", AGENT_PROVIDER_ORDER="groq,nim"))
+        NVIDIA_API_KEY="k", NVIDIA_MODEL="nim-test-model", GROQ_API_KEY="g", GROQ_MODEL="gm", AGENT_PROVIDER_ORDER="groq,nim"))
     cfg = AgentConfig.from_settings(s)
     assert [p.name for p in cfg.providers()] == ["groq", "nim"]
-    s = Settings.from_env(env(NVIDIA_API_KEY="k", GROQ_API_KEY="g", GROQ_MODEL="gm"))
+    s = Settings.from_env(env(NVIDIA_API_KEY="k", NVIDIA_MODEL="nim-test-model", GROQ_API_KEY="g", GROQ_MODEL="gm"))
     assert [p.name for p in AgentConfig.from_settings(s).usable_providers()] == ["nim", "groq"]
 
 
 def test_optional_provider_before_groq_when_configured():
     s = Settings.from_env(env(
-        NVIDIA_API_KEY="k", GROQ_API_KEY="g", GROQ_MODEL="gm", DEEPSEEK_API_KEY="d",
+        NVIDIA_API_KEY="k", NVIDIA_MODEL="nim-test-model", GROQ_API_KEY="g", GROQ_MODEL="gm", DEEPSEEK_API_KEY="d",
         DEEPSEEK_MODEL="dm", OPENROUTER_API_KEY="x", OPENROUTER_API_KEYS="or-key",
         AGENT_OPENROUTER_MODEL="orm"))
     cfg = AgentConfig.from_settings(s)
     assert [p.name for p in cfg.usable_providers()] == ["nim", "openrouter", "deepseek", "groq"]
-    assert cfg.providers()[1].api_key == "or-key"
+    assert cfg.providers()[2].api_key == "or-key"
 
 
 def test_secrets_include_deepseek():
