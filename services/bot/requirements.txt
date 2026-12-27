@@ -3,4 +3,4 @@ APScheduler>=3.11.4,<4
 httpx
 tzdata
 PyYAML>=6.0.5,<7
-pypdf>=4,<7
+pypdf>=7.4.2,<8
