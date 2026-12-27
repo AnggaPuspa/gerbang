@@ -1,0 +1,7 @@
+[{"id": 11, "shortname": "PW", "fullname": "Pemrograman Web", "enddate": 0, "hidden": false,
+  "summary": "<p>Jadwal:</p><p>Senin 08.00 - 09.40 Ruang A2.1</p><p>Kamis 13:00-14:40 Laboratorium Komputer 2</p>",
+  "customfields": []},
+ {"id": 12, "shortname": "BD", "fullname": "Basis Data", "enddate": 0, "hidden": false,
+  "summary": "", "customfields": [{"name": "Jadwal", "shortname": "jadwal", "value": "Rabu 10.00-11.40 Online"}]},
+ {"id": 13, "shortname": "OLD", "fullname": "Matkul Lama", "enddate": 1000, "hidden": false, "summary": ""},
+ {"id": 14, "shortname": "HID", "fullname": "Matkul Tersembunyi", "enddate": 0, "hidden": true, "summary": ""}]

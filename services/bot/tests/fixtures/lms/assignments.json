@@ -1,0 +1,129 @@
+{
+  "courses": [
+    {
+      "id": 7,
+      "fullname": "Entrepreneurship",
+      "shortname": "TECH7",
+      "timemodified": 1741000000,
+      "assignments": [
+        {
+          "id": 101,
+          "cmid": 5501,
+          "course": 7,
+          "name": "UAS Entrepreneur",
+          "nosubmissions": 0,
+          "submissiondrafts": 0,
+          "duedate": 1749000000,
+          "allowsubmissionsfromdate": 1741000000,
+          "grade": 100,
+          "timemodified": 1741000000,
+          "cutoffdate": 0,
+          "gradingduedate": 0,
+          "intro": "<p>Kerjakan <strong>UAS</strong> berikut &amp; kumpulkan tepat waktu.</p><ul><li>Buat <em>business model canvas</em></li><li>Presentasi 10 menit</li></ul><script>alert(1)</script><p>Panduan: <a href=\"https://lms.example.ac.id/mod/page/view.php?id=9\">halaman panduan</a></p>",
+          "introformat": 1,
+          "introfiles": [
+            {
+              "filename": "inline.png",
+              "filepath": "/",
+              "filesize": 100,
+              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/inline.png",
+              "timemodified": 1741000000,
+              "mimetype": "image/png"
+            }
+          ],
+          "introattachments": [
+            {
+              "filename": "soal-uas.pdf",
+              "filepath": "/",
+              "filesize": 204800,
+              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/soal-uas.pdf",
+              "timemodified": 1741000000,
+              "mimetype": "application/pdf"
+            },
+            {
+              "filename": "denah.png",
+              "filepath": "/",
+              "filesize": 51200,
+              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/denah.png",
+              "timemodified": 1741000000,
+              "mimetype": "image/png"
+            },
+            {
+              "filename": "data.zip",
+              "filepath": "/",
+              "filesize": 1048576,
+              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/data.zip",
+              "timemodified": 1741000000,
+              "mimetype": "application/zip"
+            }
+          ],
+          "activity": "",
+          "activityformat": 1,
+          "configs": [
+            {
+              "plugin": "file",
+              "subtype": "assignsubmission",
+              "name": "enabled",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "id": 102,
+          "cmid": 5502,
+          "course": 7,
+          "name": "Kuis Refleksi",
+          "nosubmissions": 0,
+          "duedate": 0,
+          "intro": "",
+          "introformat": 1,
+          "introfiles": [],
+          "introattachments": [],
+          "activity": "",
+          "activityformat": 1,
+          "configs": []
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "fullname": "Praktikum Basis Data",
+      "shortname": "PBD8",
+      "timemodified": 1741000000,
+      "assignments": [
+        {
+          "id": 201,
+          "cmid": 6601,
+          "course": 8,
+          "name": "Laporan Praktikum",
+          "nosubmissions": 0,
+          "duedate": 1749100000,
+          "intro": "<div>Tulis laporan 5 halaman.<br>Format PDF.</div>",
+          "introformat": 1,
+          "introfiles": [],
+          "introattachments": [
+            {
+              "filename": "template.docx",
+              "filepath": "/",
+              "filesize": 30720,
+              "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/template.docx",
+              "timemodified": 1741000000,
+              "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            }
+          ],
+          "activity": "<p>Catatan tambahan dosen.</p>",
+          "activityformat": 1,
+          "configs": []
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "item": "course",
+      "itemid": 9,
+      "warningcode": "2",
+      "message": "No access rights in module context"
+    }
+  ]
+}

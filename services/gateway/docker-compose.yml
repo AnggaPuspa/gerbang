@@ -1,0 +1,104 @@
+# Production (Coolify): https://mcp.example.com  (ganti dengan domain Anda)
+# Kosongkan field domain di Coolify; label Traefik di bawah yang mengatur routing.
+# Ganti mcp.example.com di label Traefik dengan domain yang sama dengan PUBLIC_BASE_URL.
+services:
+  gerbang-gateway:
+    build: .
+    image: gerbang-gateway:latest
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: 128m
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      # Wajib.
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?PUBLIC_BASE_URL wajib diisi (contoh https://mcp.example.com)}
+      OWNER_PASSWORD_HASH: ${OWNER_PASSWORD_HASH:?OWNER_PASSWORD_HASH wajib diisi (buat dengan python -m gateway.hashpw)}
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET wajib diisi (minimal 32 karakter acak)}
+      UPSTREAM_API_KEY: ${UPSTREAM_API_KEY:?UPSTREAM_API_KEY wajib diisi (API key tenant Hindsight)}
+      # Opsional: key statis untuk klien non-OAuth (Cursor, Claude, bot Telegram). Pisahkan dengan koma, min 24 karakter.
+      STATIC_API_KEYS: ${STATIC_API_KEYS:-}
+      UPSTREAM_MCP_URL: ${UPSTREAM_MCP_URL:-http://hindsight:8888/mcp/}
+      STATIC_KEY_TOOL_POLICY: ${STATIC_KEY_TOOL_POLICY:-full}
+      TOOL_ALLOWLIST: ${TOOL_ALLOWLIST:-list_banks,recall,reflect,retain}
+      TOOL_DENYLIST: ${TOOL_DENYLIST:-delete,clear,drop,remove,purge,reset,wipe}
+      WRITE_TOOLS: ${WRITE_TOOLS:-retain,sync_retain}
+      WRITE_BANK_DENYLIST: ${WRITE_BANK_DENYLIST:-}
+      WRITE_BANK_ALLOWLIST: ${WRITE_BANK_ALLOWLIST:-}
+      BANK_ID_REGEX: ${BANK_ID_REGEX:-}
+      # Kosong = teks bawaan.
+      MCP_INSTRUCTIONS: ${MCP_INSTRUCTIONS:-}
+      MCP_INSTRUCTIONS_MODE: ${MCP_INSTRUCTIONS_MODE:-inject-if-empty}
+      # Opsional: tool LMS lewat gerbang-drive. Mati secara bawaan.
+      DRIVE_UPSTREAM_ENABLED: ${DRIVE_UPSTREAM_ENABLED:-false}
+      DRIVE_UPSTREAM_MCP_URL: ${DRIVE_UPSTREAM_MCP_URL:-}
+      DRIVE_UPSTREAM_TOKEN: ${DRIVE_UPSTREAM_TOKEN:-}
+      LMS_TOOL_ALLOWLIST: ${LMS_TOOL_ALLOWLIST:-lms_jadwal,lms_tugas,lms_cari_materi,lms_status}
+      LMS_TOOL_LIVE: ${LMS_TOOL_LIVE:-lms_tugas_detail,lms_baca_materi,lms_materi_baru,lms_pengumuman,lms_quiz,lms_nilai}
+      LMS_RATE_LIMIT_PER_MINUTE: ${LMS_RATE_LIMIT_PER_MINUTE:-30}
+      LMS_LIVE_RATE_LIMIT_PER_MINUTE: ${LMS_LIVE_RATE_LIMIT_PER_MINUTE:-10}
+      DRIVE_UPSTREAM_TIMEOUT: ${DRIVE_UPSTREAM_TIMEOUT:-30}
+      DRIVE_UPSTREAM_MAX_CONCURRENCY: ${DRIVE_UPSTREAM_MAX_CONCURRENCY:-4}
+      DRIVE_UPSTREAM_MAX_RESPONSE_BYTES: ${DRIVE_UPSTREAM_MAX_RESPONSE_BYTES:-2097152}
+      DRIVE_LIST_TIMEOUT: ${DRIVE_LIST_TIMEOUT:-5}
+      DRIVE_LIST_CACHE_TTL: ${DRIVE_LIST_CACHE_TTL:-60}
+      DRIVE_UPSTREAM_BREAKER_FAILURES: ${DRIVE_UPSTREAM_BREAKER_FAILURES:-5}
+      DRIVE_UPSTREAM_BREAKER_SECONDS: ${DRIVE_UPSTREAM_BREAKER_SECONDS:-30}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      ALLOWED_REDIRECT_PREFIXES: ${ALLOWED_REDIRECT_PREFIXES:-}
+      ALLOW_ANY_HTTPS_REDIRECT: ${ALLOW_ANY_HTTPS_REDIRECT:-false}
+      SCOPES: ${SCOPES:-mcp}
+      ACCESS_TOKEN_TTL_SECONDS: ${ACCESS_TOKEN_TTL_SECONDS:-3600}
+      REFRESH_TOKEN_TTL_SECONDS: ${REFRESH_TOKEN_TTL_SECONDS:-2592000}
+      AUTH_CODE_TTL_SECONDS: ${AUTH_CODE_TTL_SECONDS:-60}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-1800}
+      MAX_DCR_CLIENTS: ${MAX_DCR_CLIENTS:-50}
+      DCR_CLIENT_EXPIRY_DAYS: ${DCR_CLIENT_EXPIRY_DAYS:-1}
+      CIMD_CACHE_TTL_SECONDS: ${CIMD_CACHE_TTL_SECONDS:-3600}
+      CIMD_MAX_BYTES: ${CIMD_MAX_BYTES:-65536}
+      JWKS_CACHE_TTL_SECONDS: ${JWKS_CACHE_TTL_SECONDS:-3600}
+      JWKS_MAX_BYTES: ${JWKS_MAX_BYTES:-65536}
+      CLIENT_ASSERTION_MAX_LIFETIME_SECONDS: ${CLIENT_ASSERTION_MAX_LIFETIME_SECONDS:-300}
+      MAX_REQUEST_BODY_BYTES: ${MAX_REQUEST_BODY_BYTES:-1048576}
+      UPSTREAM_CONNECT_TIMEOUT: ${UPSTREAM_CONNECT_TIMEOUT:-5}
+      UPSTREAM_READ_TIMEOUT: ${UPSTREAM_READ_TIMEOUT:-60}
+      UPSTREAM_SSE_READ_TIMEOUT: ${UPSTREAM_SSE_READ_TIMEOUT:-900}
+      CLOCK_SKEW_SECONDS: ${CLOCK_SKEW_SECONDS:-30}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      # Literal: Coolify menolak variabel di bagian target volume. Folder host harus milik uid 1000.
+      - ./state:/state
+    expose:
+      - "8000"
+    networks:
+      - coolify
+      - gerbang-net
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      # HTTP -> HTTPS
+      - traefik.http.middlewares.gerbang-gateway-https-redirect.redirectscheme.scheme=https
+      - traefik.http.middlewares.gerbang-gateway-https-redirect.redirectscheme.permanent=true
+      - traefik.http.routers.gerbang-gateway-http.rule=Host(`mcp.example.com`)
+      - traefik.http.routers.gerbang-gateway-http.entrypoints=http
+      - traefik.http.routers.gerbang-gateway-http.middlewares=gerbang-gateway-https-redirect
+      - traefik.http.routers.gerbang-gateway-http.service=gerbang-gateway
+      # HTTPS
+      - traefik.http.routers.gerbang-gateway.rule=Host(`mcp.example.com`)
+      - traefik.http.routers.gerbang-gateway.entrypoints=https
+      - traefik.http.routers.gerbang-gateway.tls=true
+      - traefik.http.routers.gerbang-gateway.tls.certresolver=letsencrypt
+      - traefik.http.routers.gerbang-gateway.service=gerbang-gateway
+      - traefik.http.services.gerbang-gateway.loadbalancer.server.port=8000
+
+networks:
+  coolify:
+    external: true
+  gerbang-net:
+    external: true

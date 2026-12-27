@@ -1,0 +1,49 @@
+{
+  "new": {
+    "lastattempt": {
+      "submission": {
+        "id": 1,
+        "status": "new",
+        "timemodified": 1741500000,
+        "plugins": []
+      },
+      "submissionsenabled": true,
+      "locked": false,
+      "canedit": true,
+      "gradingstatus": "notgraded"
+    },
+    "warnings": []
+  },
+  "submitted": {
+    "lastattempt": {
+      "submission": {
+        "id": 1,
+        "status": "submitted",
+        "timemodified": 1741500000,
+        "plugins": [
+          {
+            "type": "file",
+            "name": "File submissions",
+            "fileareas": [
+              {
+                "area": "submission_files",
+                "files": [
+                  {
+                    "filename": "uas.pdf",
+                    "filesize": 12345,
+                    "fileurl": "https://lms.example.ac.id/webservice/pluginfile.php/55/mod_assign/introattachment/0/uas.pdf"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "submissionsenabled": true,
+      "locked": false,
+      "canedit": true,
+      "gradingstatus": "graded"
+    },
+    "warnings": []
+  }
+}

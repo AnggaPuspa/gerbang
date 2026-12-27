@@ -1,0 +1,10 @@
+.git
+.kiro
+.env
+state/
+__pycache__/
+*.pyc
+.venv/
+tests/
+requirements-dev.txt
+README.md
