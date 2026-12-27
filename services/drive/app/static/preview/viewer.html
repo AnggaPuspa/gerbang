@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Pratinjau</title>
+<link rel="stylesheet" href="/p/static/viewer.css">
+</head>
+<body>
+<header id="bar" class="bar">
+  <div class="title">
+    <span id="fname" class="fname"></span>
+    <span id="fmeta" class="fmeta"></span>
+  </div>
+  <a id="download" class="btn" rel="noopener noreferrer" hidden>Unduh</a>
+</header>
+<div id="tools" class="tools" hidden></div>
+<main id="content" class="content"><p class="status">Memuat pratinjau...</p></main>
+<script type="application/json" id="preview-data" nonce="{{NONCE}}">{{DATA}}</script>
+<script src="/p/static/viewer.js" nonce="{{NONCE}}"></script>
+</body>
+</html>

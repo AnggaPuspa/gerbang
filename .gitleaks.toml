@@ -1,0 +1,41 @@
+title = "gerbang gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "telegram-bot-token"
+description = "Telegram bot token"
+regex = '''\b\d{8,10}:[A-Za-z0-9_-]{35}\b'''
+keywords = [":"]
+
+[[rules]]
+id = "moodle-wstoken"
+description = "32 hex Moodle web service token in a suspicious context"
+regex = '''(?i)(wstoken|moodle[_-]?token|lms[_-]?token)["']?\s*[:=]\s*["']?[a-f0-9]{32}\b'''
+keywords = ["wstoken", "token"]
+
+[[rules]]
+id = "private-key-block"
+description = "Private key block"
+regex = '''-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY(?: BLOCK)?-----'''
+keywords = ["private key"]
+
+[[rules]]
+id = "owner-password-hash"
+description = "Real looking scrypt owner password hash"
+regex = '''OWNER_PASSWORD_HASH\s*=\s*['"]?scrypt:[A-Za-z0-9+/=_$:.-]{40,}'''
+keywords = ["owner_password_hash"]
+
+[[rules]]
+id = "bearer-token"
+description = "Bearer token with a long value"
+regex = '''(?i)\bbearer\s+[A-Za-z0-9._~+/-]{32,}=*'''
+keywords = ["bearer"]
+
+# The only allowlist: minified third-party code vendored for the Drive file viewer.
+# Its identifiers trip the entropy based generic-api-key rule. Every other rule still applies.
+[[allowlists]]
+description = "Vendored third-party viewer libraries (generic-api-key only)"
+targetRules = ["generic-api-key"]
+paths = ['''services/drive/app/static/preview/vendor/.*''']

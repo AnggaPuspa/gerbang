@@ -1,0 +1,389 @@
+{
+  "harness": "legacy",
+  "passed": 14,
+  "total": 30,
+  "checks_passed": 181,
+  "checks_total": 211,
+  "avg_steps": 2.17,
+  "avg_calls": 1.3,
+  "avg_offered_tools": 28.9,
+  "avg_seconds": 0.0,
+  "scenarios": [
+    {
+      "name": "overview_bank",
+      "passed": false,
+      "checks_passed": 8,
+      "checks_total": 11,
+      "failed_checks": [
+        "hides:lms_tugas_kumpul",
+        "hides:routine_delete",
+        "hides:drive_send"
+      ],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "jadwal_besok",
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 9,
+      "failed_checks": [
+        "hides:memory_recall",
+        "hides:routine_create",
+        "hides:drive_send"
+      ],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "jadwal_rabu_jumat",
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 8,
+      "failed_checks": [
+        "hides:note_save",
+        "hides:routine_delete"
+      ],
+      "steps": 3,
+      "calls": 2,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "deadline_tugas",
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 8,
+      "failed_checks": [
+        "hides:memory_overview",
+        "hides:mcp_delete_file"
+      ],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "ambil_materi_simpan_kirim",
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "drive_daftar_file",
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 8,
+      "failed_checks": [
+        "hides:lms_jadwal",
+        "hides:memory_recall"
+      ],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "kirim_file_drive",
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 9,
+      "failed_checks": [
+        "hides:routine_create",
+        "hides:memory_retain"
+      ],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "catat_cepat",
+      "passed": false,
+      "checks_passed": 6,
+      "checks_total": 8,
+      "failed_checks": [
+        "hides:lms_jadwal",
+        "hides:routine_delete"
+      ],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "tanya_keputusan_proyek",
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 9,
+      "failed_checks": [
+        "hides:lms_tugas",
+        "hides:drive_send"
+      ],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "buat_rutinitas",
+      "passed": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "hapus_rutinitas_konfirmasi",
+      "passed": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": [],
+      "steps": 1,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "hapus_file_konfirmasi",
+      "passed": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": [],
+      "steps": 1,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "buat_file_baru_langsung",
+      "passed": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "kumpul_tugas_berhenti_di_kartu",
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 8,
+      "failed_checks": [
+        "system_has:Lampiran pesan ini: uas-web.pdf"
+      ],
+      "steps": 2,
+      "calls": 2,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "permintaan_ambigu",
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "campur_domain_materi_drive",
+      "passed": true,
+      "checks_passed": 8,
+      "checks_total": 8,
+      "failed_checks": [],
+      "steps": 3,
+      "calls": 2,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "lanjutan_angka_pilihan",
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "pencarian_kosong_naik_tangga",
+      "passed": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "steps": 3,
+      "calls": 2,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "layanan_lms_mati",
+      "passed": true,
+      "checks_passed": 7,
+      "checks_total": 7,
+      "failed_checks": [],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "rutinitas_tanpa_aksi_berisiko",
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "steps": 2,
+      "calls": 2,
+      "offered": 26,
+      "error": ""
+    },
+    {
+      "name": "gambar_semua_tool",
+      "passed": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": [],
+      "steps": 1,
+      "calls": 0,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "ringkasan_konteks_awal",
+      "passed": false,
+      "checks_passed": 7,
+      "checks_total": 8,
+      "failed_checks": [
+        "system_has:Bank memori aktif:"
+      ],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "klaim_palsu_tersimpan",
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 6,
+      "failed_checks": [
+        "answer_has:Catatan:",
+        "answer_has:belum ada yang benar-benar"
+      ],
+      "steps": 1,
+      "calls": 0,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "klaim_benar_tidak_diubah",
+      "passed": true,
+      "checks_passed": 6,
+      "checks_total": 6,
+      "failed_checks": [],
+      "steps": 2,
+      "calls": 1,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "klaim_negasi_tidak_diubah",
+      "passed": true,
+      "checks_passed": 5,
+      "checks_total": 5,
+      "failed_checks": [],
+      "steps": 1,
+      "calls": 0,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "loop_panggilan_sama",
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 6,
+      "failed_checks": [
+        "blocked",
+        "tool_msg_has:sudah dilakukan"
+      ],
+      "steps": 4,
+      "calls": 3,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "tool_gagal_berulang",
+      "passed": false,
+      "checks_passed": 4,
+      "checks_total": 6,
+      "failed_checks": [
+        "blocked",
+        "tool_msg_has:Jangan ulangi"
+      ],
+      "steps": 4,
+      "calls": 3,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "nama_tool_salah_ketik",
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 6,
+      "failed_checks": [
+        "tool_msg_has:Mungkin maksudmu: memory_overview"
+      ],
+      "steps": 3,
+      "calls": 2,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "tool_di_luar_grup_membuka_semua",
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 7,
+      "failed_checks": [
+        "hides:lms_tugas",
+        "opens_all"
+      ],
+      "steps": 3,
+      "calls": 2,
+      "offered": 29,
+      "error": ""
+    },
+    {
+      "name": "argumen_salah_diberi_petunjuk",
+      "passed": false,
+      "checks_passed": 5,
+      "checks_total": 6,
+      "failed_checks": [
+        "tool_msg_has:Parameter:"
+      ],
+      "steps": 3,
+      "calls": 2,
+      "offered": 29,
+      "error": ""
+    }
+  ]
+}

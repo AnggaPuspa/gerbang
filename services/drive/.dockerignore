@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+.env
+.env.*
+!.env.example
+.kiro
+.pytest_cache
+**/__pycache__
+**/*.pyc
+state
+sample-drive
+tests
+docker-compose*.yml
+README.md

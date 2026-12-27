@@ -1,0 +1,11 @@
+{"events": [
+ {"id": 901, "name": "Tugas 1 API is due", "eventtype": "due", "modulename": "assign", "instance": 5,
+  "timesort": 1750000000, "url": "https://lms.example.ac.id/mod/assign/view.php?id=5",
+  "course": {"id": 11, "fullname": "Pemrograman Web", "shortname": "PW"}, "action": {"actionable": true}},
+ {"id": 902, "name": "Tugas 1 API opens", "eventtype": "open", "modulename": "assign", "instance": 5,
+  "timesort": 1740000000, "course": {"id": 11, "fullname": "Pemrograman Web"}},
+ {"id": 903, "name": "Tugas 1 API needs grading", "eventtype": "gradingdue", "modulename": "assign", "instance": 5,
+  "timesort": 1750100000, "course": {"id": 11, "fullname": "Pemrograman Web"}},
+ {"id": 904, "name": "Laporan ERD is due", "eventtype": "due", "modulename": "assign", "instance": 6,
+  "timesort": 1750200000, "course": {"id": 12, "fullname": "Basis Data"}}
+], "firstid": 901, "lastid": 904}

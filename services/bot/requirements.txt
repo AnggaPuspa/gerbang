@@ -1,0 +1,6 @@
+python-telegram-bot>=22.7,<23
+APScheduler>=3.10,<4
+httpx
+tzdata
+PyYAML>=6,<7
+pypdf>=4,<7

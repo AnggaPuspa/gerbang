@@ -1,0 +1,7 @@
+{"sitename": "Example LMS", "userid": 77, "fullname": "Budi Santoso",
+ "usertokenexpiry": 1900000000,
+ "functions": [
+  {"name": "core_webservice_get_site_info", "version": "2022112800"},
+  {"name": "core_enrol_get_users_courses", "version": "2022112800"},
+  {"name": "core_calendar_get_action_events_by_timesort", "version": "2022112800"},
+  {"name": "core_course_get_contents", "version": "2022112800"}]}

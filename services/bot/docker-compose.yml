@@ -1,0 +1,46 @@
+services:
+  gerbang-bot:
+    build: .
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: 150m
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      replicas: 1
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Makassar
+      # Vision/upload settings (DRIVE_MCP_BASE_URL, DRIVE_MCP_TOKEN, DRIVE_UPLOAD_MAX_MB,
+      # DRIVE_UPLOAD_TIMEOUT_SECONDS, ATTACHMENT_TTL_MINUTES, SNIPPET_MAX_CHARS, SNIPPET_PDF_PAGES,
+      # SNIPPET_PDF_MAX_MB) reach the container through env_file above. No new volume is needed:
+      # uploads go over HTTP to gerbang-drive, the /data/drive mount stays read-only.
+    volumes:
+      - /data/coolify/services/<service-uuid>/data/notes:/data/notes
+      - ${DRIVE_MCP_STATE_HOST_PATH:-/data/drive-mcp/state}/bridge.db:/data/drive-mcp-state/bridge.db:ro
+      - ./state:/state
+      # Phase 5: whole Drive, READ-ONLY, only so the agent can send Drive files to Telegram.
+      # Writes to the Drive go through the Gerbang Drive MCP server. Set DRIVE_ROOT_DIR=/data/drive.
+      - ${DRIVE_HOST_PATH:-/data/coolify/services/<service-uuid>/data}:/data/drive:ro
+      # Phase 4/5 (auto download or on-demand LMS materials saved to the Drive): uncomment this extra writable mount
+      # after host prep: mkdir -p <path> && chown 1000:1000 <path> (see README).
+      # Left commented so Docker never creates a root-owned _materi folder under courses/.
+      - ${LMS_MATERI_HOST_PATH:-/data/coolify/services/<service-uuid>/data/courses/_materi}:/data/courses-materi
+      # Hindsight sync docs (jadwal.md, matkul-aktif.md, tugas-status.md, snapshot.json).
+      # Host prep: mkdir -p <path> && chown 1000:1000 <path> (see README).
+      - ${LMS_DOCS_HOST_PATH:-/data/coolify/services/<service-uuid>/data/courses/_lms}:/data/courses-lms
+    networks:
+      - gerbang-net # Hindsight internal network (same as gerbang-drive)
+      - coolify
+
+networks:
+  gerbang-net:
+    external: true
+  coolify:
+    external: true

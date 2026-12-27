@@ -1,0 +1,35 @@
+# Local test run: docker compose -f docker-compose.local.yml up --build
+# Tool tulis (lokal): DRIVE_WRITE_ENABLED=true DRIVE_MOUNT_MODE=rw docker compose -f docker-compose.local.yml up --build
+# MCP endpoint: http://localhost:8000/mcp (Bearer token from DRIVE_MCP_TOKEN)
+services:
+  drive-mcp:
+    build: .
+    image: drive-hindsight-bridge:local
+    user: "1000:1000"
+    mem_limit: 200m
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      DRIVE_MCP_TOKEN: ${DRIVE_MCP_TOKEN:?set DRIVE_MCP_TOKEN}
+      HINDSIGHT_API_URL: ${HINDSIGHT_API_URL:-}
+      HINDSIGHT_API_TENANT_API_KEY: ${HINDSIGHT_API_TENANT_API_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DRIVE_WRITE_ENABLED: ${DRIVE_WRITE_ENABLED:-false}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      PREVIEW_ENABLED: ${PREVIEW_ENABLED:-true}
+      PREVIEW_TTL_MINUTES: ${PREVIEW_TTL_MINUTES:-30}
+      PREVIEW_SIGNING_KEY: ${PREVIEW_SIGNING_KEY:-}
+      PREVIEW_MAX_MB: ${PREVIEW_MAX_MB:-100}
+    volumes:
+      - ${LOCAL_DRIVE_PATH:-./sample-drive}:/drive:${DRIVE_MOUNT_MODE:-ro}
+      - bridge-state:/state
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  bridge-state:

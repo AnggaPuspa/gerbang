@@ -1,0 +1,334 @@
+{
+  "libraries": [
+    {
+      "name": "pdfjs-dist",
+      "version": "6.5.438",
+      "license": "Apache-2.0",
+      "source": "https://github.com/mozilla/pdf.js",
+      "purpose": "PDF rendering (core, worker, wasm image decoders)",
+      "files": [
+        {
+          "path": "pdfjs-dist-6.5.438/pdf.min.mjs",
+          "sha256": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440",
+          "size": 474284
+        },
+        {
+          "path": "pdfjs-dist-6.5.438/pdf.worker.min.mjs",
+          "sha256": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa",
+          "size": 1271915
+        },
+        {
+          "path": "pdfjs-dist-6.5.438/wasm/openjpeg.wasm",
+          "sha256": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46",
+          "size": 220817
+        },
+        {
+          "path": "pdfjs-dist-6.5.438/wasm/jbig2.wasm",
+          "sha256": "466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0",
+          "size": 103671
+        },
+        {
+          "path": "pdfjs-dist-6.5.438/wasm/qcms_bg.wasm",
+          "sha256": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e",
+          "size": 96589
+        },
+        {
+          "path": "pdfjs-dist-6.5.438/wasm/LICENSE_OPENJPEG",
+          "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+          "size": 2112
+        },
+        {
+          "path": "pdfjs-dist-6.5.438/wasm/LICENSE_JBIG2",
+          "sha256": "9e66b7f1b934a28b37f3bc4dac97915de1674271e79a0a88182a18ed9731b4d1",
+          "size": 12862
+        },
+        {
+          "path": "pdfjs-dist-6.5.438/wasm/LICENSE_QCMS",
+          "sha256": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc",
+          "size": 1121
+        },
+        {
+          "path": "pdfjs-dist-6.5.438/LICENSE",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "size": 10174
+        }
+      ]
+    },
+    {
+      "name": "marked",
+      "version": "18.4.4",
+      "license": "MIT",
+      "source": "https://github.com/markedjs/marked",
+      "purpose": "Markdown (GFM tables, task lists) to HTML",
+      "files": [
+        {
+          "path": "marked-18.4.4/marked.umd.js",
+          "sha256": "0ed2fd79984286a663bb6e8f0b049bf0b2013cbc1a8c577c00e219d60903571c",
+          "size": 67213
+        },
+        {
+          "path": "marked-18.4.4/LICENSE",
+          "sha256": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c",
+          "size": 2942
+        }
+      ]
+    },
+    {
+      "name": "dompurify",
+      "version": "3.5.2",
+      "license": "MPL-2.0 OR Apache-2.0",
+      "source": "https://github.com/cure53/DOMPurify",
+      "purpose": "HTML sanitizer for markdown, mermaid, docx output",
+      "files": [
+        {
+          "path": "dompurify-3.5.2/purify.min.js",
+          "sha256": "4393b00a2550753ce7ea2b54034f88d9a0759242af9d28c4315823ee52aaf4f9",
+          "size": 33266
+        },
+        {
+          "path": "dompurify-3.5.2/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "size": 11358
+        }
+      ]
+    },
+    {
+      "name": "highlight.js",
+      "version": "11.13.0",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/highlightjs/highlight.js",
+      "purpose": "Syntax highlighting (common language bundle)",
+      "files": [
+        {
+          "path": "highlight.js-11.13.0/highlight.min.js",
+          "sha256": "06304a5de1d3fa5b5d4029e6036b083d061e9f023f27e1ee9cc03a504fa92aba",
+          "size": 137589
+        },
+        {
+          "path": "highlight.js-11.13.0/LICENSE",
+          "sha256": "6c081431591d9df696c82dc598fe1423765b8a299b200ed00b281afd0f64c490",
+          "size": 1514
+        }
+      ]
+    },
+    {
+      "name": "katex",
+      "version": "0.19.1",
+      "license": "MIT",
+      "source": "https://github.com/KaTeX/KaTeX",
+      "purpose": "LaTeX math rendering (core, css, woff2 fonts)",
+      "files": [
+        {
+          "path": "katex-0.19.1/katex.min.js",
+          "sha256": "fa140498b8cfc8302cbe5e7cb1bdbc1f952bc38b3fa258ede09e73edbf9a74bc",
+          "size": 273081
+        },
+        {
+          "path": "katex-0.19.1/katex.min.css",
+          "sha256": "00e0b094171b07f58422075f469b4feac2b2f7bce1aeec943c08da4d697f4dcf",
+          "size": 24793
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_AMS-Regular.woff2",
+          "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+          "size": 28076
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Caligraphic-Bold.woff2",
+          "sha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
+          "size": 6912
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Caligraphic-Regular.woff2",
+          "sha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
+          "size": 6908
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Fraktur-Bold.woff2",
+          "sha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
+          "size": 11348
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Fraktur-Regular.woff2",
+          "sha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
+          "size": 11316
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Main-Bold.woff2",
+          "sha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+          "size": 25324
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Main-BoldItalic.woff2",
+          "sha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
+          "size": 16780
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Main-Italic.woff2",
+          "sha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
+          "size": 16988
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Main-Regular.woff2",
+          "sha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+          "size": 26272
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Math-BoldItalic.woff2",
+          "sha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+          "size": 16400
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Math-Italic.woff2",
+          "sha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+          "size": 16440
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_SansSerif-Bold.woff2",
+          "sha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
+          "size": 12216
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_SansSerif-Italic.woff2",
+          "sha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
+          "size": 12028
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_SansSerif-Regular.woff2",
+          "sha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
+          "size": 10344
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Script-Regular.woff2",
+          "sha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
+          "size": 9644
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Size1-Regular.woff2",
+          "sha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+          "size": 5468
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Size2-Regular.woff2",
+          "sha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+          "size": 5208
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Size3-Regular.woff2",
+          "sha256": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995",
+          "size": 3624
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Size4-Regular.woff2",
+          "sha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+          "size": 4928
+        },
+        {
+          "path": "katex-0.19.1/fonts/KaTeX_Typewriter-Regular.woff2",
+          "sha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
+          "size": 13568
+        },
+        {
+          "path": "katex-0.19.1/LICENSE",
+          "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
+          "size": 1107
+        }
+      ]
+    },
+    {
+      "name": "mermaid",
+      "version": "13.0.0",
+      "license": "MIT",
+      "source": "https://github.com/mermaid-js/mermaid",
+      "purpose": "Diagrams in markdown (lazy: only when a mermaid block exists)",
+      "files": [
+        {
+          "path": "mermaid-13.0.0/mermaid.min.js",
+          "sha256": "bf855332d909c8a5ec994c173e012110dea009ff1fc5d562cd736a76d4971bc5",
+          "size": 2661855
+        },
+        {
+          "path": "mermaid-13.0.0/LICENSE",
+          "sha256": "15df3015b013b1cf80d70fcc108c59d5acb281dac7571379dc45c4e4e5be4aaf",
+          "size": 1089
+        }
+      ]
+    },
+    {
+      "name": "docx-preview",
+      "version": "0.4.1",
+      "license": "Apache-2.0",
+      "source": "https://github.com/VolodymyrBaydalka/docxjs",
+      "purpose": "DOCX rendering in the browser",
+      "files": [
+        {
+          "path": "docx-preview-0.4.1/docx-preview.min.js",
+          "sha256": "c4a133c65a112799e35b143c572dfff9e923a3bf39b5fd3b07a06aa0f8f530c2",
+          "size": 75527
+        },
+        {
+          "path": "docx-preview-0.4.1/LICENSE",
+          "sha256": "8668bf4417d161e4eb4d47d6044526e4914d9eb3c748573d9bb7e87708c1253f",
+          "size": 11558
+        }
+      ]
+    },
+    {
+      "name": "jszip",
+      "version": "3.10.2",
+      "license": "MIT OR GPL-3.0-or-later (used under MIT)",
+      "source": "https://github.com/Stuk/jszip",
+      "purpose": "ZIP reader required by docx-preview",
+      "files": [
+        {
+          "path": "jszip-3.10.2/jszip.min.js",
+          "sha256": "7f839b2d4688b845c105ebf5d2f9803075f91ea0fe72bdaac176c3a04dd3d2c1",
+          "size": 97781
+        },
+        {
+          "path": "jszip-3.10.2/LICENSE.markdown",
+          "sha256": "566c953c6090b1218ca6217dd7359d45dde46581968586dc607d59a78af6a9c4",
+          "size": 33753
+        }
+      ]
+    },
+    {
+      "name": "papaparse",
+      "version": "5.7.2",
+      "license": "MIT",
+      "source": "https://github.com/mholt/PapaParse",
+      "purpose": "CSV parser",
+      "files": [
+        {
+          "path": "papaparse-5.7.2/papaparse.min.js",
+          "sha256": "d2009fd09efaec312e3174c4b6c91ea9b6bf7896cab171de79794d535cb1910a",
+          "size": 19025
+        },
+        {
+          "path": "papaparse-5.7.2/LICENSE",
+          "sha256": "99aa68e4b42758b09828a46515f70369e5463458ab7a990189f641af2b8d9b4e",
+          "size": 1079
+        }
+      ]
+    },
+    {
+      "name": "sheetjs",
+      "version": "0.20.3",
+      "license": "Apache-2.0",
+      "source": "https://cdn.sheetjs.com/ (docs.sheetjs.com)",
+      "purpose": "XLSX reader (community build, mini). The npm registry copy is stale and has known CVEs",
+      "files": [
+        {
+          "path": "sheetjs-0.20.3/xlsx.mini.min.js",
+          "sha256": "0cb353f830d7288385492c83d277b058ddeac664ca51cf1393aa1fd3e2b70939",
+          "size": 279523
+        },
+        {
+          "path": "sheetjs-0.20.3/LICENSE",
+          "sha256": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64",
+          "size": 11355
+        }
+      ]
+    }
+  ]
+}

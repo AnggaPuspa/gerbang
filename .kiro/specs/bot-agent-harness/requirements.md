@@ -1,0 +1,9 @@
+# Requirements: agent harness and eval suite (Phase 7)
+
+1. Tool selection: before the model call, offer only the tool groups that match the request (keyword rules, last turn for short follow-ups). Unclear, mixed (more than two domains) and image requests get every tool. `memory_banks` is always offered. A request for an unlisted or unknown tool opens all tools from the next step. Routine mode is unchanged. `AGENT_TOOL_FILTER=false` disables it.
+2. Initial context: a short block with the active memory banks, LMS and Drive availability and the attached document, from local state; failures give an empty block. The system prompt has no duplicate lines.
+3. Tool errors carry a concrete next step: closest tool names, expected parameters, known banks, similar course, task or material names. No secrets and no data changes.
+4. Loops: an identical successful call is not run again; an identical failing call is retried once, then refused; a tool that failed three times is refused. Refused calls still use the tool-call budget. Existing step, call and time limits stay.
+5. Answer check: on action requests, a success claim without a successful tool result gets an honest note. Negated, conditional and question sentences are left alone. Confirmation cards and the button flow do not change.
+6. Evals: at least 20 scenarios covering project summaries, schedule, deadlines, materials, Drive files, notes, routines, submit (stops at the confirmation card), ambiguous requests, empty searches, services down and routine mode. Offline mode runs in `pytest` with a scripted model. Live mode (`--live`) is manual, uses stub tools, and can compare two harness configurations. A baseline of the legacy harness is stored.
+7. Limits: no new service or dependency, no extra model call on the normal path, confirmation and routine restrictions unchanged, no logging of messages, arguments or results.

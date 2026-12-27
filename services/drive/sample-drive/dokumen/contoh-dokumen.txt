@@ -1,0 +1,1 @@
+Contoh dokumen. Folder dokumen/ bisa dibaca lewat MCP tetapi tidak pernah di-auto-ingest.
