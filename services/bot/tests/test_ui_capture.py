@@ -1,4 +1,4 @@
-﻿"""Property tests for the capture confirmation, delete flow and reaction (spec task 3.2).
+"""Property tests for the capture confirmation, delete flow and reaction (spec task 3.2).
 
 **Validates: Requirements 3.1, 3.3, 3.4, 3.5, 3.7**
 """

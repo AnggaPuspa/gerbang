@@ -1,4 +1,4 @@
-﻿"""Property and migration tests for the routine kind ``agent`` (personal-agent task 6.2).
+"""Property and migration tests for the routine kind ``agent`` (personal-agent task 6.2).
 
 Complements tests/test_agent_routine_kind_examples.py; it adds randomized coverage only.
 """

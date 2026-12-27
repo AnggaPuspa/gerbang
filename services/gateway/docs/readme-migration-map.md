@@ -4,7 +4,7 @@ Where each heading of the previous (Indonesian) README went. The README is now E
 
 | Old heading | New location |
 |---|---|
-| `# Second Brain MCP Gateway` (intro) | [README](../README.md) (title, summary, [How it works](../README.md#how-it-works)) |
+| `# Gerbang Gateway` (intro) | [README](../README.md) (title, summary, [How it works](../README.md#how-it-works)) |
 | `## Arsitektur` (diagram) | [README: How it works](../README.md#how-it-works) (now a Mermaid diagram) |
 | `## Arsitektur` (endpoint table) | [Endpoints](reference/endpoints.md) |
 | `## Environment variable` | [Configuration reference](reference/configuration.md), short table in [README: Configuration](../README.md#configuration) |

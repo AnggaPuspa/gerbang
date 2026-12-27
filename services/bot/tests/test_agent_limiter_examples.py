@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 
 from app.agent.limiter import RateLimiter
 import pytest

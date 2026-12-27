@@ -1,4 +1,4 @@
-﻿"""Native LMS tools for the personal agent.
+"""Native LMS tools for the personal agent.
 
 They read the local ``LmsStore`` that the sync already fills. They never call Moodle and
 never start a sync. Output is plain text, dates are absolute with weekday and the configured time zone.

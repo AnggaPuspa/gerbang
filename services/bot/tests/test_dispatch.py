@@ -10,7 +10,7 @@ import pytest
 
 from app import dispatch as d
 from app.memory.history import AnswerState
-from app.routing import MessageKind, ReplyTarget, Route
+from app.routing import MessageKind, ReplyTarget
 from app.store import LOCAL_TZ
 
 NOW = datetime(2025, 1, 1, 9, 0, tzinfo=LOCAL_TZ)

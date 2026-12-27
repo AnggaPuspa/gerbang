@@ -9,7 +9,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.agent.mcp_client import McpTool
 from app.agent.tools import Risk, Tool, ToolContext, ToolRegistry
 from app.agent.tools_drive import build_drive_tools
 from app.agent.tools_lms_files import build_lms_file_tools, clean_filename

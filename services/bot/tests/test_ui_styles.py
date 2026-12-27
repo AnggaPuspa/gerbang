@@ -1,4 +1,4 @@
-﻿"""Button style audit (task 9.5; Requirements 11.1, 11.2, 11.3).
+"""Button style audit (task 9.5; Requirements 11.1, 11.2, 11.3).
 
 1. Only ``app/ui/kit.py`` may set ``InlineKeyboardButton(style=...)``.
 2. Property 2 (layout rules) holds for a keyboard from every builder.
@@ -7,9 +7,7 @@
 from __future__ import annotations
 
 import ast
-import asyncio
 import os
-import re
 import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

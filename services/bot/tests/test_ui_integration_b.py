@@ -14,7 +14,6 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
-from telegram import Bot
 
 from app import texts
 from app.ai.openrouter import RouterStatus

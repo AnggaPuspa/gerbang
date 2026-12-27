@@ -264,7 +264,7 @@ async def test_download_ok_uses_post_body_token() -> None:
 
 @pytest.mark.parametrize(
     "url", ["http://lms.example.com/f.pdf", "https://other.example/f.pdf",
-            "https://lms.example.com.evil.example/f.pdf", f"https://u@lms.example.com/f.pdf"],
+            "https://lms.example.com.evil.example/f.pdf", "https://u@lms.example.com/f.pdf"],
 )
 async def test_download_rejects_bad_urls_without_request(url: str) -> None:
     calls: list[httpx.Request] = []

@@ -9,7 +9,7 @@ from app.config import ConfigError, Settings
 from app.lms.commands import format_lms_status
 from app.lms.config import LmsConfig
 from app.lms.sync import STATUS_DISABLED, STATUS_OK, STATUS_PAUSED, STATUS_SKIPPED, STATUS_TOKEN_ERROR
-from tests.lms_helpers import FakeMoodle, fixture, make_config
+from tests.lms_helpers import FakeMoodle, fixture
 from tests.test_lms_notify_sync import NOW, Sink, build
 
 BASE = {"TELEGRAM_BOT_TOKEN": "tg-token", "TELEGRAM_ALLOWED_USER_ID": "1"}

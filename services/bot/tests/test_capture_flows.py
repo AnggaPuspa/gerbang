@@ -26,7 +26,6 @@ from app.capture.service import (
     ST_FAILED,
     ST_NOTHING,
     ST_REJECTED,
-    ST_SAVED,
     ST_WRITE_FAILED,
     CaptureQueue,
     CaptureService,

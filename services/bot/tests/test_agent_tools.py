@@ -1,4 +1,4 @@
-﻿"""Property tests for the tool registry (personal-agent)."""
+"""Property tests for the tool registry (personal-agent)."""
 from __future__ import annotations
 
 import asyncio

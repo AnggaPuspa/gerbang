@@ -8,7 +8,7 @@ import httpx
 from gateway.auth import challenge_response
 from tests.conftest import (
     BASE, CHATGPT_REDIRECT, auth_params, exchange, get_code,
-    VERIFIER, hidden, login_and_consent, register_client,
+    hidden, login_and_consent, register_client,
 )
 
 

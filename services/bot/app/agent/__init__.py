@@ -1,1 +1,1 @@
-﻿"""Personal agent package."""
+"""Personal agent package."""

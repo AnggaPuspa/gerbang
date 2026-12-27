@@ -6,7 +6,6 @@ from types import SimpleNamespace
 from app import dispatch as d
 from app import texts
 from app.agent import handlers
-from app.agent.runner import AgentResult
 from app.media import voice
 from app.media.config import MediaSettings
 from tests.conftest import FakeMessage

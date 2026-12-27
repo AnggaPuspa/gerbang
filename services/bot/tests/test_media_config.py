@@ -1,7 +1,6 @@
 """MediaSettings: defaults, bounds, chains, secret handling."""
 from __future__ import annotations
 
-import logging
 
 import pytest
 

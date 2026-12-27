@@ -1,4 +1,4 @@
-﻿"""Chat context for the personal agent: short plain-text history in the Store."""
+"""Chat context for the personal agent: short plain-text history in the Store."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta

@@ -5,7 +5,6 @@ Validates: Requirements 2.6, 3.6, 4.5, 4.6, 9.8, 13.3
 
 from __future__ import annotations
 
-import sqlite3
 from datetime import datetime, timedelta
 
 import pytest

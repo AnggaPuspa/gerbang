@@ -1,4 +1,4 @@
-﻿"""Property tests for app.capture.cleaning."""
+"""Property tests for app.capture.cleaning."""
 
 from __future__ import annotations
 

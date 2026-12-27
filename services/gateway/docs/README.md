@@ -4,7 +4,7 @@ Documents are grouped by purpose: tutorials and setup, task guides, reference, e
 
 ## Overview
 
-- [System overview](system-overview.md): how the three Second Brain services fit together.
+- [System overview](system-overview.md): how the three Gerbang services fit together.
 - [Migration map](readme-migration-map.md): where each section of the previous README now lives.
 
 ## Getting started

@@ -1,4 +1,4 @@
-﻿"""Property test for the agent memory_retain tool (personal-agent task 5.4)."""
+"""Property test for the agent memory_retain tool (personal-agent task 5.4)."""
 from __future__ import annotations
 
 import asyncio

@@ -1,6 +1,6 @@
 """/jadwal /tugas /materi /lms, help text, digest and /ask context injection."""
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 
 from telegram.ext import CommandHandler

@@ -1,0 +1,14 @@
+# Shared ruff baseline for all services (ruff searches upward from each service folder).
+# Pragmatic on purpose: pyflakes errors and a few pycodestyle error classes, no reformatting.
+line-length = 100
+target-version = "py312"
+extend-exclude = ["services/drive/app/static"]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+# Style findings in imported code that are not bugs; fixing them would be churn.
+ignore = ["E402", "E702", "E731", "E741"]
+
+[lint.per-file-ignores]
+# Fixtures are imported and used as arguments (F811). Tests may keep unused locals (F841).
+"**/tests/**" = ["F811", "F841"]

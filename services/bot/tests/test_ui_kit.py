@@ -1,4 +1,4 @@
-﻿"""Property test for app/ui/kit.py layout rules."""
+"""Property test for app/ui/kit.py layout rules."""
 from __future__ import annotations
 
 from hypothesis import given, settings, strategies as st

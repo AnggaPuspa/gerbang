@@ -1,4 +1,4 @@
-﻿"""Property tests for the capture service (media pre-checks)."""
+"""Property tests for the capture service (media pre-checks)."""
 
 from __future__ import annotations
 

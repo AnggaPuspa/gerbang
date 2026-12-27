@@ -1,4 +1,4 @@
-﻿"""Property test for the rate limiter (personal-agent)."""
+"""Property test for the rate limiter (personal-agent)."""
 from __future__ import annotations
 
 import asyncio

@@ -1,4 +1,4 @@
-﻿"""UI prompts (ForceReply messages the bot sent) and Quiet_Mode helpers.
+"""UI prompts (ForceReply messages the bot sent) and Quiet_Mode helpers.
 
 A prompt is remembered in ``bot_setting`` under ``uip:<prompt_message_id>`` with the JSON
 value ``{"k": kind, "r": ref, "t": created_epoch_seconds}``. It is valid for 15 minutes

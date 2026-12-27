@@ -1,4 +1,4 @@
-﻿"""Property tests for the routine parser (Properties 23 and 24)."""
+"""Property tests for the routine parser (Properties 23 and 24)."""
 from __future__ import annotations
 
 import json

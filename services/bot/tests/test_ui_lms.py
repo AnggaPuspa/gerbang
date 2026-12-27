@@ -1,4 +1,4 @@
-﻿"""Property tests for the LMS hub and notices (task 5.3).
+"""Property tests for the LMS hub and notices (task 5.3).
 
 Requirements 5.3 (snooze 3 h from a notice) and 6.4 (second sync tap while running) are
 covered by the example tests in tests/test_ui_lms_notices_examples.py

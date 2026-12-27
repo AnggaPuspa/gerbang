@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import asyncio
-import io
 import json
 import logging
 import tempfile
@@ -11,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from telegram import InlineKeyboardMarkup, WebAppInfo
+from telegram import WebAppInfo
 from telegram.error import BadRequest
 
 from app.agent import preview as pv

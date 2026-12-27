@@ -1,10 +1,10 @@
-# Second Brain Bot documentation
+# Gerbang Bot documentation
 
 Documents are grouped by purpose: setup, task guides, reference, explanation and operations.
 
 ## Overview
 
-- [System overview](system-overview.md): how the three Second Brain services fit together.
+- [System overview](system-overview.md): how the three Gerbang services fit together.
 - [Migration map](readme-migration-map.md): where each section of the previous README now lives.
 
 ## Getting started

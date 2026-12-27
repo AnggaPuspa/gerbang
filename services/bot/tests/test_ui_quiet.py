@@ -18,7 +18,6 @@ from hypothesis import strategies as st
 
 from app.ai.openrouter import AIUnavailable
 from app.capture.handlers import capture_text, start_capture
-from app.capture.service import MediaRef
 from app.ui import capture_ui
 from tests.conftest import FakeRouter, FakeTranscriber, FakeVision
 from tests.test_capture_flows import (

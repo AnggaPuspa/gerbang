@@ -1,4 +1,4 @@
-﻿"""Application wiring: config, store, clients, handlers and polling."""
+"""Application wiring: config, store, clients, handlers and polling."""
 
 from __future__ import annotations
 
